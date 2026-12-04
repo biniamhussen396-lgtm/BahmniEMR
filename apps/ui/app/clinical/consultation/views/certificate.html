@@ -1,0 +1,671 @@
+<div class="certificate-workspace" style="padding: 12px 16px 24px 16px; max-width: 1120px; margin: 0 auto;">
+    <style>
+        .cert-bar { background: #fff; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .cert-type-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .cert-type-btn { padding: 7px 14px; border-radius: 18px; border: 1px solid #94a3b8; background: #f8fafc; color: #1e293b; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .cert-type-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+        .cert-actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+        .cert-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+        .cert-card-hdr { font-size: 14px; font-weight: 700; color: #0f766e; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .cert-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; }
+        .cert-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
+        .cert-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; }
+        .cert-field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+        .cert-field input[type="text"], .cert-field input[type="number"], .cert-field input[type="time"], .cert-field select, .cert-field textarea {
+            width: 100%; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; background: #fff; color: #0f172a; box-sizing: border-box;
+        }
+        .cert-field textarea { min-height: 68px; resize: vertical; }
+        .cert-radio-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 0; }
+        .cert-radio-row label { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0; cursor: pointer; font-size: 13px; }
+        .cert-subtable { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+        .cert-subtable th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; color: #1e293b; }
+        .cert-subtable td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: middle; }
+        .cert-btn { padding: 6px 14px; border-radius: 4px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .cert-btn-primary { background: #0f766e; color: #fff; }
+        .cert-btn-secondary { background: #e0f2f1; color: #0f766e; border-color: #80cbc4; }
+        .cert-btn-print { background: #1d4ed8; color: #fff; }
+        .cert-btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+        .cert-eth-hint { font-size: 11px; color: #0f766e; margin-top: 2px; }
+        .cert-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #e0f2f1; color: #0f766e; }
+        .cert-badge-visit { background: #dbeafe; color: #1d4ed8; }
+        .cert-badge-locked { background: #fee2e2; color: #991b1b; }
+        .cert-badge-unlocked { background: #dcfce7; color: #166534; }
+        .cert-badge-created { background: #dcfce7; color: #166534; }
+        .cert-badge-edited { background: #fef3c7; color: #92400e; }
+        .cert-badge-deleted { background: #fee2e2; color: #991b1b; }
+        @media print { .no-print, .hidden-print { display: none !important; } }
+    </style>
+
+    <!-- Header & Type Selector -->
+    <div class="cert-bar">
+        <div class="cert-type-pills">
+            <button type="button"
+                    ng-repeat="t in certTypes"
+                    class="cert-type-btn"
+                    ng-class="{'active': selectedType === t.id}"
+                    ng-click="selectType(t.id)">
+                <i class="fa" ng-class="t.icon"></i> {{t.label}}
+            </button>
+        </div>
+
+        <div class="cert-actions-row">
+            <div style="font-size: 12.5px; color: #334155;">
+                <strong>Patient:</strong> {{patient.name}} ({{patient.identifier}})
+                <span ng-if="editingObsUuid" class="cert-badge" style="margin-left: 8px; background: #fef3c7; color: #92400e;">Editing Saved Certificate</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" class="cert-btn cert-btn-secondary" ng-click="prefillFromVisit(false)">
+                    <i class="fa fa-magic"></i> Pre-fill Vitals &amp; Diagnosis
+                </button>
+                <button type="button" class="cert-btn cert-btn-secondary" ng-click="newCertificate()">
+                    <i class="fa fa-plus"></i> New
+                </button>
+                <button type="button" class="cert-btn cert-btn-primary" ng-disabled="saving" ng-click="saveCertificate(false)">
+                    <i class="fa fa-save"></i> {{saving ? 'Saving...' : (editingObsUuid ? 'Update Certificate' : 'Save Certificate')}}
+                </button>
+                <button type="button" class="cert-btn cert-btn-print" ng-disabled="saving" ng-click="saveCertificate(true)">
+                    <i class="fa fa-print"></i> Save &amp; Print A4
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Common Certificate Metadata -->
+    <div class="cert-card">
+        <div class="cert-card-hdr">
+            <span>Certificate Header &amp; Patient Details</span>
+            <span style="font-size: 12px; font-weight: 500; color: #475569;">{{hospitalInfo.name}}</span>
+        </div>
+        <div class="cert-grid-3">
+            <div class="cert-field">
+                <label>Certificate / Serial No.</label>
+                <input type="text" ng-model="cert.certificateNumber" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field">
+                <label>Issue Date (Ethiopian Calendar)</label>
+                <ethiopian-date-selector date="cert.issueDateObj" change="markDirty()" allow-future-dates="true" placeholder="'ቀን (dd/mm/yyyy)'"></ethiopian-date-selector>
+                <div class="cert-eth-hint" ng-if="cert.issueDateObj">{{formatDualDate(cert.issueDateObj)}}</div>
+            </div>
+            <div class="cert-field">
+                <label>Address / Phone</label>
+                <input type="text" ng-model="cert.data.addressPhone" ng-change="markDirty()" placeholder="Sub-city / Woreda / Kebele / Phone"/>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORM 1: MEDICAL CERTIFICATE / SICK LEAVE ==================== -->
+    <div ng-if="selectedType === 'sick_leave'">
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>1. Patient &amp; Employment Details</span></div>
+            <div class="cert-grid-3">
+                <div class="cert-field">
+                    <label>Department / OPD</label>
+                    <input type="text" ng-model="cert.data.department" ng-change="markDirty()"/>
+                </div>
+                <div class="cert-field">
+                    <label>Occupation / School / Org.</label>
+                    <input type="text" ng-model="cert.data.occupationOrg" ng-change="markDirty()"/>
+                </div>
+                <div class="cert-field">
+                    <label>ID / National No.</label>
+                    <input type="text" ng-model="cert.data.nationalId" ng-change="markDirty()"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>2. Clinical Findings &amp; Medical Assessment</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>Examined / Treated Date (EC)</label>
+                    <ethiopian-date-selector date="cert.data.examinedDateObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.examinedDateObj">{{formatDualDate(cert.data.examinedDateObj)}}</div>
+                </div>
+                <div class="cert-field">
+                    <label>Admitted / Treated From (Optional)</label>
+                    <ethiopian-date-selector date="cert.data.admittedFromObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.admittedFromObj">{{formatDualDate(cert.data.admittedFromObj)}}</div>
+                </div>
+                <div class="cert-field">
+                    <label>Admitted / Treated To (Optional)</label>
+                    <ethiopian-date-selector date="cert.data.admittedToObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.admittedToObj">{{formatDualDate(cert.data.admittedToObj)}}</div>
+                </div>
+            </div>
+            <div class="cert-field" style="margin-bottom: 10px;">
+                <label>Diagnosis / Clinical Impression</label>
+                <textarea ng-model="cert.data.diagnosisImpression" ng-change="markDirty()" placeholder="Enter clinical findings and diagnosis..."></textarea>
+            </div>
+            <div class="cert-field">
+                <label>Current Medical Status</label>
+                <div class="cert-radio-row">
+                    <label><input type="radio" ng-model="cert.data.medicalStatus" value="UNFIT" ng-change="markDirty()"/> Unfit for duty / work / school</label>
+                    <label><input type="radio" ng-model="cert.data.medicalStatus" value="LIGHT_DUTY" ng-change="markDirty()"/> Fit for light duties with restrictions</label>
+                    <label><input type="radio" ng-model="cert.data.medicalStatus" value="FIT_NORMAL" ng-change="markDirty()"/> Fit to resume normal duties / school</label>
+                    <label><input type="radio" ng-model="cert.data.medicalStatus" value="ATTENDED_ONLY" ng-change="markDirty()"/> Attended outpatient clinic / diagnostic test only</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>3. Recommendation &amp; Sick Leave</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>Recommended Rest / Sick Leave (Days)</label>
+                    <input type="number" min="0" ng-model="cert.data.restDays" ng-change="onRestDaysOrLeaveFromChange()" placeholder="e.g. 3"/>
+                </div>
+                <div class="cert-field">
+                    <label>Effective Leave From (EC)</label>
+                    <ethiopian-date-selector date="cert.data.leaveFromObj" change="onRestDaysOrLeaveFromChange()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.leaveFromObj">{{formatDualDate(cert.data.leaveFromObj)}}</div>
+                </div>
+                <div class="cert-field">
+                    <label>Effective Leave To (EC)</label>
+                    <ethiopian-date-selector date="cert.data.leaveToObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.leaveToObj">{{formatDualDate(cert.data.leaveToObj)}}</div>
+                </div>
+            </div>
+            <div class="cert-grid-2">
+                <div class="cert-field">
+                    <label>Return to Work / School Date (EC)</label>
+                    <ethiopian-date-selector date="cert.data.returnDateObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.returnDateObj">{{formatDualDate(cert.data.returnDateObj)}}</div>
+                </div>
+                <div class="cert-field">
+                    <label>Remarks / Activity Restrictions</label>
+                    <input type="text" ng-model="cert.data.remarks" ng-change="markDirty()" placeholder="Avoid heavy lifting, rest at home, etc."/>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORM 2: PRE-EMPLOYMENT & OCCUPATIONAL MEDICAL FITNESS ==================== -->
+    <div ng-if="selectedType === 'medical_fitness'">
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>1. Candidate Identification &amp; Employment Details</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>National ID / Passport No.</label>
+                    <input type="text" ng-model="cert.data.nationalId" ng-change="markDirty()"/>
+                </div>
+                <div class="cert-field">
+                    <label>Requesting Employer / Institution</label>
+                    <input type="text" ng-model="cert.data.employer" ng-change="markDirty()"/>
+                </div>
+                <div class="cert-field">
+                    <label>Applied Job / Position / Program</label>
+                    <input type="text" ng-model="cert.data.position" ng-change="markDirty()"/>
+                </div>
+            </div>
+            <div class="cert-field">
+                <label>Assessment Type</label>
+                <div class="cert-radio-row">
+                    <label ng-repeat="at in ['Pre-Employment','Periodic','Return-to-Duty','Academic/Scholarship','Travel/Visa','Other']">
+                        <input type="radio" ng-model="cert.data.assessmentType" ng-value="at" ng-change="markDirty()"/> {{at}}
+                    </label>
+                    <input ng-if="cert.data.assessmentType === 'Other'" type="text" ng-model="cert.data.assessmentOther" ng-change="markDirty()" placeholder="Specify..." style="width: 180px;"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>2. Biometrics, Vital Signs &amp; Systemic Clinical Examination</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 12px;">
+                <div class="cert-field"><label>Height (cm)</label><input type="text" ng-model="cert.data.height" ng-change="updateBmi()"/></div>
+                <div class="cert-field"><label>Weight (kg)</label><input type="text" ng-model="cert.data.weight" ng-change="updateBmi()"/></div>
+                <div class="cert-field"><label>BMI (kg/m²)</label><input type="text" ng-model="cert.data.bmi" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>BP (mmHg)</label><input type="text" ng-model="cert.data.bp" ng-change="markDirty()" placeholder="e.g. 120/80"/></div>
+                <div class="cert-field"><label>Pulse (bpm)</label><input type="text" ng-model="cert.data.pulse" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Temp / SpO₂ (%)</label><div style="display:flex;gap:6px;"><input type="text" ng-model="cert.data.temp" ng-change="markDirty()" placeholder="Temp"/><input type="text" ng-model="cert.data.spo2" ng-change="markDirty()" placeholder="SpO2 %"/></div></div>
+            </div>
+            <table class="cert-subtable">
+                <thead>
+                    <tr><th style="width:32%;">System / Assessment Area</th><th style="width:24%;">Status</th><th>Remarks</th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="sys in fitnessSystemsMeta">
+                        <td><strong>{{sys.label}}</strong></td>
+                        <td>
+                            <select ng-model="cert.data.fitnessSystems[sys.key].status" ng-change="markDirty()" style="width:100%;padding:4px;">
+                                <option ng-repeat="opt in sys.options" value="{{opt}}">{{opt}}</option>
+                            </select>
+                        </td>
+                        <td><input type="text" ng-model="cert.data.fitnessSystems[sys.key].remarks" ng-change="markDirty()" placeholder="Remarks..." style="width:100%;padding:4px;"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>3. Diagnostic, Laboratory &amp; Screening Investigations</span></div>
+            <table class="cert-subtable">
+                <thead>
+                    <tr><th style="width:32%;">Investigation / Screening Test</th><th style="width:24%;">Result</th><th>Finding / Value</th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="lab in fitnessLabsMeta">
+                        <td><strong>{{lab.label}}</strong></td>
+                        <td>
+                            <select ng-model="cert.data.fitnessLabs[lab.key].status" ng-change="markDirty()" style="width:100%;padding:4px;">
+                                <option ng-repeat="opt in lab.options" value="{{opt}}">{{opt}}</option>
+                            </select>
+                        </td>
+                        <td><input type="text" ng-model="cert.data.fitnessLabs[lab.key].remarks" ng-change="markDirty()" placeholder="Details..." style="width:100%;padding:4px;"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>4 &amp; 5. Clinical Narrative &amp; Occupational Fitness Determination</span></div>
+            <div class="cert-field" style="margin-bottom: 10px;">
+                <label>Examining Physician's Clinical Summary &amp; Interpretation</label>
+                <textarea ng-model="cert.data.clinicalNarrative" ng-change="markDirty()" placeholder="Summarize pertinent history, exam, and lab/imaging findings..."></textarea>
+            </div>
+            <div class="cert-grid-2" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>Examined Date (EC)</label>
+                    <ethiopian-date-selector date="cert.data.examinedDateObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.examinedDateObj">{{formatDualDate(cert.data.examinedDateObj)}}</div>
+                </div>
+                <div class="cert-field">
+                    <label>Specific Restrictions / Follow-Up / Validity</label>
+                    <input type="text" ng-model="cert.data.restrictionsValidity" ng-change="markDirty()"/>
+                </div>
+            </div>
+            <div class="cert-field">
+                <label>Fitness Determination</label>
+                <div class="cert-radio-row">
+                    <label><input type="radio" ng-model="cert.data.fitnessResult" value="FIT" ng-change="markDirty()"/> Fit for Employment / Duty</label>
+                    <label><input type="radio" ng-model="cert.data.fitnessResult" value="FIT_ACCOMMODATION" ng-change="markDirty()"/> Fit with Workplace Accommodations</label>
+                    <label><input type="radio" ng-model="cert.data.fitnessResult" value="TEMP_UNFIT" ng-change="markDirty()"/> Temporarily Unfit</label>
+                    <label><input type="radio" ng-model="cert.data.fitnessResult" value="UNFIT" ng-change="markDirty()"/> Medically Unfit for Applied Role</label>
+                </div>
+            </div>
+            <div class="cert-field" ng-if="cert.data.fitnessResult === 'TEMP_UNFIT'" style="max-width: 260px; margin-top: 8px;">
+                <label>Re-evaluate On (EC)</label>
+                <ethiopian-date-selector date="cert.data.reevaluateDateObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORM 3: DEATH NOTIFICATION (MOH / WHO STANDARD) ==================== -->
+    <div ng-if="selectedType === 'death'">
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>1. የሟች መረጃ | Deceased Identification &amp; Demographic Details</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field"><label>Full Name of Deceased (የሟች ሙሉ ስም)</label><input type="text" ng-model="cert.data.deceasedName" ng-change="markDirty()"/></div>
+                <div class="cert-field">
+                    <label>Sex (ፆታ)</label>
+                    <select ng-model="cert.data.deceasedSex" ng-change="markDirty()">
+                        <option value="Male">ወንድ / Male</option>
+                        <option value="Female">ሴት / Female</option>
+                    </select>
+                </div>
+                <div class="cert-field">
+                    <label>DOB (የተወለደበት ቀን - EC)</label>
+                    <ethiopian-date-selector date="cert.data.deathDobObj" change="markDirty()" allow-future-dates="false" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.deathDobObj">{{formatDualDate(cert.data.deathDobObj)}}</div>
+                </div>
+            </div>
+            <div class="cert-grid-4" style="margin-bottom: 10px;">
+                <div class="cert-field"><label>Age — Years (ዓመት)</label><input type="text" ng-model="cert.data.ageYears" ng-change="markDirty()" placeholder="Yrs"/></div>
+                <div class="cert-field"><label>Age — Months (ወር)</label><input type="text" ng-model="cert.data.ageMonths" ng-change="markDirty()" placeholder="Mos"/></div>
+                <div class="cert-field"><label>Age — Days (ቀን)</label><input type="text" ng-model="cert.data.ageDays" ng-change="markDirty()" placeholder="Days"/></div>
+                <div class="cert-field"><label>Age — Hours (ሰዓት)</label><input type="text" ng-model="cert.data.ageHours" ng-change="markDirty()" placeholder="Hrs"/></div>
+            </div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field"><label>Fayda / Kebele ID (ብሔራዊ መታወቂያ)</label><input type="text" ng-model="cert.data.faydaId" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Nationality (ዜግነት)</label><input type="text" ng-model="cert.data.nationality" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Residence Region (ክልል)</label><input type="text" ng-model="cert.data.deceasedRegion" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Residence Zone (ዞን)</label><input type="text" ng-model="cert.data.deceasedZone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Residence Woreda (ወረዳ)</label><input type="text" ng-model="cert.data.deceasedWoreda" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Kebele / H.No (ቀበሌ / የቤት ቁጥር)</label><div style="display:flex;gap:6px;"><input type="text" ng-model="cert.data.kebele" ng-change="markDirty()" placeholder="Kebele"/><input type="text" ng-model="cert.data.houseNumber" ng-change="markDirty()" placeholder="H.No"/></div></div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>2. የሞት ቀን፣ ሰዓት፣ ቦታ እና ሁኔታ | Date, Time, Place &amp; Manner of Death</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>Date of Death (EC)</label>
+                    <ethiopian-date-selector date="cert.data.dateOfDeathObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.dateOfDeathObj">{{formatDualDate(cert.data.dateOfDeathObj)}}</div>
+                </div>
+                <div class="cert-field"><label>Time of Death (የሞተበት ሰዓት)</label><input type="text" ng-model="cert.data.deathTime" ng-change="markDirty()" placeholder="e.g. 08:30"/></div>
+                <div class="cert-field">
+                    <label>AM / PM (ጠዋት / ከሰዓት)</label>
+                    <select ng-model="cert.data.deathTimePeriod" ng-change="markDirty()">
+                        <option value="AM">ጠዋት / AM</option>
+                        <option value="PM">ከሰዓት / PM</option>
+                    </select>
+                </div>
+                <div class="cert-field">
+                    <label>Place of Death (የሞተበት ቦታ)</label>
+                    <select ng-model="cert.data.placeOfDeath" ng-change="markDirty()">
+                        <option value="Hospital">ሆስፒታል / Hospital</option>
+                        <option value="HC">ጤና ጣቢያ / HC</option>
+                        <option value="DOA">መንገድ ላይ / DOA</option>
+                        <option value="Home">ቤት / Home</option>
+                    </select>
+                </div>
+                <div class="cert-field"><label>Ward or Unit (የታከመበት ክፍል)</label><input type="text" ng-model="cert.data.wardUnit" ng-change="markDirty()" placeholder="e.g. Medical Ward / ICU / OPD"/></div>
+                <div class="cert-field">
+                    <label>Manner of Death (የሞት ሁኔታ)</label>
+                    <select ng-model="cert.data.mannerOfDeath" ng-change="markDirty()">
+                        <option value="Natural">በተፈጥሮ / Natural</option>
+                        <option value="Accident">አደጋ / Accident</option>
+                        <option value="Suicide">ራስን ማጥፋት / Suicide</option>
+                        <option value="Homicide">ግድያ / Homicide</option>
+                        <option value="Pending">በምርመራ ላይ / Pending</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>3. የሞት መንስኤ የህክምና ማረጋገጫ | Medical Cause of Death (WHO / MOH Standard)</span></div>
+            <table class="cert-subtable" style="margin-bottom: 12px;">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Part / Sequence</th>
+                        <th style="width: 38%;">Cause / Condition</th>
+                        <th style="width: 18%;">Approx. Interval Onset to Death</th>
+                        <th style="width: 14%;">ICD-10/11 Code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>a. Immediate Cause</strong><div style="font-size:11px;color:#64748b;">ቀጥተኛ የሞት መንስኤ</div></td>
+                        <td><input type="text" ng-model="cert.data.immediateCause" ng-change="markDirty()" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.immediateInterval" ng-change="markDirty()" placeholder="e.g. 2 hrs" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.immediateIcd" ng-change="markDirty()" placeholder="ICD" style="width:100%;padding:5px;"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>b. Due to (or as a consequence of)</strong><div style="font-size:11px;color:#64748b;">ምክንያት የሆነ ህመም</div></td>
+                        <td><input type="text" ng-model="cert.data.causeB" ng-change="markDirty()" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.causeBInterval" ng-change="markDirty()" placeholder="e.g. 3 days" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.causeBIcd" ng-change="markDirty()" placeholder="ICD" style="width:100%;padding:5px;"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>c. Due to (or as a consequence of)</strong><div style="font-size:11px;color:#64748b;">ምክንያት የሆነ ህመም</div></td>
+                        <td><input type="text" ng-model="cert.data.causeC" ng-change="markDirty()" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.causeCInterval" ng-change="markDirty()" placeholder="e.g. 2 wks" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.causeCIcd" ng-change="markDirty()" placeholder="ICD" style="width:100%;padding:5px;"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>d. Underlying Cause</strong><div style="font-size:11px;color:#64748b;">ዋናው መነሻ ህመም (initiated sequence)</div></td>
+                        <td><input type="text" ng-model="cert.data.underlyingCause" ng-change="markDirty()" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.underlyingInterval" ng-change="markDirty()" placeholder="e.g. 6 mos" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.underlyingIcd" ng-change="markDirty()" placeholder="ICD" style="width:100%;padding:5px;"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>PART II: Other Significant Conditions</strong><div style="font-size:11px;color:#64748b;">ለሞት አስተዋጽኦ ያደረጉ ሌሎች ሁኔታዎች</div></td>
+                        <td><input type="text" ng-model="cert.data.otherConditions" ng-change="markDirty()" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.otherConditionsInterval" ng-change="markDirty()" placeholder="Interval" style="width:100%;padding:5px;"/></td>
+                        <td><input type="text" ng-model="cert.data.otherConditionsIcd" ng-change="markDirty()" placeholder="ICD" style="width:100%;padding:5px;"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>4. ተጨማሪ ክሊኒካዊ እና የእናቶች ጤና መረጃ | Additional Clinical &amp; Maternal Details</span></div>
+            <div class="cert-grid-3">
+                <div class="cert-field">
+                    <label>Surgery within 4 weeks? (በቅርቡ ቀዶ ጥገና?)</label>
+                    <select ng-model="cert.data.surgeryWithin4Weeks" ng-change="markDirty()">
+                        <option value="No">አይ / No</option>
+                        <option value="Yes">አዎ / Yes</option>
+                        <option value="Unk">አይታወቅም / Unk</option>
+                    </select>
+                </div>
+                <div class="cert-field">
+                    <label>Autopsy Performed? (የአስከሬን ምርመራ?)</label>
+                    <select ng-model="cert.data.autopsyPerformed" ng-change="markDirty()">
+                        <option value="No">አይ / No</option>
+                        <option value="Yes">አዎ / Yes</option>
+                    </select>
+                </div>
+                <div class="cert-field">
+                    <label>For Females (15–49 yrs)</label>
+                    <select ng-model="cert.data.femalePregnancyStatus" ng-change="markDirty()">
+                        <option value="N/A">አይመለከትም / N/A</option>
+                        <option value="Pregnant at death">እርጉዝ ነበረች / Pregnant at death</option>
+                        <option value="During delivery">በወሊድ ጊዜ / During delivery</option>
+                        <option value="Within 42 days postpartum">ከወለደች በኋላ እስከ 42 ቀን / Within 42 days postpartum</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORM 4: BIRTH NOTIFICATION & MEDICAL CERTIFICATE (MOH STANDARD) ==================== -->
+    <div ng-if="selectedType === 'birth'">
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>1. የህፃኑ/ኗ መረጃ | Newborn / Child Information</span></div>
+            <div class="cert-grid-3" style="margin-bottom: 10px;">
+                <div class="cert-field"><label>Child's Full Name (if given)</label><input type="text" ng-model="cert.data.newbornName" ng-change="markDirty()"/></div>
+                <div class="cert-field">
+                    <label>Sex (ፆታ)</label>
+                    <select ng-model="cert.data.newbornSex" ng-change="markDirty()"><option>Male</option><option>Female</option></select>
+                </div>
+                <div class="cert-field">
+                    <label>Plurality (የልደት ዓይነት)</label>
+                    <select ng-model="cert.data.birthPlurality" ng-change="markDirty()"><option>Single</option><option>Twin</option><option>Multiple</option></select>
+                </div>
+                <div class="cert-field">
+                    <label>Date of Birth (EC)</label>
+                    <ethiopian-date-selector date="cert.data.birthDateObj" change="markDirty()" allow-future-dates="true" placeholder="'dd/mm/yyyy'"></ethiopian-date-selector>
+                    <div class="cert-eth-hint" ng-if="cert.data.birthDateObj">{{formatDualDate(cert.data.birthDateObj)}}</div>
+                </div>
+                <div class="cert-field"><label>Time of Birth (ሰዓት)</label><input type="text" ng-model="cert.data.birthTime" ng-change="markDirty()" placeholder="e.g. 10:30"/></div>
+                <div class="cert-field"><label>AM / PM (ጠዋት / ከሰዓት)</label><select ng-model="cert.data.birthTimePeriod" ng-change="markDirty()"><option value="AM">ጠዋት / AM</option><option value="PM">ከሰዓት / PM</option></select></div>
+                <div class="cert-field"><label>Birth Outcome (የልደት ሁኔታ)</label><select ng-model="cert.data.birthOutcome" ng-change="markDirty()"><option>Live Birth</option><option>Stillbirth</option></select></div>
+                <div class="cert-field"><label>Birth Weight (grams / ግራም)</label><input type="text" ng-model="cert.data.birthWeightGrams" ng-change="markDirty()" placeholder="e.g. 3200"/></div>
+                <div class="cert-field"><label>APGAR Score (1st Min / 5th Min)</label><div style="display:flex;gap:6px;"><input type="text" ng-model="cert.data.apgar1" ng-change="markDirty()" placeholder="1st /10"/><input type="text" ng-model="cert.data.apgar5" ng-change="markDirty()" placeholder="5th /10"/></div></div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>2. የልደት ቦታና የወሊድ ዝርዝር | Place of Birth &amp; Delivery Details</span></div>
+            <div class="cert-grid-3">
+                <div class="cert-field"><label>Facility Name (የተወለደበት ተቋም)</label><input type="text" ng-model="cert.data.birthFacilityName" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Facility Type (የተቋም ደረጃ)</label><select ng-model="cert.data.birthFacilityType" ng-change="markDirty()"><option value="Hospital">ሆስፒታል / Hospital</option><option value="HC">ጤና ጣቢያ / HC</option><option value="Clinic">ክሊኒክ / Clinic</option></select></div>
+                <div class="cert-field"><label>Mode of Delivery (የወሊድ ዓይነት)</label><select ng-model="cert.data.deliveryMode" ng-change="markDirty()"><option value="SVD">በተፈጥሮ / SVD</option><option value="C-Section">በቀዶ ጥገና / C-Section</option><option value="Instrumental">በመሳሪያ / Instrumental</option></select></div>
+                <div class="cert-field"><label>Gestational Age (Weeks / ሳምንታት)</label><input type="text" ng-model="cert.data.gestationalAgeWeeks" ng-change="markDirty()" placeholder="e.g. 39"/></div>
+                <div class="cert-field"><label>Facility Region (ክልል)</label><input type="text" ng-model="cert.data.birthFacilityRegion" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Zone / Sub-City (ዞን/ክፍለ ከተማ)</label><input type="text" ng-model="cert.data.birthFacilityZone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Woreda (ወረዳ)</label><input type="text" ng-model="cert.data.birthFacilityWoreda" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Kebele (ቀበሌ)</label><input type="text" ng-model="cert.data.birthFacilityKebele" ng-change="markDirty()"/></div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>3. የእናት መረጃ | Mother's Identification &amp; Demographic Details</span></div>
+            <div class="cert-grid-3">
+                <div class="cert-field"><label>Mother's Full Name</label><input type="text" ng-model="cert.data.motherName" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Age (ዕድሜ)</label><input type="text" ng-model="cert.data.motherAge" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Nationality (ዜግነት)</label><input type="text" ng-model="cert.data.motherNationality" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Fayda / Kebele ID (ብሔራዊ መታወቂያ)</label><input type="text" ng-model="cert.data.motherFaydaId" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Phone No. (ስልክ ቁጥር)</label><input type="text" ng-model="cert.data.motherPhone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Region (ክልል)</label><input type="text" ng-model="cert.data.motherRegion" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Zone (ዞን)</label><input type="text" ng-model="cert.data.motherZone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Woreda (ወረዳ)</label><input type="text" ng-model="cert.data.motherWoreda" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Kebele / H.No (ቀበሌ / የቤት ቁጥር)</label><div style="display:flex;gap:6px;"><input type="text" ng-model="cert.data.motherKebele" ng-change="markDirty()" placeholder="Kebele"/><input type="text" ng-model="cert.data.motherHouseNo" ng-change="markDirty()" placeholder="H.No"/></div></div>
+            </div>
+        </div>
+
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>4. የአባት መረጃ | Father's Identification &amp; Demographic Details</span></div>
+            <div class="cert-grid-3">
+                <div class="cert-field"><label>Father's Full Name</label><input type="text" ng-model="cert.data.fatherName" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Age (ዕድሜ)</label><input type="text" ng-model="cert.data.fatherAge" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Nationality (ዜግነት)</label><input type="text" ng-model="cert.data.fatherNationality" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Fayda / Kebele ID (ብሔራዊ መታወቂያ)</label><input type="text" ng-model="cert.data.fatherFaydaId" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Phone No. (ስልክ ቁጥር)</label><input type="text" ng-model="cert.data.fatherPhone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Region (ክልል)</label><input type="text" ng-model="cert.data.fatherRegion" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Zone (ዞን)</label><input type="text" ng-model="cert.data.fatherZone" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Woreda (ወረዳ)</label><input type="text" ng-model="cert.data.fatherWoreda" ng-change="markDirty()"/></div>
+                <div class="cert-field"><label>Kebele / H.No (ቀበሌ / የቤት ቁጥር)</label><div style="display:flex;gap:6px;"><input type="text" ng-model="cert.data.fatherKebele" ng-change="markDirty()" placeholder="Kebele"/><input type="text" ng-model="cert.data.fatherHouseNo" ng-change="markDirty()" placeholder="H.No"/></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORM 5: GENERAL / OTHER MEDICAL CERTIFICATE ==================== -->
+    <div ng-if="selectedType === 'general'">
+        <div class="cert-card">
+            <div class="cert-card-hdr"><span>General / Custom Medical Certificate</span></div>
+            <div class="cert-grid-2" style="margin-bottom: 10px;">
+                <div class="cert-field">
+                    <label>Certificate Title</label>
+                    <input type="text" ng-model="cert.data.customTitle" ng-change="markDirty()" placeholder="e.g. FITNESS TO TRAVEL / ACADEMIC EXCUSE / ATTENDANCE CERTIFICATE"/>
+                </div>
+                <div class="cert-field">
+                    <label>Addressed To / Purpose</label>
+                    <input type="text" ng-model="cert.data.recipientPurpose" ng-change="markDirty()" placeholder="To Whom It May Concern / Airline / University / Court"/>
+                </div>
+            </div>
+            <div class="cert-field" style="margin-bottom: 10px;">
+                <label>Clinical Summary &amp; Medical Statement</label>
+                <textarea ng-model="cert.data.clinicalStatement" ng-change="markDirty()" style="min-height: 110px;" placeholder="Enter detailed clinical statement..."></textarea>
+            </div>
+            <div class="cert-field">
+                <label>Recommendations &amp; Remarks</label>
+                <textarea ng-model="cert.data.recommendations" ng-change="markDirty()" placeholder="Enter recommendations..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attending Clinician Verification (Shared across all types) -->
+    <div class="cert-card">
+        <div class="cert-card-hdr"><span>Clinician Verification</span></div>
+        <div class="cert-grid-3">
+            <div class="cert-field" ng-if="selectedType !== 'death' && selectedType !== 'birth'">
+                <label>Attending Clinician Full Name</label>
+                <input type="text" ng-model="cert.data.clinicianName" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field" ng-if="selectedType === 'death'">
+                <label>Certifying Clinician Name (ያረጋገጠው ባለሙያ)</label>
+                <input type="text" ng-model="cert.data.declaredByName" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field" ng-if="selectedType === 'birth'">
+                <label>Delivered By (Midwife / Physician)</label>
+                <input type="text" ng-model="cert.data.attendantName" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field">
+                <label>Qualification</label>
+                <select ng-if="selectedType !== 'death' && selectedType !== 'birth'" ng-model="cert.data.qualification" ng-change="markDirty()">
+                    <option>MD</option><option>Specialist</option><option>Health Officer</option><option>Nurse</option><option>Midwife</option>
+                </select>
+                <select ng-if="selectedType === 'birth'" ng-model="cert.data.qualification" ng-change="markDirty()">
+                    <option>Midwife</option><option>MD/OB-GYN</option><option>Health Officer</option><option>Nurse</option>
+                </select>
+                <select ng-if="selectedType === 'death'" ng-model="cert.data.declaredByQualification" ng-change="markDirty()">
+                    <option value="MD / Specialist">MD / Specialist</option>
+                    <option value="Health Officer">Health Officer</option>
+                </select>
+            </div>
+            <div class="cert-field">
+                <label>Medical License / Reg. No.</label>
+                <input type="text" ng-model="cert.data.licenseNo" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field" ng-if="selectedType === 'birth' || selectedType === 'death'">
+                <label>Approved By (Medical Director / Head)</label>
+                <input type="text" ng-model="cert.data.approvedBy" ng-change="markDirty()"/>
+            </div>
+            <div class="cert-field" ng-if="selectedType === 'death'">
+                <label>Next of Kin / Informant (አስከሬኑን የተረከበው)</label>
+                <input type="text" ng-model="cert.data.nextOfKin" ng-change="markDirty()" placeholder="Name / Relation"/>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Certificates List -->
+    <div class="cert-card">
+        <div class="cert-card-hdr">
+            <span>Saved Certificates for {{patient.name}}</span>
+            <span style="font-size: 12px; font-weight: 500; color: #475569;">{{savedCertificates.length}} record(s)</span>
+        </div>
+        <div ng-if="loadingList" style="color: #64748b; font-size: 13px;">Loading saved certificates...</div>
+        <div ng-if="!loadingList && savedCertificates.length === 0" style="color: #64748b; font-size: 13px; font-style: italic;">
+            No certificates issued yet for this patient. Fill out a certificate above and click "Save Certificate" or "Save &amp; Print A4".
+        </div>
+        <table class="cert-subtable" ng-if="!loadingList && savedCertificates.length > 0">
+            <thead>
+                <tr>
+                    <th style="width: 17%;">Type</th>
+                    <th style="width: 14%;">Cert. / Serial No.</th>
+                    <th style="width: 16%;">Date Issued</th>
+                    <th style="width: 21%;">Summary</th>
+                    <th style="width: 11%;">Created By</th>
+                    <th style="width: 10%;">Lock (24h)</th>
+                    <th style="width: 11%;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="item in savedCertificates">
+                    <td>
+                        <span class="cert-badge">{{item.typeLabel}}</span>
+                        <span ng-if="item.isCurrentVisit" class="cert-badge cert-badge-visit" style="margin-left: 4px;">Current Visit</span>
+                    </td>
+                    <td><strong>{{item.certificateNumber}}</strong></td>
+                    <td>{{item.issueDateDisplay}}</td>
+                    <td>{{item.summary}}</td>
+                    <td>{{item.createdBy || item.issuedBy}}</td>
+                    <td>
+                        <span class="cert-badge" ng-class="item.isLocked ? 'cert-badge-locked' : 'cert-badge-unlocked'">
+                            <i class="fa" ng-class="item.isLocked ? 'fa-lock' : 'fa-unlock-alt'"></i>
+                            {{item.lockLabel}}
+                        </span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <button type="button" class="cert-btn cert-btn-print" style="padding: 3px 8px; font-size: 12px;" ng-click="printSavedCertificate(item)" title="Print A4"><i class="fa fa-print"></i></button>
+                        <button type="button" ng-if="!item.isLocked" class="cert-btn cert-btn-secondary" style="padding: 3px 8px; font-size: 12px;" ng-click="editSavedCertificate(item)" title="Edit (within 24h)"><i class="fa fa-edit"></i></button>
+                        <button type="button" ng-if="!item.isLocked" class="cert-btn cert-btn-danger" style="padding: 3px 8px; font-size: 12px;" ng-click="deleteSavedCertificate(item)" title="Delete (within 24h)"><i class="fa fa-trash"></i></button>
+                        <span ng-if="item.isLocked" style="font-size: 11px; color: #991b1b; font-weight: 600; margin-left: 4px;" title="Locked after 24 hours — cannot edit or delete"><i class="fa fa-lock"></i></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Certificate Action Tracking Log (Excluded from Print) -->
+    <div class="cert-card no-print hidden-print">
+        <div class="cert-card-hdr">
+            <span><i class="fa fa-history"></i> Certificate Action Tracking Log</span>
+            <span style="font-size: 11.5px; font-weight: 500; color: #64748b;">{{auditLogEntries.length}} action(s) recorded &bull; Excluded from print</span>
+        </div>
+        <div ng-if="loadingList" style="color: #64748b; font-size: 13px;">Loading tracking log...</div>
+        <div ng-if="!loadingList && auditLogEntries.length === 0" style="color: #64748b; font-size: 13px; font-style: italic;">
+            No certificate actions recorded yet for this patient. Created, edited, and deleted actions will appear here with the user's full name.
+        </div>
+        <table class="cert-subtable" ng-if="!loadingList && auditLogEntries.length > 0">
+            <thead>
+                <tr>
+                    <th style="width: 11%;">Action</th>
+                    <th style="width: 15%;">Cert. / Serial No.</th>
+                    <th style="width: 18%;">Certificate Type</th>
+                    <th style="width: 20%;">User (Full Name)</th>
+                    <th style="width: 18%;">Date &amp; Time</th>
+                    <th style="width: 18%;">Summary / Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="log in auditLogEntries track by $index">
+                    <td>
+                        <span class="cert-badge"
+                              ng-class="{'cert-badge-created': log.action === 'Created', 'cert-badge-edited': log.action === 'Edited', 'cert-badge-deleted': log.action === 'Deleted'}">
+                            {{log.action}}
+                        </span>
+                    </td>
+                    <td><strong>{{log.certificateNumber}}</strong></td>
+                    <td>{{log.typeLabel}}</td>
+                    <td><strong>{{log.by}}</strong></td>
+                    <td>{{log.atDisplay || log.at}}</td>
+                    <td>{{log.details || '—'}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

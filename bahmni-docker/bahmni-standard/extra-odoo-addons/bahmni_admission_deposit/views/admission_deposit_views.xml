@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Sale Order Form with Admission Deposit Ledger & Cashier Actions -->
+    <record id="view_order_form_admission_deposit" model="ir.ui.view">
+        <field name="name">sale.order.form.admission.deposit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_register_admission_deposit"
+                        string="Register Deposit / Top-Up"
+                        type="object"
+                        class="btn-primary"
+                        attrs="{'invisible': [('visit_uuid', '=', False)]}"/>
+                <button name="action_mark_discharge_cleared"
+                        string="Mark Discharge Cleared"
+                        type="object"
+                        class="btn-success"
+                        attrs="{'invisible': ['|', ('visit_uuid', '=', False), ('admission_payment_status', '=', 'DISCHARGE_CLEARED')]}"/>
+            </xpath>
+            <xpath expr="//sheet//notebook" position="inside">
+                <page string="Admission Deposit Ledger" attrs="{'invisible': [('visit_uuid', '=', False)]}">
+                    <group>
+                        <group string="Visit &amp; Gate Status">
+                            <field name="visit_uuid" readonly="1"/>
+                            <field name="is_admission_deposit_order"/>
+                            <field name="admission_payment_status" widget="badge"
+                                   decoration-warning="admission_payment_status == 'PENDING'"
+                                   decoration-success="admission_payment_status in ('APPROVED', 'DISCHARGE_CLEARED')"
+                                   decoration-danger="admission_payment_status == 'EXHAUSTED'"/>
+                            <field name="is_deposit_exhausted" readonly="1"/>
+                        </group>
+                        <group string="Real-Time Deposit Balance">
+                            <field name="deposit_paid" widget="monetary" readonly="1"/>
+                            <field name="total_consumed" widget="monetary" readonly="1"/>
+                            <field name="remaining_deposit" widget="monetary" readonly="1"/>
+                            <field name="discharge_balance_label" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Account Payment Form with Admission Visit UUID -->
+    <record id="view_account_payment_form_admission_deposit" model="ir.ui.view">
+        <field name="name">account.payment.form.admission.deposit</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="admission_visit_uuid"/>
+                <field name="is_admission_deposit"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Patient (res.partner) Form with Active Admission Balance -->
+    <record id="view_partner_form_admission_deposit" model="ir.ui.view">
+        <field name="name">res.partner.form.admission.deposit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Admission Deposit" attrs="{'invisible': [('active_admission_visit_uuid', '=', False)]}">
+                    <group>
+                        <field name="active_admission_visit_uuid" readonly="1"/>
+                        <field name="admission_payment_status" readonly="1"/>
+                        <field name="admission_deposit_paid" widget="monetary" readonly="1"/>
+                        <field name="admission_total_consumed" widget="monetary" readonly="1"/>
+                        <field name="admission_remaining_deposit" widget="monetary" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cashier Tree & Action for Admission Deposit Orders -->
+    <record id="view_admission_deposit_order_tree" model="ir.ui.view">
+        <field name="name">sale.order.admission.deposit.tree</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <tree string="Admission Deposits" decoration-danger="admission_payment_status == 'EXHAUSTED'"
+                  decoration-warning="admission_payment_status == 'PENDING'"
+                  decoration-success="admission_payment_status in ('APPROVED', 'DISCHARGE_CLEARED')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="visit_uuid"/>
+                <field name="admission_payment_status" widget="badge"/>
+                <field name="deposit_paid" sum="Total Deposits"/>
+                <field name="total_consumed" sum="Total Consumed"/>
+                <field name="remaining_deposit" sum="Total Remaining"/>
+                <field name="discharge_balance_label"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_admission_deposit_orders" model="ir.actions.act_window">
+        <field name="name">Admission Deposits</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_admission_deposit_order_tree"/>
+        <field name="domain">[('visit_uuid', '!=', False)]</field>
+    </record>
+
+    <menuitem id="menu_admission_deposits"
+              name="Admission Deposits"
+              parent="sale.sale_order_menu"
+              action="action_admission_deposit_orders"
+              sequence="35"/>
+</odoo>

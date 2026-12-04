@@ -37,7 +37,8 @@
                     "Accession Uuid",
                     "Impression",
                     "Document",
-                    "Follow-up Condition"
+                    "Follow-up Condition",
+                    "Patient Certificate JSON"
                 ],
                 "showDetailsButton": true
             }

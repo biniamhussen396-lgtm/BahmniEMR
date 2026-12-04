@@ -165,7 +165,7 @@ angular.module('ipd').config(['$stateProvider', '$httpProvider', '$urlRouterProv
                 },
                 views: {
                     'content': {
-                        templateUrl: 'views/referFormPrint.html?v=2.7',
+                        templateUrl: 'views/referFormPrint.html?v=2.9',
                         controller: 'ReferFormPrintController'
                     },
                     'additional-header': {

@@ -28,6 +28,10 @@ angular.module('admin')
                 },
                 clinical: {
                     disable_checking: false
+                },
+                admission: {
+                    bypass_admission_fee: false,
+                    bypass_locations: []
                 }
             };
 
@@ -47,6 +51,9 @@ angular.module('admin')
                         }
                         if (res.data.clinical) {
                             $scope.config.clinical = res.data.clinical;
+                        }
+                        if (res.data.admission) {
+                            $scope.config.admission = res.data.admission;
                         }
                     }
                 }, function (err) {
@@ -78,7 +85,8 @@ angular.module('admin')
                 $scope.config.registration.disable_billing = false;
                 $scope.config.orders.disable_checking = false;
                 $scope.config.clinical.disable_checking = false;
-                messagingService.showMessage('info', 'Selected Normal Mode: Odoo payment checks are enforced across Registration, Orders, and Clinical.');
+                $scope.config.admission.bypass_admission_fee = false;
+                messagingService.showMessage('info', 'Selected Normal Mode: Odoo payment checks are enforced across Registration, Orders, Clinical, and Admission Deposit.');
             };
 
             // Preset: Emergency Bypass (Pass payment without stopping)
@@ -86,7 +94,8 @@ angular.module('admin')
                 $scope.config.registration.disable_billing = true;
                 $scope.config.orders.disable_checking = true;
                 $scope.config.clinical.disable_checking = true;
-                messagingService.showMessage('info', 'Selected Emergency Mode: All payment checks bypassed (Pass Payment active). Clinical and order workflows will not be stopped by Odoo.');
+                $scope.config.admission.bypass_admission_fee = true;
+                messagingService.showMessage('info', 'Selected Emergency Mode: All payment checks bypassed (Pass Payment active). Clinical, order, and admission workflows will not be stopped by Odoo.');
             };
 
             $scope.isAllBypassed = function () {
@@ -94,9 +103,11 @@ angular.module('admin')
                        $scope.config.registration &&
                        $scope.config.orders &&
                        $scope.config.clinical &&
+                       $scope.config.admission &&
                        $scope.config.registration.disable_billing &&
                        $scope.config.orders.disable_checking &&
-                       $scope.config.clinical.disable_checking;
+                       $scope.config.clinical.disable_checking &&
+                       $scope.config.admission.bypass_admission_fee;
             };
 
             $scope.isAllEnforced = function () {
@@ -104,9 +115,11 @@ angular.module('admin')
                        $scope.config.registration &&
                        $scope.config.orders &&
                        $scope.config.clinical &&
+                       $scope.config.admission &&
                        !$scope.config.registration.disable_billing &&
                        !$scope.config.orders.disable_checking &&
-                       !$scope.config.clinical.disable_checking;
+                       !$scope.config.clinical.disable_checking &&
+                       !$scope.config.admission.bypass_admission_fee;
             };
 
             $scope.saveConfig = function () {
@@ -123,6 +136,10 @@ angular.module('admin')
                     },
                     clinical: {
                         disable_checking: $scope.config.clinical.disable_checking
+                    },
+                    admission: {
+                        bypass_admission_fee: !!($scope.config.admission && $scope.config.admission.bypass_admission_fee),
+                        bypass_locations: ($scope.config.admission && $scope.config.admission.bypass_locations) || []
                     }
                 };
 

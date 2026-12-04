@@ -289,6 +289,18 @@ angular.module('consultation')
                 }
 
             })
+            .state('patient.dashboard.show.certificate', {
+                url: '/certificate',
+                params: {
+                    cachebuster: null
+                },
+                views: {
+                    'consultation-content': {
+                        templateUrl: 'consultation/views/certificate.html?v=20261201j',
+                        controller: 'CertificateController'
+                    }
+                }
+            })
             .state('patient.dashboard.show.summary', {
                 url: '/consultation',
                 params: {

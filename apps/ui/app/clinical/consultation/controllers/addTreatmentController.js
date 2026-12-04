@@ -22,16 +22,39 @@ angular.module('bahmni.clinical')
             $scope.dispensingUnits = [];
             $scope.selectedDispensingUnit = null;
 
+            drugCatalogService.loadDaguCatalog();
+
+            $scope.isSelectedDrugNotInDagu = function () {
+                if (!$scope.treatment || !$scope.treatment.drug || !$scope.treatment.drug.uuid) {
+                    return false;
+                }
+                return drugCatalogService.isDrugInDagu($scope.treatment.drug.uuid, $scope.treatment.drug.name) === false;
+            };
+
+            $scope.isSelectedDrugInDagu = function () {
+                if (!$scope.treatment || !$scope.treatment.drug || !$scope.treatment.drug.uuid) {
+                    return false;
+                }
+                return drugCatalogService.isDrugInDagu($scope.treatment.drug.uuid, $scope.treatment.drug.name) === true;
+            };
+
             locationService.getAllByTag('Drug dispensing unit').then(function (response) {
                 $scope.dispensingUnits = response.data.results || [];
+                var savedDuName = localStorage.getItem('eapts_selected_dispensing_unit');
+                if (savedDuName) {
+                    var matched = _.find($scope.dispensingUnits, function (du) { return du.name === savedDuName; });
+                    if (matched) {
+                        $scope.selectedDispensingUnit = matched;
+                    }
+                }
             });
 
             $scope.onDispensingUnitChange = function () {
                 if ($scope.selectedDispensingUnit) {
-                    $http.post('http://localhost:3005/setInstitution', {
-                        institutionId: $scope.selectedDispensingUnit.uuid,
+                    localStorage.setItem('eapts_selected_dispensing_unit', $scope.selectedDispensingUnit.name);
+                    $http.post('/eapts/setInstitution', {
                         name: $scope.selectedDispensingUnit.name
-                    });
+                    }).catch(function () {});
                 }
             };
 
@@ -701,6 +724,11 @@ angular.module('bahmni.clinical')
                                 item.label = '🔒 [' + tag + '] ' + item.label;
                             }
                         }
+                        if (drugCatalogService.isDrugInDagu(item.drug.uuid, item.drug.name) === false) {
+                            if (item.label && item.label.indexOf('[Not in Dagu]') === -1) {
+                                item.label = '⚠️ [Not in Dagu] ' + item.label;
+                            }
+                        }
                     }
                 });
                 return results;
@@ -793,7 +821,6 @@ angular.module('bahmni.clinical')
             $scope.clearForm = function () {
                 $scope.treatment = newTreatment();
                 $scope.formInvalid = false;
-                $scope.selectedDispensingUnit = null;
                 clearHighlights();
                 markVariable("startNewDrugEntry");
             };

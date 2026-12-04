@@ -1,41 +1,87 @@
-<div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
-
-<div ng-if="!loading">
-    <h2><i class="fa fa-exchange"></i> Prescription Sync</h2>
-    <p class="text-muted">Sync prescriptions from OpenMRS to Dagu eAPTs system</p>
-
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">Full Sync</div>
-                <div class="card-body">
-                    <p>Fetch all new prescriptions from OpenMRS and send them to Dagu.</p>
-                    <button class="btn btn-primary" ng-click="syncAll()" ng-disabled="syncing">
-                        <i class="fa fa-refresh" ng-class="{'fa-spin': syncing}"></i> Sync All Prescriptions
-                    </button>
-                </div>
-            </div>
+<div class="prescription-sync-page">
+    <div class="cfg-header-row" style="margin-bottom: 14px;">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-exchange"></i> Prescription Sync</h2>
+            <p class="text-muted" style="margin: 0;">Send OpenMRS drug orders to the selected Dagu dispensary Pending Dispenses (Draft Prescriptions)</p>
         </div>
-
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">Single Order Sync</div>
-                <div class="card-body">
-                    <p>Sync a specific order by encounter UUID.</p>
-                    <div class="form-group">
-                        <label>Encounter UUID</label>
-                        <input type="text" class="form-control" ng-model="encounterUuid" placeholder="Enter encounter UUID">
-                    </div>
-                    <button class="btn btn-default" ng-click="syncSingle()" ng-disabled="syncing || !encounterUuid">
-                        <i class="fa fa-send"></i> Sync Single
-                    </button>
-                </div>
-            </div>
+        <div class="cfg-status-pills">
+            <span class="label label-default" style="font-size: 12px; padding: 6px 10px;" ng-if="checkpointOrderNumber !== null">
+                Checkpoint Order #{{checkpointOrderNumber}}
+            </span>
+            <button type="button" class="btn btn-sm btn-default" ng-click="refresh()" ng-disabled="loading">
+                <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" ng-click="syncAll()" ng-disabled="syncing">
+                <i class="fa" ng-class="{'fa-spinner fa-spin': syncing, 'fa-cloud-upload': !syncing}"></i> Sync New Prescriptions
+            </button>
         </div>
     </div>
 
     <div class="alert" ng-if="syncResult" ng-class="{'alert-success': syncResult.success, 'alert-danger': !syncResult.success}">
         <strong>{{syncResult.success ? 'Success!' : 'Error!'}}</strong> {{syncResult.message}}
-        <pre ng-if="syncResult.data" style="margin-top: 10px; max-height: 200px; overflow: auto;">{{syncResult.data | json}}</pre>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <span><i class="fa fa-list"></i> Recent OpenMRS Prescriptions</span>
+                    <div style="display: flex; gap: 6px; align-items: center; max-width: 420px; width: 100%;">
+                        <input type="text" class="form-control input-sm" ng-model="encounterUuid" placeholder="Encounter UUID to force sync...">
+                        <button type="button" class="btn btn-sm btn-default" ng-click="syncSingle()" ng-disabled="syncing || !encounterUuid">
+                            <i class="fa fa-send"></i> Sync UUID
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <div ng-if="loading" class="loading"><i class="fa fa-spinner fa-spin"></i> Loading prescriptions...</div>
+                    <div class="table-responsive" ng-if="!loading">
+                        <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                            <thead>
+                                <tr>
+                                    <th>Patient &amp; Card #</th>
+                                    <th>Drugs &amp; Orders</th>
+                                    <th>Dispensary (Dagu)</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-if="recentEmr.length === 0">
+                                    <td colspan="5" class="text-muted text-center" style="padding: 20px;">No prescriptions found</td>
+                                </tr>
+                                <tr ng-repeat="row in recentEmr">
+                                    <td>
+                                        <strong>{{row.patientName}}</strong><br>
+                                        <span class="label label-default">Card: {{row.cardNumber}}</span>
+                                        <small class="text-muted" style="margin-left: 4px;">{{row.prescriptionDate | date:'yyyy-MM-dd HH:mm'}}</small>
+                                    </td>
+                                    <td>
+                                        <div ng-repeat="dn in row.drugNames track by $index" style="font-size: 13px;">{{dn}}</div>
+                                        <small class="text-muted">Order #{{row.orderNumbers.join(', #')}} &bull; {{row.itemCount}} item(s)</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{row.dispensingUnit}}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="label label-success" ng-if="row.status === 'sent'">Sent (Dagu #{{row.prescriptionId || 'OK'}})</span>
+                                        <span class="label label-info" ng-if="row.status === 'processed'">Processed</span>
+                                        <span class="label label-warning" ng-if="row.status === 'pending'">Pending</span>
+                                        <span class="label label-danger" ng-if="row.status === 'failed'" title="{{row.error}}">Failed</span>
+                                        <div ng-if="row.error" class="text-danger" style="font-size: 11px; margin-top: 3px;">{{row.error}}</div>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <button type="button" class="btn btn-xs btn-primary" ng-click="resendEncounter(row)" ng-disabled="sendingEnc[row.encounterUuid]">
+                                            <i class="fa" ng-class="{'fa-spinner fa-spin': sendingEnc[row.encounterUuid], 'fa-paper-plane': !sendingEnc[row.encounterUuid]}"></i>
+                                            {{row.status === 'sent' ? 'Resend' : 'Send to Dagu'}}
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

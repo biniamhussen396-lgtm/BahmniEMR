@@ -15,18 +15,23 @@ angular.module('bahmni.adt')
                 if (!uuid) {
                     return $q.when([]);
                 }
-                var params = {
-                    q: "emrapi.getPatientAdmissionWard",
-                    uuid: uuid
-                };
-
                 return $http({
                     method: "GET",
-                    url: '/openmrs/ws/rest/v1/bahmnicore/sql',
-                    params: params,
-                    withCredentials: true
+                    url: '/openmrs/ws/rest/v1/obs',
+                    params: {
+                        patient: uuid,
+                        concept: '27d77d35-dca7-4912-b234-ed39a086b4ac',
+                        v: 'custom:(value)',
+                        limit: 1
+                    },
+                    withCredentials: true,
+                    headers: { 'Disable-Error-Interceptor': 'true' }
                 }).then(function (response) {
-                    return response.data || [];
+                    var results = (response.data && response.data.results) || [];
+                    if (results.length > 0 && results[0].value) {
+                        return [{ ward: results[0].value }];
+                    }
+                    return [];
                 }).catch(function (error) {
                     console.warn('Could not fetch patient admission ward (non-fatal):', error);
                     return [];

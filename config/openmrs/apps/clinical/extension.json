@@ -33,6 +33,17 @@
     "order": 30,
     "requiredPrivilege": "app:clinical:dispositionTab"
   },
+  "certificate": {
+    "id": "bahmni.clinical.consultation.certificate",
+    "extensionPointId": "org.bahmni.clinical.consultation.board",
+    "type": "link",
+    "label": "Certificate",
+    "translationKey": "Certificate",
+    "url": "certificate",
+    "icon": "fa-certificate",
+    "order": 31,
+    "requiredPrivilege": "app:clinical:consultationTab"
+  },
   "consultationSummary": {
     "id": "bahmni.clinical.consultation.summary",
     "extensionPointId": "org.bahmni.clinical.consultation.board",

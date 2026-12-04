@@ -465,7 +465,8 @@ angular.module('admin')
             $scope.billingConfig = {
                 registration: { disable_billing: false, payment_window: 30 },
                 orders: { disable_checking: false },
-                clinical: { disable_checking: false }
+                clinical: { disable_checking: false },
+                admission: { bypass_admission_fee: false, bypass_locations: [] }
             };
 
             $scope.loadBillingConfig = function () {
@@ -475,6 +476,7 @@ angular.module('admin')
                         if (res.data.registration) $scope.billingConfig.registration = res.data.registration;
                         if (res.data.orders) $scope.billingConfig.orders = res.data.orders;
                         if (res.data.clinical) $scope.billingConfig.clinical = res.data.clinical;
+                        if (res.data.admission) $scope.billingConfig.admission = res.data.admission;
                     }
                 });
             };
@@ -494,12 +496,14 @@ angular.module('admin')
                 $scope.billingConfig.registration.disable_billing = true;
                 $scope.billingConfig.orders.disable_checking = true;
                 $scope.billingConfig.clinical.disable_checking = true;
+                $scope.billingConfig.admission.bypass_admission_fee = true;
             };
 
             $scope.setModeNormal = function () {
                 $scope.billingConfig.registration.disable_billing = false;
                 $scope.billingConfig.orders.disable_checking = false;
                 $scope.billingConfig.clinical.disable_checking = false;
+                $scope.billingConfig.admission.bypass_admission_fee = false;
             };
 
             // Interruption Recovery & Restoration
@@ -517,6 +521,7 @@ angular.module('admin')
                     $scope.billingConfig.registration.disable_billing = false;
                     $scope.billingConfig.orders.disable_checking = false;
                     $scope.billingConfig.clinical.disable_checking = false;
+                    $scope.billingConfig.admission.bypass_admission_fee = false;
                     $scope.showBanner('Full billing enforcement restored! Registration, Orders, Clinical, and OpenELIS are strictly enforcing payment.');
                     $scope.loadBillingConfig();
                 }, function (err) {
@@ -527,22 +532,102 @@ angular.module('admin')
             };
 
             // Live Odoo Payment Verification & Diagnosis Tool
-            $scope.verifyQuery = '';
+            $scope.odooTools = { verifyQuery: '', syncDiagnoseMrn: '' };
             $scope.verifyingPayment = false;
             $scope.verificationResult = null;
             $scope.verifyPaymentStatus = function () {
-                if (!$scope.verifyQuery || !$scope.verifyQuery.trim()) {
+                if (!$scope.odooTools.verifyQuery || !$scope.odooTools.verifyQuery.trim()) {
                     messagingService.showMessage('error', 'Please enter a Patient Identifier (e.g. 506165) or Order UUID to test.');
                     return;
                 }
                 $scope.verifyingPayment = true;
                 $scope.verificationResult = null;
-                $http.post(API_BASE + '/payment-config/verify', { identifier: $scope.verifyQuery.trim() }).then(function (res) {
+                $http.post(API_BASE + '/payment-config/verify', { identifier: $scope.odooTools.verifyQuery.trim() }).then(function (res) {
                     $scope.verifyingPayment = false;
                     $scope.verificationResult = res.data;
                 }, function (err) {
                     $scope.verifyingPayment = false;
                     var msg = (err.data && err.data.error) || 'Verification request failed.';
+                    messagingService.showMessage('error', msg);
+                });
+            };
+
+            // Odoo Duplicate Patient MRN & Missing Order Sync Resolver
+            $scope.diagnosingSync = false;
+            $scope.fixingSync = false;
+            $scope.syncDiagnosis = null;
+            $scope.syncFixResult = null;
+            $scope.scanningDups = false;
+            $scope.dupScanResult = null;
+            $scope.fixingAllDups = false;
+            $scope.fixAllResult = null;
+
+            $scope.diagnosePatientSync = function () {
+                if (!$scope.odooTools.syncDiagnoseMrn || !$scope.odooTools.syncDiagnoseMrn.trim()) {
+                    messagingService.showMessage('error', 'Please enter a Patient MRN (e.g. 079554) to diagnose.');
+                    return;
+                }
+                $scope.diagnosingSync = true;
+                $scope.syncDiagnosis = null;
+                $scope.syncFixResult = null;
+                $http.post(API_BASE + '/odoo-patient-sync/diagnose', { identifier: $scope.odooTools.syncDiagnoseMrn.trim() }).then(function (res) {
+                    $scope.diagnosingSync = false;
+                    $scope.syncDiagnosis = res.data;
+                }, function (err) {
+                    $scope.diagnosingSync = false;
+                    var msg = (err.data && err.data.error) || 'Failed to diagnose patient sync.';
+                    messagingService.showMessage('error', msg);
+                });
+            };
+
+            $scope.fixPatientSync = function () {
+                if (!$scope.odooTools.syncDiagnoseMrn || !$scope.odooTools.syncDiagnoseMrn.trim()) {
+                    messagingService.showMessage('error', 'Please enter a Patient MRN first.');
+                    return;
+                }
+                $scope.fixingSync = true;
+                $scope.syncFixResult = null;
+                $http.post(API_BASE + '/odoo-patient-sync/fix', { identifier: $scope.odooTools.syncDiagnoseMrn.trim() }).then(function (res) {
+                    $scope.fixingSync = false;
+                    $scope.syncFixResult = res.data;
+                    if (res.data && res.data.diagnosis) {
+                        $scope.syncDiagnosis = res.data.diagnosis;
+                    }
+                    $scope.showBanner('Patient MRN & Odoo order sync completed.');
+                }, function (err) {
+                    $scope.fixingSync = false;
+                    var msg = (err.data && err.data.error) || 'Failed to fix patient sync.';
+                    messagingService.showMessage('error', msg);
+                });
+            };
+
+            $scope.scanDuplicatePartners = function () {
+                $scope.scanningDups = true;
+                $scope.dupScanResult = null;
+                $http.get(API_BASE + '/odoo-patient-sync/duplicates').then(function (res) {
+                    $scope.scanningDups = false;
+                    $scope.dupScanResult = res.data;
+                }, function (err) {
+                    $scope.scanningDups = false;
+                    var msg = (err.data && err.data.error) || 'Failed to scan duplicate partners.';
+                    messagingService.showMessage('error', msg);
+                });
+            };
+
+            $scope.fixAllDuplicatePartners = function () {
+                if (!confirm('Merge all duplicate Odoo partner records (same OpenMRS UUID) and align MRNs to OpenMRS preferred identifiers? Orders, invoices, and pickings will be preserved on the surviving partner.')) {
+                    return;
+                }
+                $scope.fixingAllDups = true;
+                $scope.fixAllResult = null;
+                $http.post(API_BASE + '/odoo-patient-sync/fix-all', {}).then(function (res) {
+                    $scope.fixingAllDups = false;
+                    $scope.fixAllResult = res.data;
+                    $scope.showBanner('All duplicate Odoo patient MRNs merged successfully!');
+                    $scope.scanDuplicatePartners();
+                }, function (err) {
+                    $scope.fixingAllDups = false;
+                    var msg = (err.data && err.data.error) || 'Bulk duplicate merge failed.';
                     messagingService.showMessage('error', msg);
                 });
             };

@@ -68,6 +68,16 @@
                     </button>
                 </span>
                         </div>
+                        <div ng-if="isSelectedDrugNotInDagu()" style="margin-top: 6px;">
+                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 3px 9px; border-radius: 4px; font-size: 12px; font-weight: 600;">
+                                <i class="fa fa-exclamation-triangle" style="color: #ea580c;"></i> Not in Dagu (eAPTs) List
+                            </span>
+                        </div>
+                        <div ng-if="isSelectedDrugInDagu()" style="margin-top: 6px;">
+                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 3px 9px; border-radius: 4px; font-size: 12px; font-weight: 600;">
+                                <i class="fa fa-check-circle" style="color: #16a34a;"></i> Available in Dagu (eAPTs)
+                            </span>
+                        </div>
                     </div>
                 </article>
                 <div class="unit-wrap clearfix">

@@ -15,18 +15,23 @@ angular.module('bahmni.ipd')
                 if (!uuid) {
                     return $q.when([]);
                 }
-                var params = {
-                    q: "emrapi.getPatientAdmissionWard",
-                    uuid: uuid
-                };
-
                 return $http({
                     method: "GET",
-                    url: '/openmrs/ws/rest/v1/bahmnicore/sql',
-                    params: params,
-                    withCredentials: true
+                    url: '/openmrs/ws/rest/v1/obs',
+                    params: {
+                        patient: uuid,
+                        concept: '27d77d35-dca7-4912-b234-ed39a086b4ac',
+                        v: 'custom:(value)',
+                        limit: 1
+                    },
+                    withCredentials: true,
+                    headers: { 'Disable-Error-Interceptor': 'true' }
                 }).then(function (response) {
-                    return response.data || [];
+                    var results = (response.data && response.data.results) || [];
+                    if (results.length > 0 && results[0].value) {
+                        return [{ ward: results[0].value }];
+                    }
+                    return [];
                 }).catch(function (error) {
                     console.warn('Could not fetch patient admission ward (non-fatal):', error);
                     return [];
@@ -34,7 +39,53 @@ angular.module('bahmni.ipd')
             };
 
             var patientUuid = $stateParams.patientUuid || ($scope.patient && $scope.patient.uuid);
+            $scope.admissionPaymentInfo = null;
+            var loadAdmissionPaymentStatus = function (pUuid) {
+                if (!pUuid) { return; }
+                var vPromise = $stateParams.visitUuid
+                    ? $q.when($stateParams.visitUuid)
+                    : $http.get('/openmrs/ws/rest/v1/visit', {
+                        params: { patient: pUuid, includeInactive: false, v: 'custom:(uuid)' },
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    }).then(function (r) {
+                        var res = (r.data && r.data.results) || [];
+                        return res.length ? res[0].uuid : null;
+                    });
+                vPromise.then(function (vUuid) {
+                    if (!vUuid) { return; }
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(vUuid), {
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    });
+                }).then(function (balResp) {
+                    if (balResp && balResp.data) {
+                        $scope.admissionPaymentInfo = balResp.data;
+                    }
+                }).catch(function () {});
+            };
+
+            $scope.isAdmissionPaymentPaid = function () {
+                if (!$scope.admissionPaymentInfo) { return false; }
+                if ($scope.admissionPaymentInfo.bypassed) { return true; }
+                var st = $scope.admissionPaymentInfo.status;
+                return (st === 'APPROVED' || st === 'DISCHARGE_CLEARED') && ($scope.admissionPaymentInfo.deposit_paid > 0);
+            };
+
+            $scope.getAdmissionPaymentDisplay = function () {
+                if ($scope.admissionPaymentInfo && $scope.admissionPaymentInfo.bypassed) {
+                    return 'BYPASSED';
+                }
+                if (!$scope.admissionPaymentInfo || !$scope.admissionPaymentInfo.has_admission_deposit) {
+                    return 'Not Paid';
+                }
+                var st = $scope.admissionPaymentInfo.status;
+                if (st === 'PENDING' || st === 'NONE' || ($scope.admissionPaymentInfo.deposit_paid <= 0 && st !== 'DISCHARGE_CLEARED')) {
+                    return 'Not Paid';
+                }
+                return st;
+            };
+
             if (patientUuid) {
+                loadAdmissionPaymentStatus(patientUuid);
                 getPatientAdmission(patientUuid).then(function (data) {
                     if (data && data.length > 0 && data[0].ward) {
                         $scope.defaultVisitType = data[0].ward;

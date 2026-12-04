@@ -97,6 +97,7 @@
                         <th style="padding: 11px 14px;">Tags</th>
                         <th style="padding: 11px 14px;">Mapped Visit Type(s)</th>
                         <th style="padding: 11px 14px;">Add / Change Visit Type</th>
+                        <th style="padding: 11px 14px; text-align: center;">Bypass Admission Fee</th>
                         <th style="padding: 11px 14px; text-align: right;">Action</th>
                     </tr>
                 </thead>
@@ -147,6 +148,18 @@
                                     + Create "{{row.name}}" VT
                                 </button>
                             </div>
+                        </td>
+                        <td style="padding: 11px 14px; text-align: center; vertical-align: top;">
+                            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">
+                                <input type="checkbox"
+                                       ng-checked="isLocationBypassed(row)"
+                                       ng-click="toggleLocationBypass(row)"
+                                       ng-disabled="row.savingBypass"
+                                       style="width: 16px; height: 16px; cursor: pointer;">
+                                <span style="color: {{ isLocationBypassed(row) ? '#c05621' : '#4a5568' }};">
+                                    {{ isLocationBypassed(row) ? 'Bypassed' : 'Required' }}
+                                </span>
+                            </label>
                         </td>
                         <td style="padding: 11px 14px; text-align: right; vertical-align: top;">
                             <button type="button" ng-click="saveRowMapping(row)" ng-disabled="row.saving || !row.dirty"

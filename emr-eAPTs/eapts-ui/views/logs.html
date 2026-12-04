@@ -1,50 +1,50 @@
-<div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
-
-<div ng-if="!loading">
-    <h2><i class="fa fa-file-text-o"></i> Sync Logs</h2>
-    <p class="text-muted">View synchronization activity and trigger manual syncs</p>
+<div class="logs-page">
+    <div class="cfg-header-row" style="margin-bottom: 14px;">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-file-text-o"></i> Sync Logs</h2>
+            <p class="text-muted" style="margin: 0;">Live synchronization events for prescriptions, drugs/supplies, mappings &amp; Dagu dispensing</p>
+        </div>
+        <div class="cfg-status-pills">
+            <button class="btn btn-sm btn-default" ng-click="refresh()" ng-disabled="loading">
+                <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh
+            </button>
+            <button class="btn btn-sm btn-danger" ng-click="clearLogs()">
+                <i class="fa fa-trash"></i> Clear
+            </button>
+        </div>
+    </div>
 
     <div class="row">
-        <div class="col-md-8">
+        <div class="col-md-9">
             <div class="card">
-                <div class="card-header">
-                    Activity Log
-                    <div class="pull-right">
-                        <button class="btn btn-xs btn-default" ng-click="clearLogs()">
-                            <i class="fa fa-trash"></i> Clear
-                        </button>
+                <div class="card-header">Activity Log ({{logs.length}})</div>
+                <div class="card-body" style="max-height: 520px; overflow-y: auto; padding: 0;">
+                    <div ng-if="logs.length === 0" class="text-muted" style="padding: 24px; text-align: center;">
+                        No log entries yet
                     </div>
-                </div>
-                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
-                    <div ng-if="logs.length === 0" class="text-muted" style="padding: 20px; text-align: center;">
-                        No log entries
-                    </div>
-                    <div ng-repeat="log in filteredLogs()" class="log-entry log-{{log.type}}">
+                    <div ng-repeat="log in logs track by log.id" class="log-entry log-{{log.level}}">
                         <span class="text-muted">{{log.time | date:'yyyy-MM-dd HH:mm:ss'}}</span>
-                        <span ng-if="log.type === 'success'" class="status-ok"><i class="fa fa-check"></i></span>
-                        <span ng-if="log.type === 'error'" class="status-error"><i class="fa fa-times"></i></span>
-                        <span ng-if="log.type === 'info'" class="status-pending"><i class="fa fa-info-circle"></i></span>
+                        <span class="label label-default" style="margin: 0 4px;">{{log.category}}</span>
+                        <span ng-if="log.level === 'success'" class="status-ok"><i class="fa fa-check"></i></span>
+                        <span ng-if="log.level === 'error'" class="status-error"><i class="fa fa-times"></i></span>
+                        <span ng-if="log.level === 'warning'" class="status-pending"><i class="fa fa-exclamation-triangle"></i></span>
+                        <span ng-if="log.level === 'info'" class="status-pending"><i class="fa fa-info-circle"></i></span>
                         {{log.message}}
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card">
                 <div class="card-header">Filter</div>
                 <div class="card-body">
                     <div class="btn-group-vertical" style="width: 100%">
-                        <button class="btn btn-default" ng-class="{'active': filter === 'all'}" ng-click="filter = 'all'">All</button>
-                        <button class="btn btn-default" ng-class="{'active': filter === 'success'}" ng-click="filter = 'success'">
-                            <span class="status-ok">Success</span>
-                        </button>
-                        <button class="btn btn-default" ng-class="{'active': filter === 'error'}" ng-click="filter = 'error'">
-                            <span class="status-error">Errors</span>
-                        </button>
-                        <button class="btn btn-default" ng-class="{'active': filter === 'info'}" ng-click="filter = 'info'">
-                            <span class="status-pending">Info</span>
-                        </button>
+                        <button class="btn btn-default" ng-class="{'active': filter === 'all'}" ng-click="setFilter('all')">All Events</button>
+                        <button class="btn btn-default" ng-class="{'active': filter === 'prescription'}" ng-click="setFilter('prescription')">Prescriptions</button>
+                        <button class="btn btn-default" ng-class="{'active': filter === 'drugSync'}" ng-click="setFilter('drugSync')">Drugs &amp; Supplies</button>
+                        <button class="btn btn-default" ng-class="{'active': filter === 'mapping'}" ng-click="setFilter('mapping')">Mappings</button>
+                        <button class="btn btn-default" ng-class="{'active': filter === 'error'}" ng-click="setFilter('error')">Errors</button>
                     </div>
                 </div>
             </div>

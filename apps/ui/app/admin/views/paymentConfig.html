@@ -257,6 +257,47 @@
                 </div>
             </div>
 
+            <!-- 4. Inpatient Admission Deposit Payment Module -->
+            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                        <div style="width: 34px; height: 34px; border-radius: 8px; background: #fff5f5; color: #c53030; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                            <i class="fa fa-bed"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 16px; font-weight: 700; color: #2d3748;">Inpatient Admission Deposit</div>
+                            <div style="font-size: 12px; color: #718096;">Admission payment gate before Bed Management admission</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f7fafc; border: 1px solid #edf2f7; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                            <input type="checkbox" ng-model="config.admission.bypass_admission_fee" style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+                            <div>
+                                <span style="font-weight: 600; font-size: 14px; color: #2d3748;">
+                                    Bypass Admission Fee (Pass Admission Deposit Gate)
+                                </span>
+                                <div style="font-size: 12px; color: #718096; margin-top: 4px; line-height: 1.4;">
+                                    When checked, all Admit Patient dispositions bypass the Odoo advance deposit gate and are immediately approved for Bed Management admission.
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div style="font-size: 12px; color: #718096; line-height: 1.5; margin-bottom: 16px;">
+                        <i class="fa fa-info-circle" style="color: #3182ce;"></i>
+                        <strong>Per-Location Bypass:</strong> You can also bypass admission fee for specific wards/locations in <strong>Admin &rarr; Location &amp; Visit Mapping</strong>.
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid #edf2f7; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 12px; color: #718096;">Effective Policy:</span>
+                    <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: {{ config.admission.bypass_admission_fee ? '#feebc8' : '#c6f6d5' }}; color: {{ config.admission.bypass_admission_fee ? '#c05621' : '#22543d' }};">
+                        {{ config.admission.bypass_admission_fee ? 'BYPASSED (NO DEPOSIT REQUIRED)' : 'ENFORCED (DEPOSIT REQUIRED)' }}
+                    </span>
+                </div>
+            </div>
+
         </div>
 
         <!-- Action / Save Card -->

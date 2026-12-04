@@ -15,6 +15,11 @@ angular.module('bahmni.emr.eapts', ['ui.router'])
                 templateUrl: 'views/prescriptionSync.html',
                 controller: 'EaptsPrescriptionSyncController'
             })
+            .state('prescriptionMappings', {
+                url: '/prescription-mappings',
+                templateUrl: 'views/prescriptionMappings.html',
+                controller: 'EaptsPrescriptionMappingsController'
+            })
             .state('dispenseSync', {
                 url: '/dispense-sync',
                 templateUrl: 'views/dispenseSync.html',

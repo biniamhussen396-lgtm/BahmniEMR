@@ -1,0 +1,88 @@
+<div class="admission-deposit-banner" ng-if="depositInfo && depositInfo.has_admission_deposit"
+     ng-class="{
+        'adm-dep-pending': depositInfo.status === 'PENDING',
+        'adm-dep-approved': depositInfo.status === 'APPROVED',
+        'adm-dep-exhausted': depositInfo.status === 'EXHAUSTED',
+        'adm-dep-cleared': depositInfo.status === 'DISCHARGE_CLEARED'
+     }">
+    <style>
+        .admission-deposit-banner {
+            margin: 8px 0 14px 0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            border-left: 5px solid #00796B;
+            background: #f4fbf9;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            font-size: 13px;
+        }
+        .admission-deposit-banner.adm-dep-pending { border-left-color: #f39c12; background: #fef9e7; }
+        .admission-deposit-banner.adm-dep-approved { border-left-color: #27ae60; background: #eafaf1; }
+        .admission-deposit-banner.adm-dep-exhausted { border-left-color: #c0392b; background: #fdecea; }
+        .admission-deposit-banner.adm-dep-cleared { border-left-color: #2980b9; background: #ebf5fb; }
+        .adm-dep-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .adm-dep-metrics { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+        .adm-dep-metric-label { font-size: 11px; text-transform: uppercase; color: #555; display: block; }
+        .adm-dep-metric-val { font-size: 15px; font-weight: 700; color: #1c2833; }
+        .adm-dep-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 11px;
+            color: #fff;
+            background: #00796B;
+        }
+        .adm-dep-pending .adm-dep-badge { background: #e67e22; }
+        .adm-dep-approved .adm-dep-badge { background: #27ae60; }
+        .adm-dep-exhausted .adm-dep-badge { background: #c0392b; }
+        .adm-dep-cleared .adm-dep-badge { background: #2980b9; }
+        .adm-dep-alert {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 4px;
+            background: #c0392b;
+            color: #fff;
+            font-weight: 600;
+        }
+    </style>
+
+    <div class="adm-dep-row">
+        <div class="adm-dep-metrics">
+            <div>
+                <span class="adm-dep-metric-label">Admission Deposit Status</span>
+                <span class="adm-dep-badge">{{depositInfo.status}}</span>
+            </div>
+            <div>
+                <span class="adm-dep-metric-label">Deposit Paid</span>
+                <span class="adm-dep-metric-val">{{depositInfo.deposit_paid | number:2}}</span>
+            </div>
+            <div>
+                <span class="adm-dep-metric-label">Used (Consumed)</span>
+                <span class="adm-dep-metric-val">{{depositInfo.total_consumed | number:2}}</span>
+            </div>
+            <div>
+                <span class="adm-dep-metric-label">Remaining Balance</span>
+                <span class="adm-dep-metric-val">{{depositInfo.remaining_deposit | number:2}}</span>
+            </div>
+            <div ng-if="depositInfo.balance_type === 'REFUND_DUE'">
+                <span class="adm-dep-metric-label">Discharge Settlement</span>
+                <span class="adm-dep-metric-val" style="color:#27ae60;">Refund Due to Patient: {{depositInfo.balance_amount | number:2}}</span>
+            </div>
+            <div ng-if="depositInfo.balance_type === 'PAYMENT_DUE'">
+                <span class="adm-dep-metric-label">Discharge Settlement</span>
+                <span class="adm-dep-metric-val" style="color:#c0392b;">Remaining Payment Due: {{depositInfo.balance_amount | number:2}}</span>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-default btn-xs" ng-click="refreshDeposit()" style="padding:4px 10px; cursor:pointer;">
+                <i class="fa fa-refresh"></i> Refresh Balance
+            </button>
+        </div>
+    </div>
+
+    <div class="adm-dep-alert" ng-if="depositInfo.status === 'PENDING'">
+        Admission Payment Pending: Patient will appear in Bed Management (To Admit) once the admission deposit is posted in Odoo.
+    </div>
+    <div class="adm-dep-alert" ng-if="depositInfo.is_exhausted">
+        ADMISSION DEPOSIT EXHAUSTED: Remaining balance is &le; 0. New Lab/Radiology Orders, Procedures, Medications, and Vital Signs are LOCKED until topped up in Odoo.
+    </div>
+</div>

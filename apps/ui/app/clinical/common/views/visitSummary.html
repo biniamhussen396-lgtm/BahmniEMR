@@ -5,18 +5,18 @@
     </div>
 </section>
 
-<!-- Visit Search & Date-Time Filter Bar (with standard Ethiopian calendar picker) -->
+<!-- Visit Search & Date-Time Range Filter Bar (with Ethiopian calendar range + A4 Print) -->
 <section class="visit-search-container" ng-if="!isBeingPrinted" style="margin: 10px 15px 15px 15px; background: #ffffff; border: 1px solid #b2dfdb; border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 4px solid #00796b;">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
         <!-- Text Search -->
-        <div style="position: relative; flex: 1.2; min-width: 250px; display: flex; align-items: center;">
+        <div style="position: relative; flex: 1 1 220px; min-width: 210px; display: flex; align-items: center;">
             <i class="fa fa-search" style="position: absolute; left: 14px; color: #00796b; font-size: 14px; pointer-events: none;"></i>
             <input type="text"
                    class="visit-search-input"
                    ng-model="searchFilter.query"
                    ng-change="applyVisitSearch()"
-                   placeholder="Search visit by form name, section, clinician/user..."
-                   style="width: 100%; padding: 8px 34px 8px 36px; font-size: 13px; border: 1px solid #80cbc4; border-radius: 20px; outline: none; transition: all 0.2s; background: #fafafa;"
+                   placeholder="Search form, concept, value, clinician..."
+                   style="width: 100%; padding: 7px 34px 7px 36px; font-size: 13px; border: 1px solid #80cbc4; border-radius: 20px; outline: none; transition: all 0.2s; background: #fafafa;"
                    onfocus="this.style.borderColor='#00796b'; this.style.boxShadow='0 0 6px rgba(0,121,107,0.3)'; this.style.background='#fff';"
                    onblur="this.style.borderColor='#80cbc4'; this.style.boxShadow='none'; this.style.background='#fafafa';"/>
             <i class="fa fa-times-circle"
@@ -26,44 +26,74 @@
                style="position: absolute; right: 12px; color: #888; font-size: 16px; cursor: pointer;"></i>
         </div>
 
-        <!-- Ethiopian Calendar Date Picker Filter -->
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;">
+        <!-- Ethiopian Calendar Date Range Filter -->
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 12px; font-weight: 600; color: #00796b; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
-                <i class="fa fa-calendar"></i> ቀን (የኢትዮጵያ):
+                <i class="fa fa-calendar"></i> ከቀን:
             </span>
-            <div style="width: 150px; display: inline-block;">
-                <ethiopian-date-selector date="searchFilter.date"
-                                        change="applyVisitSearch()"
-                                        allow-future-dates="true"
-                                        placeholder="'ቀን (dd/mm/yyyy)'">
+            <div style="width: 140px; display: inline-block;">
+                <ethiopian-date-selector date="searchFilter.fromDate"
+                                         change="applyVisitSearch()"
+                                         allow-future-dates="true"
+                                         placeholder="'ከቀን (dd/mm/yyyy)'">
                 </ethiopian-date-selector>
             </div>
             <i class="fa fa-times-circle"
-               ng-show="searchFilter.date"
-               ng-click="clearFilterDate()"
-               title="Clear date filter"
-               style="color: #888; font-size: 16px; cursor: pointer; margin-left: -4px;"></i>
+               ng-show="searchFilter.fromDate"
+               ng-click="clearFromDate()"
+               title="Clear start date"
+               style="color: #888; font-size: 15px; cursor: pointer; margin-left: -2px;"></i>
+
+            <span style="font-size: 12px; font-weight: 600; color: #00796b; white-space: nowrap; margin-left: 4px;">
+                እስከ:
+            </span>
+            <div style="width: 140px; display: inline-block;">
+                <ethiopian-date-selector date="searchFilter.toDate"
+                                         change="applyVisitSearch()"
+                                         allow-future-dates="true"
+                                         placeholder="'እስከ (dd/mm/yyyy)'">
+                </ethiopian-date-selector>
+            </div>
+            <i class="fa fa-times-circle"
+               ng-show="searchFilter.toDate"
+               ng-click="clearToDate()"
+               title="Clear end date"
+               style="color: #888; font-size: 15px; cursor: pointer; margin-left: -2px;"></i>
         </div>
 
-        <!-- Optional Time Filter -->
-        <div style="display: flex; align-items: center; gap: 6px;">
+        <!-- Time Range Filter -->
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 12px; font-weight: 600; color: #00796b; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
-                <i class="fa fa-clock-o"></i> ሰዓት:
+                <i class="fa fa-clock-o"></i> ሰዓት ከ:
             </span>
             <input type="time"
-                   ng-model="searchFilter.time"
+                   ng-model="searchFilter.fromTime"
                    ng-change="applyVisitSearch()"
-                   style="padding: 5px 8px; border: 1px solid #80cbc4; border-radius: 4px; font-size: 12px; outline: none; background: #fafafa; color: #333;"
-                   title="Filter documentation by time"/>
+                   style="padding: 5px 6px; border: 1px solid #80cbc4; border-radius: 4px; font-size: 12px; outline: none; background: #fafafa; color: #333;"
+                   title="Start time"/>
             <i class="fa fa-times-circle"
-               ng-show="searchFilter.time"
-               ng-click="clearFilterTime()"
-               title="Clear time filter"
-               style="color: #888; font-size: 16px; cursor: pointer;"></i>
+               ng-show="searchFilter.fromTime"
+               ng-click="clearFromTime()"
+               title="Clear start time"
+               style="color: #888; font-size: 15px; cursor: pointer;"></i>
+
+            <span style="font-size: 12px; font-weight: 600; color: #00796b; white-space: nowrap;">
+                እስከ:
+            </span>
+            <input type="time"
+                   ng-model="searchFilter.toTime"
+                   ng-change="applyVisitSearch()"
+                   style="padding: 5px 6px; border: 1px solid #80cbc4; border-radius: 4px; font-size: 12px; outline: none; background: #fafafa; color: #333;"
+                   title="End time"/>
+            <i class="fa fa-times-circle"
+               ng-show="searchFilter.toTime"
+               ng-click="clearToTime()"
+               title="Clear end time"
+               style="color: #888; font-size: 15px; cursor: pointer;"></i>
         </div>
 
-        <!-- Match Counter & Reset -->
-        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+        <!-- Match Counter, Reset & A4 Print -->
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-left: auto;">
             <span ng-if="isFilterActive()" class="badge" style="background-color: #00796b; color: #ffffff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px;">
                 {{visibleSectionsCount}} matching section(s)
             </span>
@@ -74,8 +104,15 @@
                     class="btn btn-sm"
                     ng-if="isFilterActive()"
                     ng-click="resetAllFilters()"
-                    style="background: #e0f2f1; color: #00796b; border: 1px solid #80cbc4; border-radius: 14px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                    style="background: #e0f2f1; color: #00796b; border: 1px solid #80cbc4; border-radius: 14px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                 <i class="fa fa-refresh"></i> Reset All
+            </button>
+            <button type="button"
+                    class="btn btn-sm"
+                    ng-click="printA4()"
+                    title="Print physician-formatted A4 clinical summary (filtered by selected range if active)"
+                    style="background: #00796b; color: #ffffff; border: 1px solid #00695c; border-radius: 14px; padding: 5px 14px; font-size: 12px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa fa-print"></i> Print A4
             </button>
         </div>
     </div>
@@ -86,11 +123,11 @@
         <span ng-if="searchFilter.query" style="background: #e0f2f1; color: #004d40; padding: 2px 8px; border-radius: 10px; border: 1px solid #80cbc4;">
             Text: "{{searchFilter.query}}"
         </span>
-        <span ng-if="searchFilter.date" style="background: #e0f2f1; color: #004d40; padding: 2px 8px; border-radius: 10px; border: 1px solid #80cbc4;">
-            Ethiopian Date: {{formattedEthDateDisplay}} (GC: {{formattedGregDateDisplay}})
+        <span ng-if="formattedDateRangeDisplay" style="background: #e0f2f1; color: #004d40; padding: 2px 8px; border-radius: 10px; border: 1px solid #80cbc4;">
+            Date Range: {{formattedDateRangeDisplay}}
         </span>
-        <span ng-if="searchFilter.time" style="background: #e0f2f1; color: #004d40; padding: 2px 8px; border-radius: 10px; border: 1px solid #80cbc4;">
-            Time: {{formattedTimeDisplay}}
+        <span ng-if="formattedTimeRangeDisplay" style="background: #e0f2f1; color: #004d40; padding: 2px 8px; border-radius: 10px; border: 1px solid #80cbc4;">
+            Time Range: {{formattedTimeRangeDisplay}}
         </span>
     </div>
 </section>
@@ -117,6 +154,7 @@
                         <ul bm-gallery access-impression="true">
                             <bahmni-observation patient="::patient" visit-uuid="{{::visitUuid}}"
                                                 config="::section.config"
+                                                date-range="searchFilter"
                                                 section-title="::section | titleTranslate"
                                                 class="section-title"></bahmni-observation>
                         </ul>
@@ -129,6 +167,7 @@
                         <ul bm-gallery access-impression="true">
                             <bahmni-observation patient="::patient" visit-uuid="{{::visitUuid}}"
                                                 config="::section.config"
+                                                date-range="searchFilter"
                                                 section-title="::section | titleTranslate"
                                                 class="section-title"></bahmni-observation>
                         </ul>
@@ -141,6 +180,7 @@
                         <ul bm-gallery access-impression="true">
                             <bahmni-observation patient="::patient" visit-uuid="{{::visitUuid}}"
                                                 config="::section.config"
+                                                date-range="searchFilter"
                                                 section-title="::section | titleTranslate"
                                                 class="section-title"></bahmni-observation>
                         </ul>
@@ -245,6 +285,7 @@
                     <ul bm-gallery access-impression="true">
                         <bahmni-observation patient="::patient" visit-uuid="{{::visitUuid}}"
                                             config="::section.config"
+                                            date-range="searchFilter"
                                             section-title="::section | titleTranslate"
                                             class="section-title"></bahmni-observation>
                     </ul>

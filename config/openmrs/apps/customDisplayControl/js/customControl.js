@@ -3436,7 +3436,7 @@ var getPatientUuid = function () {
                 return { data: [] };
             });
 
-            var pacsPromise = (pacsService && typeof pacsService.search === 'function' && patientId) ?
+            var pacsPromise = ($scope.config && $scope.config.enablePacsSearch && pacsService && typeof pacsService.search === 'function' && patientId) ?
                 pacsService.search(patientId).catch(function () { return { data: [] }; }) :
                 $q.when({ data: [] });
 
@@ -3511,4 +3511,547 @@ var getPatientUuid = function () {
         },
         template: '<ng-include src="contentUrl"/>'
     };
+}]).directive('admissionDepositBanner', ['$http', '$rootScope', '$stateParams', function ($http, $rootScope, $stateParams) {
+    return {
+        restrict: 'E',
+        scope: {
+            patient: '=',
+            config: '=?'
+        },
+        templateUrl: '/bahmni_config/openmrs/apps/customDisplayControl/views/admissionDepositBanner.html',
+        link: function ($scope) {
+            $scope.depositInfo = null;
+
+            function resolveVisitUuid() {
+                if ($stateParams && $stateParams.visitUuid) {
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent($stateParams.visitUuid))
+                        .then(function (r) {
+                            $scope.depositInfo = r.data;
+                            $rootScope.admissionDepositInfo = r.data;
+                            $rootScope.admissionDepositExhausted = !!(r.data && r.data.is_exhausted);
+                        });
+                }
+                if (!$scope.patient || !$scope.patient.uuid) {
+                    return;
+                }
+                return $http.get('/openmrs/ws/rest/v1/visit', {
+                    params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' }
+                }).then(function (vResp) {
+                    var visits = (vResp.data && vResp.data.results) || [];
+                    if (!visits.length) {
+                        $scope.depositInfo = null;
+                        return;
+                    }
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(visits[0].uuid))
+                        .then(function (r) {
+                            $scope.depositInfo = r.data;
+                            $rootScope.admissionDepositInfo = r.data;
+                            $rootScope.admissionDepositExhausted = !!(r.data && r.data.is_exhausted);
+                        });
+                });
+            }
+
+            $scope.refreshDeposit = function () {
+                resolveVisitUuid();
+            };
+
+            $scope.$watch('patient.uuid', function (val) {
+                if (val) {
+                    resolveVisitUuid();
+                }
+            });
+            resolveVisitUuid();
+        }
+    };
 }]);
+
+(function () {
+    var CERT_CONCEPT_UUID = 'c3a7f1e0-7c1b-4b6d-9f4e-202612010001';
+    var LOCK_HOURS = 24;
+    var LOCK_MS = LOCK_HOURS * 60 * 60 * 1000;
+    var TYPES = [
+        { id: 'sick_leave', label: 'Medical / Sick Leave', icon: 'fa-file-text-o' },
+        { id: 'medical_fitness', label: 'Medical Fitness (Pre-Employment)', icon: 'fa-stethoscope' },
+        { id: 'death', label: 'Death Notification', icon: 'fa-heartbeat' },
+        { id: 'birth', label: 'Birth Certificate', icon: 'fa-child' },
+        { id: 'general', label: 'General / Other Certificate', icon: 'fa-certificate' }
+    ];
+    var FITNESS_SYSTEMS = [
+        { key: 'generalAppearance', label: 'General Appearance & Skin', options: ['Normal', 'Abnormal'] },
+        { key: 'visualAcuity', label: 'Visual Acuity (R / L)', options: ['Normal', 'Abnormal', 'Corrected'] },
+        { key: 'colorVision', label: 'Color Vision (Ishihara)', options: ['Normal', 'Deficient'] },
+        { key: 'entHearing', label: 'ENT & Hearing (R / L)', options: ['Normal', 'Abnormal'] },
+        { key: 'dentalOral', label: 'Dental & Oral Cavity', options: ['Normal', 'Abnormal'] },
+        { key: 'cardiovascular', label: 'Cardiovascular System', options: ['Normal', 'Abnormal'] },
+        { key: 'respiratory', label: 'Respiratory System', options: ['Normal', 'Abnormal'] },
+        { key: 'abdomenHernia', label: 'Abdomen & Hernia Check', options: ['Normal', 'Abnormal'] },
+        { key: 'musculoskeletal', label: 'Musculoskeletal & Spine', options: ['Normal', 'Abnormal'] },
+        { key: 'neurological', label: 'Neurological & Mental Status', options: ['Normal', 'Abnormal'] }
+    ];
+    var FITNESS_LABS = [
+        { key: 'cbc', label: 'Complete Blood Count (CBC)', options: ['N/A', 'Normal', 'Abnormal'] },
+        { key: 'urinalysisGlucose', label: 'Urinalysis & Blood Glucose', options: ['N/A', 'Normal', 'Abnormal'] },
+        { key: 'hbsAgHcv', label: 'HBsAg / Anti-HCV Screening', options: ['N/A', 'Non-React', 'React'] },
+        { key: 'vdrlHiv', label: 'VDRL / RPR & HIV (with consent)', options: ['N/A', 'Non-React', 'React'] },
+        { key: 'cxr', label: 'Chest X-Ray (CXR)', options: ['N/A', 'Normal', 'Abnormal'] },
+        { key: 'ecgAudioSpiro', label: 'ECG / Audiometry / Spirometry', options: ['N/A', 'Normal', 'Abnormal'] },
+        { key: 'stoolWidal', label: 'Stool Exam / Widal / Typhoid', options: ['N/A', 'Normal', 'Abnormal'] },
+        { key: 'urineDrugPreg', label: 'Urine Drug / Pregnancy Screen', options: ['N/A', 'Neg', 'Pos'] }
+    ];
+
+    var getTypeLabel = function (typeId, customTitle) {
+        if (typeId === 'general' && customTitle) return customTitle;
+        var found = TYPES.find(function (t) { return t.id === typeId; });
+        return found ? found.label : 'Medical Certificate';
+    };
+
+    var defaultSystemsMap = function () {
+        var m = {};
+        FITNESS_SYSTEMS.forEach(function (s) { m[s.key] = { status: s.options[0], remarks: '' }; });
+        return m;
+    };
+
+    var defaultLabsMap = function () {
+        var m = {};
+        FITNESS_LABS.forEach(function (l) { m[l.key] = { status: l.options[0], remarks: '' }; });
+        return m;
+    };
+
+    var formatDualDate = function (val, $filter) {
+        if (!val) return '';
+        try {
+            if ($filter) return $filter('bahmniDate')(val);
+        } catch (e) {}
+        return String(val);
+    };
+
+    var formatDateTimeDual = function (val, $filter) {
+        if (!val) return '';
+        var datePart = formatDualDate(val, $filter);
+        var d = (val instanceof Date) ? val : new Date(val);
+        if (!isNaN(d.getTime())) {
+            var timePart = '';
+            try {
+                if ($filter) timePart = $filter('date')(d, 'hh:mm a');
+            } catch (e) {}
+            if (!timePart) {
+                var hh = d.getHours();
+                var mm = d.getMinutes();
+                var ap = hh >= 12 ? 'PM' : 'AM';
+                var h12 = hh % 12 || 12;
+                timePart = (h12 < 10 ? '0' : '') + h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+            }
+            return datePart ? (datePart + ' ' + timePart) : timePart;
+        }
+        return datePart;
+    };
+
+    var getLockInfo = function (createdAt, nowMs) {
+        var curMs = (typeof nowMs === 'number' && !isNaN(nowMs)) ? nowMs : Date.now();
+        var createdMs = createdAt ? new Date(createdAt).getTime() : NaN;
+        if (isNaN(createdMs)) {
+            return {
+                isLocked: false,
+                createdAtIso: '',
+                lockAtIso: '',
+                remainingMs: LOCK_MS,
+                remainingLabel: LOCK_HOURS + 'h left'
+            };
+        }
+        var elapsed = curMs - createdMs;
+        var isLocked = elapsed >= LOCK_MS;
+        var remainingMs = isLocked ? 0 : Math.max(0, LOCK_MS - Math.max(0, elapsed));
+        var remainingLabel = 'Locked (>24h)';
+        if (!isLocked) {
+            var totalMins = Math.ceil(remainingMs / 60000);
+            var hrs = Math.floor(totalMins / 60);
+            var mins = totalMins % 60;
+            remainingLabel = hrs > 0 ? (hrs + 'h ' + mins + 'm left') : (mins + 'm left');
+        }
+        return {
+            isLocked: isLocked,
+            createdAtIso: new Date(createdMs).toISOString(),
+            lockAtIso: new Date(createdMs + LOCK_MS).toISOString(),
+            remainingMs: remainingMs,
+            remainingLabel: remainingLabel
+        };
+    };
+
+    var summarizeCertificate = function (p, $filter) {
+        if (!p || !p.data) return '';
+        var d = p.data;
+        if (p.type === 'sick_leave') {
+            var parts = [];
+            if (d.diagnosisImpression) parts.push(d.diagnosisImpression);
+            if (d.restDays) parts.push('Rest: ' + d.restDays + ' day(s)');
+            if (d.medicalStatus) parts.push(d.medicalStatus.replace(/_/g, ' '));
+            return parts.join(' | ') || 'Sick Leave / Medical Certificate';
+        }
+        if (p.type === 'medical_fitness') {
+            var resMap = { FIT: 'Fit for Duty', FIT_ACCOMMODATION: 'Fit with Accommodations', TEMP_UNFIT: 'Temporarily Unfit', UNFIT: 'Medically Unfit' };
+            return [resMap[d.fitnessResult] || d.fitnessResult, d.employer, d.position].filter(Boolean).join(' | ');
+        }
+        if (p.type === 'death') {
+            return [d.immediateCause || d.underlyingCause, d.mannerOfDeath, d.dateOfDeath ? formatDualDate(d.dateOfDeath, $filter) : ''].filter(Boolean).join(' | ') || 'Death Notification';
+        }
+        if (p.type === 'birth') {
+            return [d.newbornSex, d.birthWeightGrams ? (d.birthWeightGrams + 'g') : '', d.deliveryMode, d.birthDate ? formatDualDate(d.birthDate, $filter) : ''].filter(Boolean).join(' | ') || 'Birth Certificate';
+        }
+        return d.recipientPurpose || (d.clinicalStatement ? d.clinicalStatement.substring(0, 70) : 'Medical Certificate');
+    };
+
+    var resolveObsCreatorName = function (obs, fallbackName) {
+        if (obs && obs.creator) {
+            var creatorPerson = obs.creator.person && obs.creator.person.display;
+            if (creatorPerson) return creatorPerson;
+            if (obs.creator.display) return obs.creator.display;
+        }
+        if (obs && obs.encounter && obs.encounter.encounterProviders && obs.encounter.encounterProviders.length > 0) {
+            var ep = obs.encounter.encounterProviders[0];
+            var epName = (ep.provider && ep.provider.person && ep.provider.person.display) || (ep.provider && ep.provider.display) || '';
+            if (epName) return epName;
+        }
+        return fallbackName || 'Clinician';
+    };
+
+    var parseObsList = function (rawResults, activeVisitUuid, $filter) {
+        var list = [];
+        (rawResults || []).forEach(function (obs) {
+            if (!obs || obs.voided || !obs.value) return;
+            var p = null;
+            try {
+                p = typeof obs.value === 'string' ? JSON.parse(obs.value) : obs.value;
+            } catch (e) { p = null; }
+            if (!p || !p.type || p.isAuditRecord || p.type === 'audit_archive') return;
+            var encVisitUuid = (obs.encounter && obs.encounter.visit && obs.encounter.visit.uuid) ? obs.encounter.visit.uuid : null;
+            var clinician = p.issuedBy || '';
+            if (!clinician && obs.encounter && obs.encounter.encounterProviders && obs.encounter.encounterProviders.length > 0) {
+                var ep = obs.encounter.encounterProviders[0];
+                clinician = (ep.provider && ep.provider.person && ep.provider.person.display) || (ep.provider && ep.provider.display) || '';
+            }
+            if (!clinician && obs.creator) {
+                clinician = (obs.creator.person && obs.creator.person.display) || obs.creator.display || '';
+            }
+            var createdAt = p.createdAt || p.savedAt || obs.obsDatetime;
+            var createdBy = p.createdBy || resolveObsCreatorName(obs, clinician);
+            var certNo = p.certificateNumber || (p.data && p.data.serialNumber) || '—';
+            var typeLabel = getTypeLabel(p.type, p.data && p.data.customTitle);
+            var summary = summarizeCertificate(p, $filter);
+            var lockInfo = getLockInfo(createdAt);
+            var auditLog = (Array.isArray(p.auditLog) && p.auditLog.length > 0)
+                ? angular.copy(p.auditLog)
+                : [{
+                    action: 'Created',
+                    by: createdBy,
+                    at: createdAt,
+                    certificateNumber: certNo,
+                    typeLabel: typeLabel,
+                    details: summary
+                }];
+            p.createdAt = createdAt;
+            p.createdBy = createdBy;
+            p.auditLog = angular.copy(auditLog);
+
+            list.push({
+                obsUuid: obs.uuid,
+                encounterUuid: (obs.encounter && obs.encounter.uuid) ? obs.encounter.uuid : null,
+                obsDatetime: obs.obsDatetime,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                createdAtDisplay: formatDateTimeDual(createdAt, $filter),
+                isLocked: lockInfo.isLocked,
+                lockLabel: lockInfo.remainingLabel,
+                lockRemainingMs: lockInfo.remainingMs,
+                auditLog: auditLog,
+                visitUuid: encVisitUuid,
+                isCurrentVisit: !!(activeVisitUuid && encVisitUuid === activeVisitUuid),
+                type: p.type,
+                typeLabel: typeLabel,
+                certificateNumber: certNo,
+                issueDateDisplay: formatDualDate(p.issueDate || obs.obsDatetime, $filter),
+                issuedBy: clinician || 'Clinician',
+                summary: summary,
+                raw: p
+            });
+        });
+        list.sort(function (a, b) {
+            return new Date(b.obsDatetime).getTime() - new Date(a.obsDatetime).getTime();
+        });
+        return list;
+    };
+
+    var parseAuditLog = function (rawResults, $filter) {
+        var entries = [];
+        var seen = {};
+        var addEntry = function (e) {
+            if (!e || !e.action) return;
+            var key = [e.action, e.at || '', e.certificateNumber || '', e.by || ''].join('|');
+            if (seen[key]) return;
+            seen[key] = true;
+            entries.push({
+                action: e.action,
+                by: e.by || 'Unknown User',
+                at: e.at || '',
+                atDisplay: formatDateTimeDual(e.at, $filter),
+                certificateNumber: e.certificateNumber || '—',
+                typeLabel: e.typeLabel || 'Certificate',
+                details: e.details || ''
+            });
+        };
+
+        (rawResults || []).forEach(function (obs) {
+            if (!obs || obs.voided || !obs.value) return;
+            var p = null;
+            try {
+                p = typeof obs.value === 'string' ? JSON.parse(obs.value) : obs.value;
+            } catch (e) { p = null; }
+            if (!p) return;
+
+            if (p.isAuditRecord || p.type === 'audit_archive') {
+                (p.entries || []).forEach(addEntry);
+                return;
+            }
+            if (!p.type) return;
+
+            if (Array.isArray(p.auditLog) && p.auditLog.length > 0) {
+                p.auditLog.forEach(addEntry);
+            } else {
+                addEntry({
+                    action: 'Created',
+                    by: p.createdBy || resolveObsCreatorName(obs, p.issuedBy),
+                    at: p.createdAt || p.savedAt || obs.obsDatetime,
+                    certificateNumber: p.certificateNumber || (p.data && p.data.serialNumber) || '—',
+                    typeLabel: getTypeLabel(p.type, p.data && p.data.customTitle),
+                    details: summarizeCertificate(p, $filter)
+                });
+            }
+        });
+
+        entries.sort(function (a, b) {
+            return (new Date(b.at).getTime() || 0) - (new Date(a.at).getTime() || 0);
+        });
+        return entries;
+    };
+
+    var loadBranding = function ($http) {
+        var applyData = function (b) {
+            b = b || {};
+            return {
+                name: b.facilityName || 'Boru meda General Hospital',
+                address: b.address || '',
+                phone: b.phone || '',
+                email: b.email || '',
+                website: b.website || '',
+                region: b.region || 'Amhara',
+                zone: b.zone || 'South Wollo',
+                woreda: b.woreda || 'Dessie',
+                logo: b.printLogoUrl || b.mainLogoUrl || '/bahmni/images/bahmniLogo.png'
+            };
+        };
+        return $http.get('/backup-api/branding', { ignoreErrors: true }).then(function (res) {
+            if (res && res.data && res.data.facilityName) {
+                return applyData(res.data);
+            }
+            return $http.get('/bahmni_config/openmrs/apps/branding.json?v=' + Date.now(), { ignoreErrors: true }).then(function (r2) {
+                return applyData(r2.data);
+            }, function () { return applyData({}); });
+        }, function () {
+            return $http.get('/bahmni_config/openmrs/apps/branding.json?v=' + Date.now(), { ignoreErrors: true }).then(function (r2) {
+                return applyData(r2.data);
+            }, function () { return applyData({}); });
+        });
+    };
+
+    var prepareForPrint = function (payload, hospitalInfo, patient, $filter) {
+        var c = angular.copy(payload || {});
+        var d = c.data || {};
+        c.hospitalLogo = (hospitalInfo && hospitalInfo.logo) || '/bahmni/images/bahmniLogo.png';
+        c.hospitalName = (hospitalInfo && hospitalInfo.name) || c.hospitalName || 'Boru meda General Hospital';
+        c.hospitalAddress = (hospitalInfo && hospitalInfo.address) || c.hospitalAddress || '';
+        c.hospitalPhone = (hospitalInfo && hospitalInfo.phone) || c.hospitalPhone || '';
+        c.hospitalEmail = (hospitalInfo && hospitalInfo.email) || c.hospitalEmail || '';
+        c.hospitalRegion = (hospitalInfo && hospitalInfo.region) || '';
+        c.hospitalZone = (hospitalInfo && hospitalInfo.zone) || '';
+        c.hospitalWoreda = (hospitalInfo && hospitalInfo.woreda) || '';
+        c.issueDateDisplay = formatDualDate(c.issueDate || new Date(), $filter);
+        var fullIssue = c.issueDateDisplay || '';
+        var ethMatch = fullIssue.match(/\(([^)]+)\)/);
+        c.issueEthDate = ethMatch ? ethMatch[1] : '';
+        c.issueGregDate = fullIssue.replace(/\s*\([^)]+\)/, '').trim();
+        c.patient = c.patient || {};
+        if (patient) {
+            if (!c.patient.name) c.patient.name = patient.name;
+            if (!c.patient.identifier) c.patient.identifier = patient.identifier;
+            if (!c.patient.gender) c.patient.gender = patient.gender;
+            if (!c.patient.ageDisplay) {
+                c.patient.ageDisplay = patient.birthdate ? $filter('dateToAge')(patient.birthdate) : (patient.age ? (patient.age + ' Years') : '');
+            }
+            if (!c.patient.birthdateDisplay && patient.birthdate) {
+                c.patient.birthdateDisplay = formatDualDate(patient.birthdate, $filter);
+            }
+        }
+        d.examinedDateDisplay = formatDualDate(d.examinedDate, $filter);
+        d.admittedFromDisplay = formatDualDate(d.admittedFrom, $filter);
+        d.admittedToDisplay = formatDualDate(d.admittedTo, $filter);
+        d.leaveFromDisplay = formatDualDate(d.leaveFrom, $filter);
+        d.leaveToDisplay = formatDualDate(d.leaveTo, $filter);
+        d.returnDateDisplay = formatDualDate(d.returnDate, $filter);
+        d.reevaluateDateDisplay = formatDualDate(d.reevaluateDate, $filter);
+        d.dateOfDeathDisplay = formatDualDate(d.dateOfDeath, $filter);
+        var deathEthMatch = (d.dateOfDeathDisplay || '').match(/\(([^)]+)\)/);
+        d.deathEthDate = deathEthMatch ? deathEthMatch[1] : '';
+        d.deathGregDate = (d.dateOfDeathDisplay || '').replace(/\s*\([^)]+\)/, '').trim();
+        d.deathDobDisplay = formatDualDate(d.deathDob, $filter);
+        d.birthDateDisplay = formatDualDate(d.birthDate, $filter);
+
+        var sysMap = angular.extend(defaultSystemsMap(), d.fitnessSystems || {});
+        var labMap = angular.extend(defaultLabsMap(), d.fitnessLabs || {});
+        c.fitnessSystemPairs = [];
+        for (var i = 0; i < 5; i++) {
+            var sL = FITNESS_SYSTEMS[i];
+            var sR = FITNESS_SYSTEMS[i + 5];
+            c.fitnessSystemPairs.push({
+                left: angular.extend({ label: sL.label }, sysMap[sL.key] || {}),
+                right: angular.extend({ label: sR.label }, sysMap[sR.key] || {})
+            });
+        }
+        c.fitnessLabPairs = [];
+        for (var j = 0; j < 4; j++) {
+            var lL = FITNESS_LABS[j];
+            var lR = FITNESS_LABS[j + 4];
+            c.fitnessLabPairs.push({
+                left: angular.extend({ label: lL.label }, labMap[lL.key] || {}),
+                right: angular.extend({ label: lR.label }, labMap[lR.key] || {})
+            });
+        }
+        c.data = d;
+        return c;
+    };
+
+    window.BahmniCertificateHelper = {
+        CONCEPT_UUID: CERT_CONCEPT_UUID,
+        LOCK_HOURS: LOCK_HOURS,
+        LOCK_MS: LOCK_MS,
+        TYPES: TYPES,
+        FITNESS_SYSTEMS: FITNESS_SYSTEMS,
+        FITNESS_LABS: FITNESS_LABS,
+        getTypeLabel: getTypeLabel,
+        defaultSystemsMap: defaultSystemsMap,
+        defaultLabsMap: defaultLabsMap,
+        formatDualDate: formatDualDate,
+        formatDateTimeDual: formatDateTimeDual,
+        getLockInfo: getLockInfo,
+        summarizeCertificate: summarizeCertificate,
+        parseObsList: parseObsList,
+        parseAuditLog: parseAuditLog,
+        prepareForPrint: prepareForPrint,
+        loadBranding: loadBranding
+    };
+})();
+
+angular.module('bahmni.common.displaycontrol.custom')
+    .directive('patientCertificates', ['$http', '$rootScope', '$stateParams', '$filter', 'appService', 'printer', 'spinner',
+        function ($http, $rootScope, $stateParams, $filter, appService, printer, spinner) {
+            return {
+                restrict: 'E',
+                scope: {
+                    section: '=',
+                    patient: '=',
+                    visitUuid: '=?',
+                    visitSummary: '=?'
+                },
+                templateUrl: function () {
+                    return '/bahmni_config/openmrs/apps/customDisplayControl/views/patientCertificates.html?v=20261201j';
+                },
+                link: function ($scope) {
+                    var H = window.BahmniCertificateHelper;
+                    $scope.certificates = [];
+                    $scope.loading = true;
+                    $scope.showAll = false;
+                    $scope.hospitalInfo = {
+                        name: 'BORU MEDA GENERAL HOSPITAL',
+                        address: '',
+                        phone: '',
+                        logo: '../images/bahmniLogo.png'
+                    };
+
+                    var getPatientUuid = function () {
+                        return ($scope.patient && $scope.patient.uuid) ||
+                            ($stateParams && $stateParams.patientUuid) || null;
+                    };
+                    var getVisitUuid = function () {
+                        return $scope.visitUuid ||
+                            ($stateParams && $stateParams.visitUuid) ||
+                            ($scope.visitSummary && $scope.visitSummary.uuid) || null;
+                    };
+
+                    var fetchCertificates = function () {
+                        var ptUuid = getPatientUuid();
+                        if (!ptUuid) {
+                            $scope.loading = false;
+                            return;
+                        }
+                        $scope.loading = true;
+                        var vUuid = getVisitUuid();
+                        $scope.isVisitView = !!vUuid;
+
+                        var obsPromise = $http.get('/openmrs/ws/rest/v1/obs', {
+                            params: {
+                                patient: ptUuid,
+                                concept: H.CONCEPT_UUID,
+                                v: 'custom:(uuid,obsDatetime,voided,value,creator:(display,person:(display)),encounter:(uuid,encounterDatetime,visit:(uuid,startDatetime,stopDatetime),encounterProviders:(display,provider:(display,person:(display)))))'
+                            },
+                            withCredentials: true
+                        }).then(function (res) {
+                            $scope.loading = false;
+                            var raw = (res.data && res.data.results) || [];
+                            if ($scope.isVisitView && vUuid) {
+                                raw = raw.filter(function (obs) {
+                                    if (obs.encounter && obs.encounter.visit && obs.encounter.visit.uuid === vUuid) {
+                                        return true;
+                                    }
+                                    if ($scope.visitSummary && $scope.visitSummary.startDateTime) {
+                                        var vStart = new Date($scope.visitSummary.startDateTime).getTime();
+                                        var vStop = $scope.visitSummary.stopDateTime ? new Date($scope.visitSummary.stopDateTime).getTime() : Date.now();
+                                        var oTime = new Date(obs.obsDatetime).getTime();
+                                        return oTime >= (vStart - 60000) && oTime <= (vStop + 60000);
+                                    }
+                                    return false;
+                                });
+                            }
+                            $scope.certificates = H.parseObsList(raw, vUuid, $filter);
+                        }).catch(function () {
+                            $scope.loading = false;
+                        });
+                        spinner.forPromise(obsPromise);
+                    };
+
+                    H.loadBranding($http).then(function (branding) {
+                        $scope.hospitalInfo = branding;
+                    });
+
+                    $scope.visibleCertificates = function () {
+                        if ($scope.isVisitView || $scope.showAll) return $scope.certificates;
+                        return $scope.certificates.slice(0, 5);
+                    };
+
+                    $scope.toggleShowAll = function () {
+                        $scope.showAll = !$scope.showAll;
+                    };
+
+                    $scope.printCert = function (item) {
+                        if (!item || !item.raw) return;
+                        var printScope = $rootScope.$new();
+                        printScope.printCert = H.prepareForPrint(item.raw, $scope.hospitalInfo, $scope.patient, $filter);
+                        printer.printFromScope(appService.configBaseUrl() + '/customDisplayControl/views/certificatePrint.html?v=20261201i', printScope, function () {
+                            printScope.$destroy();
+                        });
+                    };
+
+                    $scope.$watch('patient.uuid', function (val) {
+                        if (val) fetchCertificates();
+                    });
+                    fetchCertificates();
+                }
+            };
+        }]);

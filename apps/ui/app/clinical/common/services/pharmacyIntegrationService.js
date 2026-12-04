@@ -21,10 +21,27 @@ angular.module('bahmni.clinical')
             return patient.age.years || patient.age;
         };
 
+        var extractDispensingUnit = function (drugOrder) {
+            if (drugOrder && drugOrder.dispensingUnit) {
+                return drugOrder.dispensingUnit.name || drugOrder.dispensingUnit;
+            }
+            if (drugOrder && drugOrder.instructions && typeof drugOrder.instructions === 'string' && drugOrder.instructions.trim().indexOf('{') === 0) {
+                try {
+                    var parsed = JSON.parse(drugOrder.instructions);
+                    if (parsed && parsed.dispensingUnit) return parsed.dispensingUnit;
+                } catch (e) {}
+            }
+            return localStorage.getItem('eapts_selected_dispensing_unit') || '';
+        };
+
         var buildPrescriptionPayloadFromDrugOrder = function (drugOrder, patient, providerName) {
             var drug = drugOrder.drug || {};
             return {
                 prescription_uuid: drugOrder.uuid || '',
+                orderUuid: drugOrder.uuid || '',
+                orderNumber: drugOrder.orderNumber || null,
+                encounterUuid: drugOrder.encounterUuid || '',
+                dispensingUnit: extractDispensingUnit(drugOrder),
                 order_id: drugOrder.uuid ? drugOrder.uuid.substring(0, 8) : '',
                 patient: {
                     uuid: patient.uuid || '',
@@ -73,11 +90,12 @@ angular.module('bahmni.clinical')
                 }
             }).then(function (response) {
                 if (response.data && response.data.success) {
-                    messagingService.showMessage('info', "Prescription sent to pharmacy system.");
+                    messagingService.showMessage('info', response.data.message || "Prescription sent to Dagu pharmacy as Draft.");
+                    return { success: true, data: response.data };
                 } else {
-                    messagingService.showMessage('warning', "Pharmacy sync returned unexpected response.");
+                    messagingService.showMessage('warning', (response.data && (response.data.error || response.data.message)) || "Pharmacy sync returned unexpected response.");
+                    return { success: false, data: response.data };
                 }
-                return { success: true, data: response.data };
             }).catch(function (error) {
                 var errorMsg = "Could not reach pharmacy sync service.";
                 if (error.data && error.data.error) {
@@ -113,11 +131,15 @@ angular.module('bahmni.clinical')
                 }
             }).then(function (response) {
                 if (response.data && response.data.success) {
-                    messagingService.showMessage('info', response.data.message || "Prescriptions sent to pharmacy.");
+                    messagingService.showMessage('info', response.data.message || "Prescriptions sent to Dagu pharmacy as Draft.");
+                    return { success: true, data: response.data };
+                } else {
+                    messagingService.showMessage('warning', (response.data && (response.data.error || response.data.message)) || "Pharmacy sync failed.");
+                    return { success: false, data: response.data };
                 }
-                return { success: true, data: response.data };
             }).catch(function (error) {
-                messagingService.showMessage('warning', "Could not send prescriptions to pharmacy.");
+                var errMsg = (error && error.data && (error.data.message || error.data.error)) || "Could not send prescriptions to pharmacy.";
+                messagingService.showMessage('warning', errMsg);
                 return { success: false, error: error };
             });
         };

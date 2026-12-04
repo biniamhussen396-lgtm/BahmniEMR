@@ -354,9 +354,6 @@
             "PICU Medication Administration": {
                 "allowAddMore": true
             },
-            "Medication Administration Record": {
-                "allowAddMore": true
-            },
             "Set2": {
                 "allowAddMore": true
             },
@@ -664,6 +661,828 @@
             },
             "Return visit date": {
                 "allowFutureDates": true
+            },
+            "APH CHART Section": {
+                "allowAddMore": true
+            },
+            "Amikacin CSF?": {
+                "dropdown": true
+            },
+            "Amikacin?": {
+                "dropdown": true
+            },
+            "Amniotic fluid DMP": {
+                "dropdown": true
+            },
+            "Amniotic fluid abnormalities": {
+                "multiSelect": true
+            },
+            "Amniotic fluid was": {
+                "dropdown": true
+            },
+            "Amoxycillin CSF?": {
+                "dropdown": true
+            },
+            "Amoxycillin?": {
+                "dropdown": true
+            },
+            "Ampicillin CSF?": {
+                "dropdown": true
+            },
+            "Ampicillin?": {
+                "dropdown": true
+            },
+            "Anemia pp": {
+                "dropdown": true
+            },
+            "Any abnormality from System Examination": {
+                "multiSelect": true
+            },
+            "Assessment?": {
+                "dropdown": true
+            },
+            "Baby Hospital ID / Registration Number available?": {
+                "multiSelect": true
+            },
+            "Baby placed on CPAP": {
+                "required": true
+            },
+            "Benzathine Penicillin CSF?": {
+                "dropdown": true
+            },
+            "Benzathine Penicillin?": {
+                "dropdown": true
+            },
+            "Birth Weight (grams)": {
+                "required": true
+            },
+            "Birth Weight n": {
+                "required": true
+            },
+            "Bladder status ID": {
+                "dropdown": true
+            },
+            "Blood Group and Rh": {
+                "dropdown": true
+            },
+            "Blood culture for suspected sepsis": {
+                "dropdown": true
+            },
+            "Blood group and Rh n": {
+                "dropdown": true
+            },
+            "CBC": {
+                "multiSelect": true
+            },
+            "CBC n": {
+                "multiSelect": true
+            },
+            "CPAP Followup sheet Section": {
+                "allowAddMore": true
+            },
+            "CSF culture for suspected meningitis": {
+                "dropdown": true
+            },
+            "Caput ID": {
+                "dropdown": true
+            },
+            "Cefotaxime CSF?": {
+                "dropdown": true
+            },
+            "Cefotaxime?": {
+                "dropdown": true
+            },
+            "Ceftazidime CSF?": {
+                "dropdown": true
+            },
+            "Ceftazidime?": {
+                "dropdown": true
+            },
+            "Ceftriaxone CSF?": {
+                "dropdown": true
+            },
+            "Ceftriaxone?": {
+                "dropdown": true
+            },
+            "Cervix cm DMP": {
+                "dropdown": true
+            },
+            "Cervix hours DMP": {
+                "dropdown": true
+            },
+            "Clindamycin CSF?": {
+                "dropdown": true
+            },
+            "Clindamycin?": {
+                "dropdown": true
+            },
+            "Co-existing Medical Complications": {
+                "multiSelect": true
+            },
+            "Coagulation profile": {
+                "multiSelect": true
+            },
+            "Colour of Liquor LPF": {
+                "dropdown": true
+            },
+            "Condition of Discharge": {
+                "dropdown": true,
+                "required": true
+            },
+            "Contraction DMP": {
+                "dropdown": true
+            },
+            "Crystalline Penicillin CSF?": {
+                "dropdown": true
+            },
+            "Crystalline Penicillin?": {
+                "dropdown": true
+            },
+            "Culture Positive Organism (Blood)": {
+                "dropdown": true
+            },
+            "Culture Positive Organism (CSF)": {
+                "dropdown": true
+            },
+            "Culture Positive Organism(secondary):": {
+                "dropdown": true
+            },
+            "DM followup chart Section": {
+                "allowAddMore": true
+            },
+            "DTR PECL": {
+                "dropdown": true
+            },
+            "Danger sign present": {
+                "multiSelect": true
+            },
+            "Date of Admission n": {
+                "required": true
+            },
+            "Date of Discharge": {
+                "required": true
+            },
+            "Date/stay pp": {
+                "dropdown": true,
+                "required": true
+            },
+            "Day of Maternal Date of Birth (DOB):": {
+                "dropdown": true
+            },
+            "Day/Night Local time": {
+                "required": true
+            },
+            "Delivery Monitoring partograph Section": {
+                "allowAddMore": true
+            },
+            "Delivery n": {
+                "dropdown": true
+            },
+            "Did breast milk feeding initiated? (either directly from the breast or indirectly expressed breast milk)": {
+                "required": true
+            },
+            "Did direct breast feeding initiated? (put the baby on the chest of the mother with or without breastmilk feeding)": {
+                "required": true
+            },
+            "Discharge Outcome n": {
+                "dropdown": true
+            },
+            "Drug type mgso4": {
+                "dropdown": true
+            },
+            "Episiotomy performed": {
+                "required": true
+            },
+            "FP Counseling and Method Provided pp": {
+                "dropdown": true,
+                "required": true
+            },
+            "Fetal Heart Rate DMP": {
+                "dropdown": true
+            },
+            "Fetal distress?": {
+                "dropdown": true
+            },
+            "Final Discharge Diagnosis/Cause of Death (Secondary)": {
+                "dropdown": true
+            },
+            "Final Discharge Diagnosis/Cause of Death (primary)": {
+                "dropdown": true
+            },
+            "First Reason for Admission": {
+                "dropdown": true
+            },
+            "Flucloxacillin CSF?": {
+                "dropdown": true
+            },
+            "Flucloxacillin?": {
+                "dropdown": true
+            },
+            "Frequency n": {
+                "dropdown": true
+            },
+            "Gentamicin CSF?": {
+                "dropdown": true
+            },
+            "Gentamicin?": {
+                "dropdown": true
+            },
+            "Gestational Age format": {
+                "dropdown": true
+            },
+            "Gestational Age?": {
+                "dropdown": true
+            },
+            "HBsAg n": {
+                "dropdown": true
+            },
+            "HIV Test Result pp": {
+                "dropdown": true
+            },
+            "HIV Treatment for Baby:": {
+                "dropdown": true
+            },
+            "HIV Treatment for Mother:": {
+                "dropdown": true
+            },
+            "If Resuscitated, tick what was done": {
+                "multiSelect": true
+            },
+            "If done tick what was done": {
+                "multiSelect": true
+            },
+            "If infection - is it hospital-acquired(secondary)?": {
+                "dropdown": true
+            },
+            "If multiple - order this newborn was delivered?": {
+                "dropdown": true
+            },
+            "If outborn - where?": {
+                "dropdown": true
+            },
+            "If postnatal clinical gestational assessment - which method": {
+                "dropdown": true
+            },
+            "If yes - Apnea Prevention/Treatment Administered": {
+                "multiSelect": true
+            },
+            "If yes - select antibiotic(s)": {
+                "multiSelect": true
+            },
+            "Indication": {
+                "dropdown": true
+            },
+            "Induction and augmentation chart Section": {
+                "allowAddMore": true
+            },
+            "Investigation sheet Section": {
+                "allowAddMore": true
+            },
+            "KMC initiation time": {
+                "required": true
+            },
+            "KMC intiation date": {
+                "required": true
+            },
+            "KMC ward follow up sheet Section": {
+                "allowAddMore": true
+            },
+            "Ketone": {
+                "dropdown": true
+            },
+            "Kmc done": {
+                "required": true
+            },
+            "Labor": {
+                "dropdown": true
+            },
+            "Laboratory Section": {
+                "allowAddMore": true
+            },
+            "Laceration Repair": {
+                "dropdown": true
+            },
+            "Latent Phase followup Section": {
+                "allowAddMore": true
+            },
+            "Level of jaundice": {
+                "dropdown": true
+            },
+            "Levofloxacin CSF?": {
+                "dropdown": true
+            },
+            "Levofloxacin?": {
+                "dropdown": true
+            },
+            "Liver function n": {
+                "multiSelect": true
+            },
+            "Liver function test": {
+                "multiSelect": true
+            },
+            "MGSO4 follow up Section": {
+                "allowAddMore": true
+            },
+            "Maintenance Post delivery dose mgso4": {
+                "dropdown": true
+            },
+            "Maternal Chronic Conditions:": {
+                "multiSelect": true
+            },
+            "Maternal medication during pregnancy and labor": {
+                "multiSelect": true
+            },
+            "Medication Administration record Section": {
+                "allowAddMore": true
+            },
+            "Medication Adminstration route": {
+                "dropdown": true
+            },
+            "Medication and Intervention Section": {
+                "allowAddMore": true
+            },
+            "Medication frequency?": {
+                "dropdown": true
+            },
+            "Mental status": {
+                "dropdown": true
+            },
+            "Meropenem CSF?": {
+                "dropdown": true
+            },
+            "Meropenem?": {
+                "dropdown": true
+            },
+            "Metronidazole CSF?": {
+                "dropdown": true
+            },
+            "Metronidazole?": {
+                "dropdown": true
+            },
+            "Mode of Delivery maternal": {
+                "required": true
+            },
+            "Mode of delivery n": {
+                "dropdown": true
+            },
+            "Mode of delivery?": {
+                "dropdown": true
+            },
+            "Mode of feeding": {
+                "dropdown": true
+            },
+            "Mode of stillbirth delivery": {
+                "dropdown": true
+            },
+            "Molding ID": {
+                "dropdown": true
+            },
+            "Month of Maternal Date of Birth (DOB):": {
+                "dropdown": true
+            },
+            "Mothers educational status": {
+                "dropdown": true
+            },
+            "Mothers occupation": {
+                "dropdown": true
+            },
+            "Mothers religion n": {
+                "dropdown": true
+            },
+            "Moulding DMP": {
+                "dropdown": true
+            },
+            "Multiple Births:": {
+                "dropdown": true
+            },
+            "NICU Progress Care Form Section": {
+                "allowAddMore": true
+            },
+            "Newborn Immunizations and Interventions": {
+                "multiSelect": true,
+                "required": true
+            },
+            "Newborn Immunizations and Interventions newborn 2": {
+                "multiSelect": true
+            },
+            "Newborn Immunizations and Interventions newborn 3": {
+                "multiSelect": true
+            },
+            "Newborn Immunizations and Interventions newborn 4": {
+                "multiSelect": true
+            },
+            "Newborn status at discharge n": {
+                "required": true
+            },
+            "Number of Newborns": {
+                "dropdown": true,
+                "required": true
+            },
+            "Nurse followup Sheet Section": {
+                "allowAddMore": true
+            },
+            "Obstetric complications": {
+                "multiSelect": true,
+                "required": true
+            },
+            "Obstetric condition at delivery": {
+                "multiSelect": true,
+                "required": true
+            },
+            "Ordered medication frequency": {
+                "dropdown": true
+            },
+            "Other Laboratory Investigations": {
+                "multiSelect": true
+            },
+            "Other(1)": {
+                "dropdown": true
+            },
+            "Other(1) CSF": {
+                "dropdown": true
+            },
+            "Other(2)": {
+                "dropdown": true
+            },
+            "Other(2) CSF": {
+                "dropdown": true
+            },
+            "Other(3)": {
+                "dropdown": true
+            },
+            "Other(3) CSF": {
+                "dropdown": true
+            },
+            "Other(4)": {
+                "dropdown": true
+            },
+            "Other(4) CSF": {
+                "dropdown": true
+            },
+            "Other(5)": {
+                "dropdown": true
+            },
+            "Other(5) CSF": {
+                "dropdown": true
+            },
+            "Oxygen Source": {
+                "dropdown": true
+            },
+            "PREECLAMPSIA CHART Section": {
+                "allowAddMore": true
+            },
+            "PROM chart Section": {
+                "allowAddMore": true
+            },
+            "Pain Management Section": {
+                "allowAddMore": true
+            },
+            "Pain managed with PM": {
+                "dropdown": true
+            },
+            "Past obstetric complications": {
+                "multiSelect": true
+            },
+            "Physical Examination Section": {
+                "allowAddMore": true
+            },
+            "Physicians Medication Order Section": {
+                "allowAddMore": true
+            },
+            "Piperazine CSF?": {
+                "dropdown": true
+            },
+            "Piperazine?": {
+                "dropdown": true
+            },
+            "Place of ANC Visit": {
+                "multiSelect": true
+            },
+            "Place of ANC follow up": {
+                "dropdown": true
+            },
+            "Place of delivery?": {
+                "required": true
+            },
+            "Postpartum care Section": {
+                "allowAddMore": true
+            },
+            "Presentation?": {
+                "dropdown": true
+            },
+            "Progress care form for Referral Hospitals Section": {
+                "allowAddMore": true
+            },
+            "Protein": {
+                "dropdown": true
+            },
+            "Protein in Urine DMP": {
+                "dropdown": true
+            },
+            "Provisions at the ANC": {
+                "multiSelect": true
+            },
+            "Raptured": {
+                "dropdown": true
+            },
+            "Rate in Drop/min 1st dose IA": {
+                "dropdown": true
+            },
+            "Region?": {
+                "dropdown": true
+            },
+            "Renal Function test": {
+                "multiSelect": true
+            },
+            "Renal function n": {
+                "multiSelect": true
+            },
+            "Second Reason for Admission": {
+                "dropdown": true
+            },
+            "Serum electrolyte": {
+                "multiSelect": true
+            },
+            "Sex ID": {
+                "dropdown": true
+            },
+            "Sign of respiratory distress": {
+                "multiSelect": true
+            },
+            "Significant events during current or previous pregnancy": {
+                "multiSelect": true
+            },
+            "SpO2 at admission": {
+                "required": true
+            },
+            "Sub-Categories of Congenital Malformations n": {
+                "dropdown": true
+            },
+            "Sub-Categories of Congenital Malformations(secondary):": {
+                "dropdown": true
+            },
+            "Sub-Categories of Infection n": {
+                "dropdown": true
+            },
+            "Sub-Categories of Infection(secondary):": {
+                "dropdown": true
+            },
+            "Sub-Categories of Intrapartum-Related n": {
+                "dropdown": true
+            },
+            "Sub-Categories of Intrapartum-Related(secondary):": {
+                "dropdown": true
+            },
+            "Sub-Categories of Prematurity n": {
+                "dropdown": true
+            },
+            "Sub-Categories of Prematurity(secondary):": {
+                "dropdown": true
+            },
+            "Sugar": {
+                "dropdown": true
+            },
+            "Supplement kmc f": {
+                "multiSelect": true
+            },
+            "TOLAC CHART Section": {
+                "allowAddMore": true
+            },
+            "Temperature measured in (°C) or (°F)?": {
+                "required": true
+            },
+            "Third Reason for Admission": {
+                "dropdown": true
+            },
+            "Time of Administration": {
+                "multiSelect": true
+            },
+            "Transferred to NICU with": {
+                "multiSelect": true
+            },
+            "Twin A Presentation": {
+                "dropdown": true
+            },
+            "Twin B Presentation": {
+                "dropdown": true
+            },
+            "Type of CPAP machine used": {
+                "dropdown": true
+            },
+            "Type of KMC Practised": {
+                "multiSelect": true,
+                "required": true
+            },
+            "Type of feed": {
+                "dropdown": true
+            },
+            "Type of feeding": {
+                "multiSelect": true
+            },
+            "Type of feeding on discharge": {
+                "dropdown": true
+            },
+            "Type of respiratory support": {
+                "dropdown": true
+            },
+            "Uterotonics given": {
+                "multiSelect": true,
+                "required": true
+            },
+            "VDRL n": {
+                "dropdown": true
+            },
+            "Vaginal bleeding APH": {
+                "dropdown": true
+            },
+            "Vaginal bleeding VBAC": {
+                "dropdown": true
+            },
+            "Vancomycin CSF?": {
+                "dropdown": true
+            },
+            "Vancomycin?": {
+                "dropdown": true
+            },
+            "Was low birthweight (LBW) mentioned as a diagnosis or cause of death?": {
+                "dropdown": true
+            },
+            "Weight at admission n": {
+                "required": true
+            },
+            "Weight on discharge": {
+                "required": true
+            },
+            "What anticonvulsants are administered?": {
+                "multiSelect": true
+            },
+            "What method was used to measure gestational age": {
+                "dropdown": true
+            },
+            "Why CPAP stopped": {
+                "dropdown": true
+            },
+            "Year of Maternal Date of Birth (DOB)": {
+                "dropdown": true
+            },
+            "birth outcome?": {
+                "required": true
+            },
+            "kick chart Section": {
+                "allowAddMore": true
+            },
+            "primitive reflex: Moro": {
+                "dropdown": true
+            },
+            "Amniotic fluid was?": {
+                "dropdown": true
+            },
+            "Any abnormality from System Examination?": {
+                "multiSelect": true
+            },
+            "Assessment??": {
+                "dropdown": true
+            },
+            "Baby Hospital ID / Registration Number available??": {
+                "multiSelect": true
+            },
+            "Blood group and Rh n?": {
+                "dropdown": true
+            },
+            "Danger sign present?": {
+                "multiSelect": true
+            },
+            "Day of Maternal Date of Birth (DOB):?": {
+                "dropdown": true
+            },
+            "Delivery n?": {
+                "dropdown": true
+            },
+            "First Reason for Admission?": {
+                "dropdown": true
+            },
+            "Frequency n?": {
+                "dropdown": true
+            },
+            "Gestational Age format?": {
+                "dropdown": true
+            },
+            "Gestational Age??": {
+                "dropdown": true
+            },
+            "HBsAg n?": {
+                "dropdown": true
+            },
+            "If Resuscitated, tick what was done?": {
+                "multiSelect": true
+            },
+            "If done tick what was done?": {
+                "multiSelect": true
+            },
+            "If multiple - order this newborn was delivered??": {
+                "dropdown": true
+            },
+            "If outborn - where??": {
+                "dropdown": true
+            },
+            "If postnatal clinical gestational assessment - which method?": {
+                "dropdown": true
+            },
+            "KMC ward follow up sheet Section set": {
+                "allowAddMore": true
+            },
+            "Level of jaundice?": {
+                "dropdown": true
+            },
+            "Maternal medication during pregnancy and labor?": {
+                "multiSelect": true
+            },
+            "Mental status?": {
+                "dropdown": true
+            },
+            "Mode of delivery n?": {
+                "dropdown": true
+            },
+            "Mode of feeding?": {
+                "dropdown": true
+            },
+            "Month of Maternal Date of Birth (DOB):?": {
+                "dropdown": true
+            },
+            "Mothers educational status?": {
+                "dropdown": true
+            },
+            "Mothers occupation?": {
+                "dropdown": true
+            },
+            "Mothers religion n?": {
+                "dropdown": true
+            },
+            "Multiple Births:?": {
+                "dropdown": true
+            },
+            "Nurse followup Sheet Section set": {
+                "allowAddMore": true
+            },
+            "Oxygen Source?": {
+                "dropdown": true
+            },
+            "Place of ANC follow up?": {
+                "dropdown": true
+            },
+            "Place of delivery??": {
+                "required": true
+            },
+            "Region??": {
+                "dropdown": true
+            },
+            "Second Reason for Admission?": {
+                "dropdown": true
+            },
+            "Sign of respiratory distress?": {
+                "multiSelect": true
+            },
+            "Significant events during current or previous pregnancy?": {
+                "multiSelect": true
+            },
+            "Supplement kmc f?": {
+                "multiSelect": true
+            },
+            "Temperature measured in (°C) or (°F)??": {
+                "required": true
+            },
+            "Third Reason for Admission?": {
+                "dropdown": true
+            },
+            "Time of Administration?": {
+                "multiSelect": true
+            },
+            "Transferred to NICU with?": {
+                "multiSelect": true
+            },
+            "Type of feed?": {
+                "dropdown": true
+            },
+            "Type of feeding?": {
+                "multiSelect": true
+            },
+            "Type of respiratory support?": {
+                "dropdown": true
+            },
+            "VDRL n?": {
+                "dropdown": true
+            },
+            "What anticonvulsants are administered??": {
+                "multiSelect": true
+            },
+            "What method was used to measure gestational age?": {
+                "dropdown": true
+            },
+            "Year of Maternal Date of Birth (DOB)?": {
+                "dropdown": true
+            },
+            "primitive reflex: Moro?": {
+                "dropdown": true
             }
         },
         "visitPage": {

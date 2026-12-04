@@ -91,8 +91,16 @@ angular.module('bahmni.emr.eapts')
                 .then(handleResponse, handleError);
         };
 
-        var triggerDrugSync = function () {
+        var triggerDrugSync = function (itemUuid) {
+            if (itemUuid) {
+                return $http.post(EAPTS_BASE + '/drugSync', { itemUuid: itemUuid }).then(handleResponse, handleError);
+            }
             return $http.get(EAPTS_BASE + '/drugSync').then(handleResponse, handleError);
+        };
+
+        var getDrugCatalogStatus = function (refresh) {
+            var url = EAPTS_BASE + '/drug-catalog-status' + (refresh ? '?refresh=1' : '');
+            return $http.get(url).then(handleResponse, handleError);
         };
 
         var triggerDispenseSync = function () {
@@ -114,6 +122,14 @@ angular.module('bahmni.emr.eapts')
         var setInstitution = function (institutionId, name) {
             return $http.post(EAPTS_BASE + '/setInstitution', { institutionId: institutionId, name: name })
                 .then(handleResponse, handleError);
+        };
+
+        var getConfigState = function () {
+            return $http.get(EAPTS_BASE + '/config-state').then(handleResponse, handleError);
+        };
+
+        var saveLocationMapping = function (payload) {
+            return $http.post(EAPTS_BASE + '/location-mapping', payload).then(handleResponse, handleError);
         };
 
         var getSyncStatus = function () {
@@ -138,6 +154,38 @@ angular.module('bahmni.emr.eapts')
                 .then(handleResponse, handleError);
         };
 
+        var getPrescriptionMappings = function () {
+            return $http.get(EAPTS_BASE + '/prescription-mappings').then(handleResponse, handleError);
+        };
+
+        var savePrescriptionMappings = function (payload) {
+            return $http.post(EAPTS_BASE + '/prescription-mappings', payload).then(handleResponse, handleError);
+        };
+
+        var syncPrescriptionMappings = function (force) {
+            return $http.post(EAPTS_BASE + '/prescription-mappings/sync', { force: !!force }).then(handleResponse, handleError);
+        };
+
+        var getOpenMrsVocabulary = function () {
+            return $http.get(EAPTS_BASE + '/prescription-mappings/openmrs-vocabulary').then(handleResponse, handleError);
+        };
+
+        var getRecentPrescriptions = function () {
+            return $http.get(EAPTS_BASE + '/recent-prescriptions').then(handleResponse, handleError);
+        };
+
+        var sendPrescription = function (payload) {
+            return $http.post(EAPTS_BASE + '/send-prescription', payload).then(handleResponse, handleError);
+        };
+
+        var getLogs = function (category) {
+            return $http.get(EAPTS_BASE + '/logs', { params: { category: category || 'all' } }).then(handleResponse, handleError);
+        };
+
+        var clearLogs = function () {
+            return $http.post(EAPTS_BASE + '/logs/clear', {}).then(handleResponse, handleError);
+        };
+
         return {
             daguLogin: daguLogin,
             getDispensingUnits: getDispensingUnits,
@@ -156,15 +204,26 @@ angular.module('bahmni.emr.eapts')
             fetchPrescriptions: fetchPrescriptions,
             fetchSinglePrescription: fetchSinglePrescription,
             triggerDrugSync: triggerDrugSync,
+            getDrugCatalogStatus: getDrugCatalogStatus,
             triggerDispenseSync: triggerDispenseSync,
             triggerDtpSync: triggerDtpSync,
             triggerAddressSync: triggerAddressSync,
             getInstitutionsList: getInstitutionsList,
             setInstitution: setInstitution,
+            getConfigState: getConfigState,
+            saveLocationMapping: saveLocationMapping,
             getSyncStatus: getSyncStatus,
             getDaguConfig: getDaguConfig,
             updateDaguConfig: updateDaguConfig,
             testDaguConnection: testDaguConnection,
-            getDuItems: getDuItems
+            getDuItems: getDuItems,
+            getPrescriptionMappings: getPrescriptionMappings,
+            savePrescriptionMappings: savePrescriptionMappings,
+            syncPrescriptionMappings: syncPrescriptionMappings,
+            getOpenMrsVocabulary: getOpenMrsVocabulary,
+            getRecentPrescriptions: getRecentPrescriptions,
+            sendPrescription: sendPrescription,
+            getLogs: getLogs,
+            clearLogs: clearLogs
         };
     }]);

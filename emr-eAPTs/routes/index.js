@@ -1,159 +1,349 @@
 const express = require('express');
 const eapts = require('../modules/eapts');
-const eaptsService = require("../services/index").eaptsService;
+const eaptsService = require('../services/index').eaptsService;
+const drugSync = require('../services/drugSync').drugSync;
+const dispenseService = require('../services/drugDispense').dispenseService;
+const dtpService = require('../services/dtpCase').dtpService;
+const addressService = require('../services/addressSync').addressService;
+const mappingSync = require('../services/mappingSync');
+const syncLogger = require('../modules/syncLogger');
+const emr = require('../modules/emr');
+const fs = require('fs');
+const path = require('path');
+
 var router = express.Router();
 
-// Auto-poll all sync operations staggered
-const drugSync = require("../services/drugSync").drugSync;
-const dispenseService = require("../services/drugDispense").dispenseService;
-const dtpService = require("../services/dtpCase").dtpService;
-const addressService = require("../services/addressSync").addressService;
+// Auto-poll all sync operations staggered (avoid overlapping timers across duplicate route mounts)
+if (!global.__eaptsIntervalsStarted) {
+  global.__eaptsIntervalsStarted = true;
+  setInterval(() => {
+    eaptsService().catch(err => console.error('Auto-fetch error:', err));
+  }, 30000);
 
-setInterval(() => {
-  eaptsService().catch(err => console.error('Auto-fetch error:', err));
-}, 30000);
+  setInterval(() => {
+    drugSync().catch(err => console.error('Auto-drugSync error:', err));
+  }, 120000);
 
-setInterval(() => {
-  drugSync().catch(err => console.error('Auto-drugSync error:', err));
-}, 60000);
+  setInterval(() => {
+    dispenseService().catch(err => console.error('Auto-dispenseSync error:', err));
+  }, 45000);
 
-setInterval(() => {
-  dispenseService().catch(err => console.error('Auto-dispenseSync error:', err));
-}, 45000);
+  setInterval(() => {
+    dtpService().catch(err => console.error('Auto-dtpSync error:', err));
+  }, 50000);
 
-setInterval(() => {
-  dtpService().catch(err => console.error('Auto-dtpSync error:', err));
-}, 50000);
+  setInterval(() => {
+    addressService().catch(err => console.error('Auto-addressSync error:', err));
+  }, 300000);
+}
 
-setInterval(() => {
-  addressService().catch(err => console.error('Auto-addressSync error:', err));
-}, 55000);
-
-// Route for handling the '/fetch' endpoint
-// Sends the request to the 'eaptsService' function in the 'services/index' module
+// Fetch all new prescriptions from OpenMRS and send to Dagu
 router.use('/fetch', (req, res) => {
   eaptsService().then(response => {
     res.send(response);
   }).catch(error => {
-    res.send(error);
+    res.status(500).json({ success: false, error: error.message || 'Fetch failed' });
   });
 });
 
-// Route for handling the '/fetch-single' endpoint
-// Sends a specific order by encounter UUID, bypassing checkpoint
+// Send a specific order/encounter immediately (used by Consultation Save & Send to Pharmacy)
 router.post('/fetch-single', (req, res) => {
-  const { encounterUuid } = req.body;
-  if (!encounterUuid) {
-    return res.status(400).json({ error: 'encounterUuid is required' });
+  const { encounterUuid, orderNumber, orderUuid, dispensingUnit, dispensingUnitName, force } = req.body || {};
+  if (!encounterUuid && !orderNumber && !orderUuid) {
+    return res.status(400).json({ success: false, error: 'encounterUuid or orderNumber is required' });
   }
-  require('../services/index').eaptsServiceSingle(encounterUuid).then(response => {
-    res.send(response);
+  require('../services/index').eaptsServiceSingle(encounterUuid, {
+    orderNumber,
+    orderUuid,
+    dispensingUnit: dispensingUnit || dispensingUnitName || '',
+    force: force !== false
+  }).then(response => {
+    res.json(response);
   }).catch(error => {
-    res.status(500).send({ error: error.message || 'Failed to fetch single order' });
+    res.status(500).json({ success: false, error: error.message || 'Failed to sync prescription' });
   });
 });
 
-// Route for handling the '/dtpCase' endpoint
+// Direct endpoint for Bahmni Clinical "Send to Pharmacy" & bulk send
+router.post('/send-prescription', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const items = Array.isArray(body.prescriptions) ? body.prescriptions : [body];
+    const seen = new Set();
+    const results = [];
+
+    for (const item of items) {
+      const encounterUuid = item.encounterUuid || item.encounter_uuid || body.encounterUuid || '';
+      const orderUuid = item.orderUuid || item.prescription_uuid || '';
+      const orderNumber = item.orderNumber || null;
+      const du = item.dispensingUnit || item.dispensing_unit || body.dispensingUnit || '';
+      const key = `${encounterUuid}|${orderNumber || orderUuid || ''}|${du}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      if (!encounterUuid && !orderNumber && !orderUuid) continue;
+      const r = await require('../services/index').eaptsServiceSingle(encounterUuid, {
+        orderNumber,
+        orderUuid,
+        dispensingUnit: du,
+        force: true
+      });
+      results.push(r);
+    }
+
+    if (results.length === 0) {
+      return res.status(400).json({ success: false, error: 'No valid prescription identifier supplied' });
+    }
+    const allOk = results.every(r => r.success);
+    const messages = results.map(r => r.message || r.error).filter(Boolean);
+    res.status(allOk ? 200 : 502).json({
+      success: allOk,
+      message: messages.join('; '),
+      results
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Send to pharmacy failed' });
+  }
+});
+
+// Recent prescriptions overview for EMR eAPTs UI
+router.get('/recent-prescriptions', async (req, res) => {
+  try {
+    const data = await require('../services/index').getRecentPrescriptionsOverview();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Sync DTP cases
 router.use('/dtpCase', (req, res) => {
-  require("../services/dtpCase").dtpService().then(response => {
+  require('../services/dtpCase').dtpService().then(response => {
     res.send(response);
   }).catch(error => {
-    console.error('dtpCase error:', error.message || error);
-    res.status(500).json({ error: error.message || 'DTP sync failed' });
+    res.status(500).json({ success: false, error: error.message || 'DTP sync failed' });
   });
 });
 
-// Route for handling the '/drugSync' endpoint
+// Sync Dagu drugs & supplies -> OpenMRS
 router.use('/drugSync', (req, res) => {
-  require("../services/drugSync").drugSync().then(response => {
+  const itemUuid = (req.body && req.body.itemUuid) || (req.query && req.query.itemUuid) || null;
+  drugSync(itemUuid).then(response => {
     res.send(response);
   }).catch(error => {
-    console.error('drugSync error:', error.message || error);
-    res.status(500).json({ error: error.message || 'Drug sync failed' });
+    res.status(500).json({ success: false, error: error.message || 'Drug sync failed' });
   });
 });
 
-// Route for handling the '/drugDispense' endpoint
+// GET /drug-catalog-status
+router.get('/drug-catalog-status', async (req, res) => {
+  try {
+    const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const data = await require('../services/drugSync').getDrugCatalogComparison(refresh);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Failed to compare drug catalogs' });
+  }
+});
+
+// GET /drug-catalog-ids
+router.get('/drug-catalog-ids', async (req, res) => {
+  try {
+    const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const data = await require('../services/drugSync').getDaguCatalogIds(refresh);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ success: false, daguLoaded: false, uuids: [], names: [], error: error.message });
+  }
+});
+
+// Sync dispensed orders from Dagu -> OpenMRS
 router.use('/drugDispense', (req, res) => {
-  require("../services/drugDispense").dispenseService().then(response => {
+  dispenseService().then(response => {
     res.send(response);
   }).catch(error => {
-    console.error('drugDispense error:', error.message || error);
-    res.status(500).json({ error: error.message || 'Dispense sync failed' });
+    res.status(500).json({ success: false, error: error.message || 'Dispense sync failed' });
   });
 });
 
-// Route for handling the '/addressSync' endpoint
+// Sync address hierarchy
 router.use('/addressSync', (req, res) => {
-  require("../services/addressSync").addressService().then(response => {
-    console.log(response);
+  addressService().then(response => {
     res.send(response);
   }).catch(error => {
-    console.error('addressSync error:', error.message || error);
-    res.status(500).json({ error: error.message || 'Address sync failed' });
+    res.status(500).json({ success: false, error: error.message || 'Address sync failed' });
   });
 });
 
-// GET /institutions - Proxy Dagu active Dispensing Units for Bahmni UI dropdown
+// ==================== Prescription Mapping Endpoints ====================
+
+router.get('/prescription-mappings', (req, res) => {
+  try {
+    const cfg = mappingSync.getMappingConfig();
+    const pushed = mappingSync.loadPushedState();
+    res.json({ success: true, config: cfg, pushedCount: Object.keys(pushed).length });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/prescription-mappings', (req, res) => {
+  try {
+    const current = mappingSync.getMappingConfig();
+    const body = req.body || {};
+    const updated = {
+      ...current,
+      defaults: body.defaults || current.defaults,
+      paymentTypes: body.paymentTypes || current.paymentTypes,
+      patientTypes: body.patientTypes || current.patientTypes,
+      administrations: body.administrations || current.administrations,
+      frequencyTypes: body.frequencyTypes || current.frequencyTypes,
+      diagnosisTypes: body.diagnosisTypes || current.diagnosisTypes
+    };
+    mappingSync.saveMappingConfig(updated);
+    res.json({ success: true, config: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/prescription-mappings/sync', async (req, res) => {
+  try {
+    const forceAll = !!(req.body && req.body.force);
+    const result = await mappingSync.syncMappingsToDagu(forceAll);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/prescription-mappings/openmrs-vocabulary', async (req, res) => {
+  try {
+    const base = (process.env.DrugUploadEMR || 'http://openmrs:8080/openmrs/ws/rest/v1/drug').replace(/\/drug.*$/, '');
+    const auth = 'Basic ' + Buffer.from((process.env.EMRUserName || 'admin') + ':' + (process.env.EMRPassword || 'Admin123')).toString('base64');
+    async function omrsGet(p) {
+      const r = await fetch(`${base}${p}`, { headers: { Authorization: auth, Accept: 'application/json' } });
+      return r.ok ? r.json() : { results: [] };
+    }
+    const [locs, freqs, routes] = await Promise.all([
+      omrsGet('/location?tag=Drug+dispensing+unit&v=default'),
+      omrsGet('/orderfrequency?v=default&limit=100'),
+      omrsGet('/concept?q=route&v=default&limit=25')
+    ]);
+    res.json({
+      success: true,
+      dispensingUnitLocations: (locs.results || []).map(l => ({ uuid: l.uuid, name: l.display })),
+      frequencies: (freqs.results || []).map(f => ({ uuid: f.uuid, display: f.display, conceptUuid: f.concept && f.concept.uuid })),
+      routes: (routes.results || []).map(c => ({ uuid: c.uuid, display: c.display }))
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ==================== Activity Logs ====================
+
+router.get('/logs', (req, res) => {
+  const category = req.query.category || 'all';
+  const limit = parseInt(req.query.limit || '100', 10);
+  res.json({ success: true, logs: syncLogger.getEvents(category, limit) });
+});
+
+router.post('/logs/clear', (req, res) => {
+  syncLogger.clearEvents();
+  res.json({ success: true });
+});
+
+// ==================== Institutions & Location Mapping ====================
+
 const DAGU_DU_UUIDS = [
-  'c1704170-564b-4cdb-b742-11e05b6da50c',
-  'ad9cc7f9-7910-43ba-b507-3ca563bde6b5',
-  '3f3ea1d4-2c04-4db1-9687-7bbf15d414d4',
-  '40849db8-e29e-4c82-b4a9-97ea25fe2462',
-  'e8a301f9-51e8-4e65-8c80-dfe6b383dd7f'
+  '8f560c88-dd90-4443-9d3e-afd1d6460bb1',
+  'e3b3eb4a-d126-4d7d-9269-13053d1f5824',
+  '39bed506-fb8c-4dff-8603-4a92bf7d3e57',
+  'ecc18b76-a128-470d-b16a-fbc9a8bf88e9'
 ];
 
 router.get('/institutions', async (req, res) => {
   try {
-    const eaptsUrl = process.env.EaptsURL || 'http://host.docker.internal:5133/api/Patient/EMRPrescription';
-    const daguBase = eaptsUrl.replace(/\/api\/Patient\/EMRPrescription.*$/, '');
+    const daguClient = require('../modules/daguClient');
+    const cfg = daguClient.getConfig();
+    const daguBase = (cfg.apiUrl || process.env.EaptsURL || 'http://host.docker.internal:5133').replace(/\/api\/Patient\/EMRPrescription.*$/, '').replace(/\/+$/, '');
     const response = await eapts.get(daguBase + '/api/Institution');
     if (response.statusCode === 200) {
       const data = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
       const all = data.model || [];
-      res.json(all.filter(i => DAGU_DU_UUIDS.includes(i.rowguid)));
+      let filtered = all.filter(i => i.institutionTypeId === 168 || DAGU_DU_UUIDS.includes(i.rowguid));
+      if (filtered.length === 0) filtered = all.filter(i => i.parentInstitutionId != null);
+      if (filtered.length === 0) filtered = all;
+      res.json(filtered);
     } else {
       res.status(response.statusCode).json({ error: 'Failed to fetch institutions' });
     }
   } catch (error) {
-    console.error('Institutions fetch failed:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch institutions' });
   }
 });
 
-// POST /setInstitution - Store selected institution for mapping (resolves Bahmni name to Dagu UUID)
 router.post('/setInstitution', (req, res) => {
   try {
-    const { institutionId, name } = req.body;
-    const fs = require('fs');
-    const path = require('path');
+    const { institutionId, name } = req.body || {};
     const configPath = path.resolve(__dirname, '../location-mapping.json');
     let config = {};
     if (fs.existsSync(configPath)) {
       config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     }
-    const daguInstitutionId = (config.locationInstitutionMap && config.locationInstitutionMap[name]) || config.defaultInstitutionId || institutionId;
+    const mappedByName = name && config.locationInstitutionMap && config.locationInstitutionMap[name];
+    const knownDaguValues = new Set(Object.values(config.locationInstitutionMap || {}));
+    // Prefer explicit Dagu rowguid, otherwise map by name (ignores OpenMRS location UUID if name matches Dagu DU!)
+    const daguInstitutionId = (institutionId && knownDaguValues.has(institutionId))
+      ? institutionId
+      : (mappedByName || institutionId || config.defaultInstitutionId);
+
     const outPath = path.resolve(__dirname, '../selected-institution.json');
-    fs.writeFileSync(outPath, JSON.stringify({ institutionId: daguInstitutionId, name: name }, null, 2));
-    res.json({ success: true, daguInstitutionId });
+    const selected = { institutionId: daguInstitutionId, name: name || '' };
+    fs.writeFileSync(outPath, JSON.stringify(selected, null, 2));
+    if (daguInstitutionId) {
+      config.defaultInstitutionId = daguInstitutionId;
+      fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
+    }
+    res.json({ success: true, daguInstitutionId, selectedInstitution: selected });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST /prescription - Push-based endpoint for Bahmni UI to send prescriptions to Dagu
-router.post('/prescription', async (req, res) => {
+router.get('/config-state', (req, res) => {
   try {
-    const prescriptionData = req.body;
-    if (!prescriptionData) {
-      return res.status(400).json({ error: 'No prescription data provided' });
+    const selectedPath = path.resolve(__dirname, '../selected-institution.json');
+    const mappingPath = path.resolve(__dirname, '../location-mapping.json');
+    let selectedInstitution = null;
+    let locationMapping = { defaultInstitutionId: '', locationInstitutionMap: {}, loginLocationMapping: [] };
+    if (fs.existsSync(selectedPath)) {
+      selectedInstitution = JSON.parse(fs.readFileSync(selectedPath, 'utf8'));
     }
-    const dagu_url = process.env.EaptsURL;
-    const response = await eapts.post(dagu_url, prescriptionData);
-    res.status(response.statusCode).json(response.body);
+    if (fs.existsSync(mappingPath)) {
+      locationMapping = JSON.parse(fs.readFileSync(mappingPath, 'utf8'));
+    }
+    res.json({ success: true, selectedInstitution, locationMapping });
   } catch (error) {
-    console.error('Prescription send failed:', error);
-    res.status(500).json({ error: error.message || 'Failed to send prescription' });
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/location-mapping', (req, res) => {
+  try {
+    const configPath = path.resolve(__dirname, '../location-mapping.json');
+    const current = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
+    const { defaultInstitutionId, locationInstitutionMap, loginLocationMapping } = req.body || {};
+    const updated = {
+      defaultInstitutionId: defaultInstitutionId || current.defaultInstitutionId || '',
+      locationInstitutionMap: locationInstitutionMap || current.locationInstitutionMap || {},
+      loginLocationMapping: Array.isArray(loginLocationMapping) ? loginLocationMapping : (current.loginLocationMapping || [])
+    };
+    fs.writeFileSync(configPath, JSON.stringify(updated, null, 2));
+    res.json({ success: true, locationMapping: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 

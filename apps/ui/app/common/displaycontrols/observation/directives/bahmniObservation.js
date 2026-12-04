@@ -67,7 +67,63 @@ angular.module('bahmni.common.displaycontrol.observation')
                     if (formObservations.length > 0) {
                         formRecordTreeBuildService.build($scope.bahmniObservations, $scope.hasNoHierarchy);
                     }
+                    syncObsGroupOpenState();
+                    $scope.$emit("event:observationsLoaded");
                 };
+
+                var obsTreeMatchesRange = function (obs, range) {
+                    if (!obs) {
+                        return false;
+                    }
+                    var ts = obs.observationDateTime || obs.encounterDateTime;
+                    if (ts && Bahmni.Common.Util.DateUtil.isTimestampInRange(ts, range)) {
+                        return true;
+                    }
+                    if (obs.groupMembers && obs.groupMembers.length > 0) {
+                        return _.some(obs.groupMembers, function (member) {
+                            return obsTreeMatchesRange(member, range);
+                        });
+                    }
+                    return false;
+                };
+
+                $scope.isObsGroupVisible = function (obsGroup) {
+                    if (!Bahmni.Common.Util.DateUtil.hasDateTimeRange($scope.dateRange)) {
+                        return true;
+                    }
+                    if (!obsGroup) {
+                        return false;
+                    }
+                    if (obsGroup.date && Bahmni.Common.Util.DateUtil.isTimestampInRange(obsGroup.date, $scope.dateRange)) {
+                        return true;
+                    }
+                    if (obsGroup.value && obsGroup.value.length > 0) {
+                        return _.some(obsGroup.value, function (obs) {
+                            return obsTreeMatchesRange(obs, $scope.dateRange);
+                        });
+                    }
+                    return false;
+                };
+
+                var syncObsGroupOpenState = function () {
+                    if (_.isEmpty($scope.bahmniObservations)) {
+                        return;
+                    }
+                    var hasRange = Bahmni.Common.Util.DateUtil.hasDateTimeRange($scope.dateRange);
+                    _.forEach($scope.bahmniObservations, function (bahmniObs, idx) {
+                        if (hasRange) {
+                            bahmniObs.isOpen = $scope.isObsGroupVisible(bahmniObs);
+                        } else if (!$scope.showGroupDateTime) {
+                            bahmniObs.isOpen = true;
+                        } else {
+                            bahmniObs.isOpen = (idx === 0);
+                        }
+                    });
+                };
+
+                $scope.$watch('dateRange', function () {
+                    syncObsGroupOpenState();
+                }, true);
 
                 var fetchObservations = function () {
                     if ($scope.config.formType === Bahmni.Common.Constants.formBuilderDisplayControlType) {
@@ -178,7 +234,8 @@ angular.module('bahmni.common.displaycontrol.observation')
                     enrollment: "=?",
                     hasNoHierarchy: "@",
                     ertriageprint: "=?",
-                    displaystyle: "=?"
+                    displaystyle: "=?",
+                    dateRange: "=?"
                 }
             };
         }]);

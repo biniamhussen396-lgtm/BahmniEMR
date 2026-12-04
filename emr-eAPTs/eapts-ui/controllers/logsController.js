@@ -6,39 +6,36 @@ angular.module('bahmni.emr.eapts')
         $scope.logs = [];
         $scope.filter = 'all';
 
-        var init = function () {
-            $scope.logs = [
-                { time: new Date().toISOString(), type: 'info', message: 'eAPTs integration module loaded' },
-                { time: new Date().toISOString(), type: 'info', message: 'Dagu API endpoint configured' }
-            ];
-            $scope.loading = false;
+        var loadLogs = function () {
+            $scope.loading = true;
+            eaptsConfigService.getLogs($scope.filter).then(function (res) {
+                $scope.logs = (res && res.logs) || [];
+                $scope.loading = false;
+            }).catch(function () {
+                $scope.loading = false;
+            });
+        };
+
+        $scope.setFilter = function (f) {
+            $scope.filter = f;
+            loadLogs();
+        };
+
+        $scope.refresh = function () {
+            loadLogs();
         };
 
         $scope.clearLogs = function () {
-            $scope.logs = [];
-        };
-
-        $scope.addLog = function (type, message) {
-            $scope.logs.unshift({
-                time: new Date().toISOString(),
-                type: type,
-                message: message
+            eaptsConfigService.clearLogs().then(function () {
+                $scope.logs = [];
             });
         };
 
         $scope.triggerAddressSync = function () {
-            $scope.addLog('info', 'Starting address sync...');
             eaptsConfigService.triggerAddressSync().then(function () {
-                $scope.addLog('success', 'Address sync completed');
-            }).catch(function (error) {
-                $scope.addLog('error', 'Address sync failed: ' + (error.error || 'Unknown'));
+                loadLogs();
             });
         };
 
-        $scope.filteredLogs = function () {
-            if ($scope.filter === 'all') return $scope.logs;
-            return $scope.logs.filter(function (log) { return log.type === $scope.filter; });
-        };
-
-        init();
+        loadLogs();
     }]);

@@ -411,6 +411,14 @@
                         <span>Bypass Payment Check on Orders</span>
                     </label>
                 </div>
+                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+                    <div style="font-weight: 700; color: #2d3748; margin-bottom: 6px;">Admission Deposit Rule</div>
+                    <p style="font-size: 12px; color: #718096; margin: 0 0 12px 0;">Allow inpatient admissions in Bed Management without requiring an Odoo advance deposit.</p>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                        <input type="checkbox" ng-model="billingConfig.admission.bypass_admission_fee">
+                        <span>Bypass Admission Fee</span>
+                    </label>
+                </div>
             </div>
 
             <!-- ───────────────────────────────────────────────────────────── -->
@@ -475,7 +483,7 @@
                 </p>
 
                 <div style="display: flex; gap: 10px; max-width: 650px;">
-                    <input type="text" ng-model="verifyQuery" placeholder="Enter Patient ID (e.g. 506165) or Order UUID..."
+                    <input type="text" ng-model="odooTools.verifyQuery" placeholder="Enter Patient ID (e.g. 506165) or Order UUID..."
                            ng-keydown="$event.keyCode === 13 && verifyPaymentStatus()"
                            style="flex: 1; padding: 9px 14px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
                     <button type="button" ng-click="verifyPaymentStatus()" ng-disabled="verifyingPayment"
@@ -543,6 +551,102 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ───────────────────────────────────────────────────────────── -->
+            <!-- ODOO DUPLICATE PATIENT MRN & MISSING ORDER SYNC RESOLVER -->
+            <!-- ───────────────────────────────────────────────────────────── -->
+            <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 20px; margin-top: 20px;">
+                <h4 style="margin: 0 0 6px 0; font-size: 16px; color: #9a3412; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa fa-exchange" style="color: #ea580c;"></i> Odoo Duplicate Patient MRN &amp; Missing Order Sync Resolver
+                </h4>
+                <p style="margin: 0 0 14px 0; color: #7c2d12; font-size: 13px;">
+                    Diagnose and fix cases where a patient's orders reached OpenELIS / Order App but do not appear under their MRN in Odoo (e.g. duplicate Odoo partner records with/without leading zeros like <code>079554</code> vs <code>79554</code>, or unsynced encounters).
+                </p>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
+                    <input type="text" ng-model="odooTools.syncDiagnoseMrn" placeholder="Enter Patient MRN (e.g. 079554)..."
+                           ng-keydown="$event.keyCode === 13 && diagnosePatientSync()"
+                           style="flex: 1; min-width: 240px; max-width: 360px; padding: 9px 14px; border: 1px solid #fdba74; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+                    <button type="button" ng-click="diagnosePatientSync()" ng-disabled="diagnosingSync"
+                            style="background: #ea580c; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa fa-search" ng-class="{'fa-spin': diagnosingSync}"></i>
+                        {{ diagnosingSync ? 'Diagnosing...' : 'Check Patient Sync' }}
+                    </button>
+                    <button type="button" ng-click="fixPatientSync()" ng-disabled="fixingSync || !odooTools.syncDiagnoseMrn"
+                            style="background: #15803d; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa fa-wrench" ng-class="{'fa-spin': fixingSync}"></i>
+                        {{ fixingSync ? 'Fixing & Syncing...' : 'Fix & Sync Patient' }}
+                    </button>
+                </div>
+
+                <!-- Fix Actions Result -->
+                <div ng-if="syncFixResult && syncFixResult.actions" style="margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #166534;">
+                    <strong><i class="fa fa-check-circle"></i> Actions Taken:</strong>
+                    <ul style="margin: 6px 0 0 18px; padding: 0;">
+                        <li ng-repeat="act in syncFixResult.actions">{{ act }}</li>
+                    </ul>
+                </div>
+
+                <!-- Diagnosis Result -->
+                <div ng-if="syncDiagnosis" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 12px;">
+                        <div style="font-size: 14px; color: #1e293b;">
+                            <strong>Patient:</strong> {{ syncDiagnosis.patient ? (syncDiagnosis.patient.name + ' (MRN: ' + syncDiagnosis.patient.identifier + ')') : ('Query: ' + syncDiagnosis.query) }}
+                        </div>
+                        <span ng-if="!syncDiagnosis.issues.has_issues" style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 12px;">
+                            <i class="fa fa-check-circle"></i> ALIGNED IN ODOO
+                        </span>
+                        <span ng-if="syncDiagnosis.issues.has_issues" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 12px;">
+                            <i class="fa fa-exclamation-triangle"></i> SYNC ISSUE DETECTED
+                        </span>
+                    </div>
+
+                    <div style="font-size: 13px; color: #334155; margin-bottom: 12px; background: #f8fafc; padding: 8px 12px; border-radius: 6px; border-left: 3px solid {{ syncDiagnosis.issues.has_issues ? '#ef4444' : '#22c55e' }};">
+                        {{ syncDiagnosis.issues.summary }}
+                    </div>
+
+                    <div ng-if="syncDiagnosis.partners && syncDiagnosis.partners.length > 0" style="margin-bottom: 12px; font-size: 13px;">
+                        <strong style="color: #1e293b;">Odoo Partner Records ({{ syncDiagnosis.partners.length }}):</strong>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+                            <span ng-repeat="p in syncDiagnosis.partners" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 4px; font-size: 12px;">
+                                Partner #{{ p.id }} | MRN Ref: <b>{{ p.ref || 'NONE' }}</b> | Orders: <b>{{ p.sale_order_count }}</b> | Invoices: <b>{{ p.account_move_count }}</b>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div ng-if="syncDiagnosis.openmrs_orders && syncDiagnosis.openmrs_orders.length > 0" style="font-size: 13px;">
+                        <strong style="color: #1e293b;">Recent OpenMRS Orders ({{ syncDiagnosis.openmrs_orders.length }}):</strong>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                            <span ng-repeat="ord in syncDiagnosis.openmrs_orders"
+                                  style="padding: 3px 8px; border-radius: 4px; font-size: 12px; border: 1px solid {{ ord.in_odoo ? '#bbf7d0' : '#fecaca' }}; background: {{ ord.in_odoo ? '#f0fdf4' : '#fef2f2' }}; color: {{ ord.in_odoo ? '#166534' : '#991b1b' }};">
+                                {{ ord.order_number }}: {{ ord.concept_name }} ({{ ord.in_odoo ? 'In Odoo' : 'MISSING IN ODOO' }})
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System-Wide Duplicate MRN Scan & Bulk Merge -->
+                <div style="border-top: 1px dashed #fdba74; padding-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" ng-click="scanDuplicatePartners()" ng-disabled="scanningDups"
+                            style="background: #fff; color: #9a3412; border: 1px solid #fdba74; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa fa-list" ng-class="{'fa-spin': scanningDups}"></i>
+                        {{ scanningDups ? 'Scanning Odoo...' : 'Scan All Duplicate MRNs in Odoo' }}
+                    </button>
+                    <button type="button" ng-if="dupScanResult && dupScanResult.total_duplicate_groups > 0"
+                            ng-click="fixAllDuplicatePartners()" ng-disabled="fixingAllDups"
+                            style="background: #b91c1c; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa fa-compress" ng-class="{'fa-spin': fixingAllDups}"></i>
+                        {{ fixingAllDups ? 'Merging All Duplicates...' : 'Merge & Fix All (' + dupScanResult.total_duplicate_groups + ' Groups)' }}
+                    </button>
+                    <span ng-if="dupScanResult" style="font-size: 13px; color: #7c2d12; font-weight: 600;">
+                        Found {{ dupScanResult.total_duplicate_groups }} duplicate UUID groups ({{ dupScanResult.leading_zero_groups }} leading-zero mismatches).
+                    </span>
+                </div>
+
+                <div ng-if="fixAllResult" style="margin-top: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #166534;">
+                    <strong>Bulk Merge Complete:</strong> Merged {{ fixAllResult.merged_groups }} groups, archived {{ fixAllResult.archived_partners }} duplicate partners, moved {{ fixAllResult.moved_orders }} sale orders, and updated {{ fixAllResult.updated_refs }} MRN refs.
                 </div>
             </div>
         </div>

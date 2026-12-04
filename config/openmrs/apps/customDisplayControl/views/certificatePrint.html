@@ -1,0 +1,965 @@
+<html>
+<head>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 7mm 9mm 7mm 9mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8.3pt;
+            line-height: 1.24;
+            color: #111827;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .cert-page {
+            width: 100%;
+            max-width: 192mm;
+            height: 276mm;
+            max-height: 277mm;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            page-break-after: avoid;
+            break-after: avoid;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .cert-sheet {
+            flex: 1 1 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .cert-sections {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .cert-sec-block {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .cert-sec-block.cert-grow {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .cert-sec-block.cert-grow .cert-box-narrative {
+            flex: 1 1 auto;
+        }
+        .cert-top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #0f4c5c;
+            padding-bottom: 4px;
+            margin-bottom: 5px;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .cert-hospital-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .cert-logo {
+            max-height: 42px;
+            max-width: 54px;
+            object-fit: contain;
+        }
+        .cert-hospital-title {
+            font-size: 11.5pt;
+            font-weight: 700;
+            color: #0f4c5c;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .cert-hospital-sub {
+            font-size: 7.7pt;
+            color: #475569;
+            margin-top: 1px;
+        }
+        .cert-meta-right {
+            text-align: right;
+            font-size: 8pt;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+        .cert-meta-line {
+            margin-bottom: 1.5px;
+        }
+        .cert-photo-box {
+            border: 1px dashed #64748b;
+            width: 74px;
+            height: 62px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 7pt;
+            color: #475569;
+            padding: 2px;
+        }
+        .cert-main-title {
+            text-align: center;
+            font-size: 10.6pt;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin: 3px 0 5px 0;
+            flex-shrink: 0;
+        }
+        .cert-sec-hdr {
+            background: #e2eef2;
+            border-left: 3.5px solid #0f4c5c;
+            color: #0f4c5c;
+            font-size: 8.2pt;
+            font-weight: 700;
+            padding: 2.5px 7px;
+            margin: 3px 0 3px 0;
+            text-transform: uppercase;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+        .cert-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3px;
+            font-size: 7.9pt;
+            line-height: 1.22;
+        }
+        .cert-tbl td, .cert-tbl th {
+            border: 1px solid #cbd5e1;
+            padding: 2.4px 5px;
+            vertical-align: top;
+        }
+        .cert-tbl th {
+            background: #f1f5f9;
+            font-weight: 700;
+            text-align: left;
+            color: #1e293b;
+        }
+        .cert-tbl tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .cert-lbl {
+            font-weight: 700;
+            color: #334155;
+            margin-right: 4px;
+        }
+        .cert-box-narrative {
+            border: 1px solid #cbd5e1;
+            padding: 5px 7px;
+            min-height: 30px;
+            white-space: pre-wrap;
+            margin-bottom: 3px;
+            font-size: 8.1pt;
+        }
+        .cert-chk {
+            display: inline-block;
+            margin-right: 9px;
+            font-size: 7.9pt;
+        }
+        .cert-chk-box {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #1e293b;
+            text-align: center;
+            line-height: 9px;
+            font-size: 8pt;
+            font-weight: 700;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+        .cert-chk-box.checked {
+            background: #0f4c5c;
+            color: #ffffff;
+            border-color: #0f4c5c;
+        }
+        .cert-stamp-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 3px;
+            font-size: 8pt;
+        }
+        .cert-stamp-grid td {
+            border: 1px solid #cbd5e1;
+            padding: 4px 7px;
+            vertical-align: top;
+        }
+        .cert-stamp-cell {
+            width: 32%;
+            text-align: center;
+            vertical-align: middle !important;
+            color: #64748b;
+            font-size: 7.5pt;
+            height: 58px;
+        }
+        .cert-footnote {
+            margin-top: 4px;
+            text-align: center;
+            font-size: 7.1pt;
+            line-height: 1.2;
+            color: #475569;
+            font-style: italic;
+            flex-shrink: 0;
+        }
+        .vitals-strip {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3px;
+            font-size: 7.8pt;
+        }
+        .vitals-strip td {
+            border: 1px solid #cbd5e1;
+            padding: 2px 4px;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+<div class="cert-page" ng-if="printCert">
+
+    <!-- ==================== 1. MEDICAL CERTIFICATE / SICK LEAVE ==================== -->
+    <div class="cert-sheet" ng-if="printCert.type === 'sick_leave'">
+        <div class="cert-top-header">
+            <div class="cert-hospital-wrap">
+                <img class="cert-logo" ng-if="printCert.hospitalLogo" ng-src="{{printCert.hospitalLogo}}" onerror="this.onerror=null;this.src='/bahmni/images/bahmniLogo.png';" alt="Logo"/>
+                <div>
+                    <div class="cert-hospital-title">{{printCert.hospitalName}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalAddress">{{printCert.hospitalAddress}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalPhone">Tel: {{printCert.hospitalPhone}}</div>
+                </div>
+            </div>
+            <div class="cert-meta-right">
+                <div class="cert-meta-line"><span class="cert-lbl">Date:</span> {{printCert.issueDateDisplay}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">Cert. No.:</span> {{printCert.certificateNumber}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">MRN / ID:</span> {{printCert.patient.identifier}}</div>
+            </div>
+        </div>
+
+        <div class="cert-main-title">MEDICAL CERTIFICATE / SICK LEAVE</div>
+
+        <div class="cert-sections">
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">1. Patient Information</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 54%;"><span class="cert-lbl">Full Name:</span> {{printCert.patient.name}}</td>
+                        <td style="width: 28%;"><span class="cert-lbl">Age / DOB:</span> {{printCert.patient.ageDisplay}}</td>
+                        <td style="width: 18%;">
+                            <span class="cert-lbl">Sex:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.patient.gender === 'M'}">{{printCert.patient.gender === 'M' ? '✓' : ''}}</span>M</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.patient.gender === 'F'}">{{printCert.patient.gender === 'F' ? '✓' : ''}}</span>F</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">Address / Phone:</span> {{printCert.data.addressPhone || printCert.patient.address || '—'}}</td>
+                        <td colspan="2"><span class="cert-lbl">Department / OPD:</span> {{printCert.data.department || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">Occupation / School / Org.:</span> {{printCert.data.occupationOrg || '—'}}</td>
+                        <td colspan="2"><span class="cert-lbl">ID / National No.:</span> {{printCert.data.nationalId || '—'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block cert-grow">
+                <div class="cert-sec-hdr">2. Clinical Findings &amp; Medical Assessment</div>
+                <div style="font-size: 8.3pt; margin-bottom: 4px;">
+                    This is to certify that the above-named patient was examined and treated at this facility on
+                    <strong>{{printCert.data.examinedDateDisplay || printCert.issueDateDisplay}}</strong>
+                    <span ng-if="printCert.data.admittedFromDisplay || printCert.data.admittedToDisplay">
+                        (or admitted / treated from <strong>{{printCert.data.admittedFromDisplay || '—'}}</strong> to <strong>{{printCert.data.admittedToDisplay || '—'}}</strong>)
+                    </span>.
+                </div>
+                <div class="cert-box-narrative" style="min-height: 85px;">
+                    <div class="cert-lbl" style="margin-bottom: 3px;">Diagnosis / Clinical Impression:</div>
+                    <div>{{printCert.data.diagnosisImpression || '—'}}</div>
+                </div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td colspan="2">
+                            <div class="cert-lbl" style="margin-bottom: 3px;">Current Medical Status:</div>
+                            <div style="line-height: 1.55;">
+                                <span class="cert-chk" style="display: inline-block; width: 47%;">
+                                    <span class="cert-chk-box" ng-class="{'checked': printCert.data.medicalStatus === 'UNFIT'}">{{printCert.data.medicalStatus === 'UNFIT' ? '✓' : ''}}</span>
+                                    Unfit for duty / work / school
+                                </span>
+                                <span class="cert-chk" style="display: inline-block; width: 47%;">
+                                    <span class="cert-chk-box" ng-class="{'checked': printCert.data.medicalStatus === 'FIT_NORMAL'}">{{printCert.data.medicalStatus === 'FIT_NORMAL' ? '✓' : ''}}</span>
+                                    Fit to resume normal duties / school
+                                </span>
+                                <span class="cert-chk" style="display: inline-block; width: 47%;">
+                                    <span class="cert-chk-box" ng-class="{'checked': printCert.data.medicalStatus === 'LIGHT_DUTY'}">{{printCert.data.medicalStatus === 'LIGHT_DUTY' ? '✓' : ''}}</span>
+                                    Fit for light duties with restrictions (specify below)
+                                </span>
+                                <span class="cert-chk" style="display: inline-block; width: 47%;">
+                                    <span class="cert-chk-box" ng-class="{'checked': printCert.data.medicalStatus === 'ATTENDED_ONLY'}">{{printCert.data.medicalStatus === 'ATTENDED_ONLY' ? '✓' : ''}}</span>
+                                    Attended outpatient clinic / diagnostic test only
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">3. Recommendation &amp; Sick Leave</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 50%;"><span class="cert-lbl">Recommended Rest / Sick Leave:</span> <strong>{{printCert.data.restDays || '—'}}</strong> day(s)</td>
+                        <td style="width: 50%;"><span class="cert-lbl">Return to Work / School Date:</span> <strong>{{printCert.data.returnDateDisplay || '—'}}</strong></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><span class="cert-lbl">Effective Leave Period:</span> From <strong>{{printCert.data.leaveFromDisplay || '—'}}</strong> to <strong>{{printCert.data.leaveToDisplay || '—'}}</strong> (inclusive)</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><span class="cert-lbl">Remarks / Activity Restrictions:</span> {{printCert.data.remarks || '—'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">4. Attending Clinician Verification &amp; Official Stamp</div>
+                <table class="cert-stamp-grid">
+                    <tr>
+                        <td style="width: 68%; line-height: 1.65;">
+                            <div><span class="cert-lbl">Clinician Full Name:</span> {{printCert.data.clinicianName || printCert.issuedBy}}</div>
+                            <div>
+                                <span class="cert-lbl">Qualification:</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'MD'}">{{printCert.data.qualification === 'MD' ? '✓' : ''}}</span>MD</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Health Officer'}">{{printCert.data.qualification === 'Health Officer' ? '✓' : ''}}</span>Health Officer</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Nurse'}">{{printCert.data.qualification === 'Nurse' ? '✓' : ''}}</span>Nurse</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Specialist'}">{{printCert.data.qualification === 'Specialist' ? '✓' : ''}}</span>Specialist</span>
+                            </div>
+                            <div><span class="cert-lbl">License / Reg. No.:</span> {{printCert.data.licenseNo || '________________________'}}</div>
+                            <div><span class="cert-lbl">Signature &amp; Date:</span> ________________________ &nbsp;&nbsp; {{printCert.issueDateDisplay}}</div>
+                        </td>
+                        <td class="cert-stamp-cell">
+                            [ OFFICIAL HOSPITAL / HEALTH CENTER STAMP ]
+                        </td>
+                    </tr>
+                </table>
+                <div class="cert-footnote">Note: This certificate is valid only when bearing the official stamp of the issuing health facility and the signature of an authorized medical practitioner.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. PRE-EMPLOYMENT & OCCUPATIONAL MEDICAL FITNESS CERTIFICATE ==================== -->
+    <div class="cert-sheet" ng-if="printCert.type === 'medical_fitness'">
+        <div class="cert-top-header">
+            <div class="cert-hospital-wrap">
+                <img class="cert-logo" ng-if="printCert.hospitalLogo" ng-src="{{printCert.hospitalLogo}}" onerror="this.onerror=null;this.src='/bahmni/images/bahmniLogo.png';" alt="Logo"/>
+                <div>
+                    <div class="cert-hospital-title">{{printCert.hospitalName}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalAddress">{{printCert.hospitalAddress}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalPhone">Tel: {{printCert.hospitalPhone}}</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+                <div class="cert-meta-right">
+                    <div class="cert-meta-line"><span class="cert-lbl">Issue Date:</span> {{printCert.issueDateDisplay}}</div>
+                    <div class="cert-meta-line"><span class="cert-lbl">Certificate No.:</span> {{printCert.certificateNumber}}</div>
+                    <div class="cert-meta-line"><span class="cert-lbl">MRN / Card No.:</span> {{printCert.patient.identifier}}</div>
+                </div>
+                <div class="cert-photo-box">
+                    <div>Applicant Photo</div>
+                    <div>(3x4 cm)</div>
+                    <div>[Stamp Over]</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-main-title">OFFICIAL PRE-EMPLOYMENT &amp; OCCUPATIONAL MEDICAL FITNESS CERTIFICATE</div>
+
+        <div class="cert-sections">
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">1. Candidate Identification &amp; Employment / Application Details</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 54%;"><span class="cert-lbl">Full Name:</span> {{printCert.patient.name}}</td>
+                        <td style="width: 28%;"><span class="cert-lbl">Age / DOB:</span> {{printCert.patient.ageDisplay}}</td>
+                        <td style="width: 18%;">
+                            <span class="cert-lbl">Sex:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.patient.gender === 'M'}">{{printCert.patient.gender === 'M' ? '✓' : ''}}</span>M</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.patient.gender === 'F'}">{{printCert.patient.gender === 'F' ? '✓' : ''}}</span>F</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">Address / Phone:</span> {{printCert.data.addressPhone || printCert.patient.address || '—'}}</td>
+                        <td colspan="2"><span class="cert-lbl">National ID / Passport No.:</span> {{printCert.data.nationalId || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">Requesting Employer / Institution:</span> {{printCert.data.employer || '—'}}</td>
+                        <td colspan="2"><span class="cert-lbl">Applied Job / Position / Program:</span> {{printCert.data.position || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <span class="cert-lbl">Assessment Type:</span>
+                            <span class="cert-chk" ng-repeat="t in ['Pre-Employment','Periodic','Return-to-Duty','Academic/Scholarship','Travel/Visa','Other']">
+                                <span class="cert-chk-box" ng-class="{'checked': printCert.data.assessmentType === t}">{{printCert.data.assessmentType === t ? '✓' : ''}}</span>{{t}}
+                            </span>
+                            <span ng-if="printCert.data.assessmentType === 'Other' && printCert.data.assessmentOther">: {{printCert.data.assessmentOther}}</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">2. Biometrics, Vital Signs &amp; Systemic Clinical Examination</div>
+                <table class="vitals-strip">
+                    <tr>
+                        <td><span class="cert-lbl">Height:</span> {{printCert.data.height || '—'}} cm</td>
+                        <td><span class="cert-lbl">Weight:</span> {{printCert.data.weight || '—'}} kg</td>
+                        <td><span class="cert-lbl">BMI:</span> {{printCert.data.bmi || '—'}} kg/m²</td>
+                        <td><span class="cert-lbl">BP:</span> {{printCert.data.bp || '—'}} mmHg</td>
+                        <td><span class="cert-lbl">Pulse:</span> {{printCert.data.pulse || '—'}} bpm</td>
+                        <td><span class="cert-lbl">Temp / SpO₂:</span> {{printCert.data.temp || '—'}} / {{printCert.data.spo2 || '—'}}%</td>
+                    </tr>
+                </table>
+                <table class="cert-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">System / Assessment Area</th>
+                            <th style="width: 26%;">Clinical Status &amp; Remarks</th>
+                            <th style="width: 24%;">System / Assessment Area</th>
+                            <th style="width: 26%;">Clinical Status &amp; Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="pair in printCert.fitnessSystemPairs">
+                            <td><strong>{{pair.left.label}}</strong></td>
+                            <td>{{pair.left.status || 'Normal'}}<span ng-if="pair.left.remarks"> — {{pair.left.remarks}}</span></td>
+                            <td><strong>{{pair.right.label}}</strong></td>
+                            <td>{{pair.right.status || 'Normal'}}<span ng-if="pair.right.remarks"> — {{pair.right.remarks}}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">3. Diagnostic, Laboratory &amp; Screening Investigations</div>
+                <table class="cert-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">Investigation / Screening Test</th>
+                            <th style="width: 26%;">Result / Finding</th>
+                            <th style="width: 24%;">Investigation / Screening Test</th>
+                            <th style="width: 26%;">Result / Finding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="pair in printCert.fitnessLabPairs">
+                            <td><strong>{{pair.left.label}}</strong></td>
+                            <td>{{pair.left.status || 'N/A'}}<span ng-if="pair.left.remarks"> — {{pair.left.remarks}}</span></td>
+                            <td><strong>{{pair.right.label}}</strong></td>
+                            <td>{{pair.right.status || 'N/A'}}<span ng-if="pair.right.remarks"> — {{pair.right.remarks}}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cert-sec-block cert-grow">
+                <div class="cert-sec-hdr">4. Examining Physician's Clinical Narrative &amp; Summary of Findings</div>
+                <div class="cert-box-narrative" style="min-height: 26px;">{{printCert.data.clinicalNarrative || 'No significant abnormalities detected on clinical examination.'}}</div>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">5. Formal Occupational Fitness Determination &amp; Employer Recommendation</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td>
+                            <div style="margin-bottom: 2px;">
+                                I, the undersigned authorized medical practitioner, certify that I personally examined the above-named candidate on
+                                <strong>{{printCert.data.examinedDateDisplay || printCert.issueDateDisplay}}</strong> and reviewed all required diagnostic results. The candidate is certified as:
+                            </div>
+                            <div style="line-height: 1.38;">
+                                <div><span class="cert-chk-box" ng-class="{'checked': printCert.data.fitnessResult === 'FIT'}">{{printCert.data.fitnessResult === 'FIT' ? '✓' : ''}}</span> <strong>FIT FOR EMPLOYMENT / DUTY:</strong> Medically and physically fit to perform all duties of the applied role without restriction.</div>
+                                <div><span class="cert-chk-box" ng-class="{'checked': printCert.data.fitnessResult === 'FIT_ACCOMMODATION'}">{{printCert.data.fitnessResult === 'FIT_ACCOMMODATION' ? '✓' : ''}}</span> <strong>FIT WITH WORKPLACE ACCOMMODATIONS:</strong> Fit subject to specific modifications / restrictions stated below.</div>
+                                <div>
+                                    <span class="cert-chk" style="margin-right: 16px;"><span class="cert-chk-box" ng-class="{'checked': printCert.data.fitnessResult === 'TEMP_UNFIT'}">{{printCert.data.fitnessResult === 'TEMP_UNFIT' ? '✓' : ''}}</span> <strong>TEMPORARILY UNFIT</strong> <span ng-if="printCert.data.reevaluateDateDisplay">(Re-evaluate on: {{printCert.data.reevaluateDateDisplay}})</span></span>
+                                    <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.fitnessResult === 'UNFIT'}">{{printCert.data.fitnessResult === 'UNFIT' ? '✓' : ''}}</span> <strong>MEDICALLY UNFIT FOR APPLIED ROLE</strong></span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 2px;"><span class="cert-lbl">Specific Restrictions / Follow-Up / Validity Period:</span> {{printCert.data.restrictionsValidity || 'Valid for 90 days from issue date'}}</div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">6. Candidate Consent, Examining Physician Verification &amp; Official Facility Stamp</div>
+                <table class="cert-stamp-grid">
+                    <tr>
+                        <td style="width: 68%; line-height: 1.4;">
+                            <div style="font-size: 7.4pt; margin-bottom: 2px;"><strong>Candidate Declaration &amp; Release Authorization:</strong> I certify that all medical history disclosed is complete and accurate, and authorize release of this certificate. Candidate Signature: __________________ Date: {{printCert.issueDateDisplay}}</div>
+                            <div><span class="cert-lbl">Examining Physician Name:</span> {{printCert.data.clinicianName || printCert.issuedBy}}</div>
+                            <div>
+                                <span class="cert-lbl">Qualification / Specialty:</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'MD'}">{{printCert.data.qualification === 'MD' ? '✓' : ''}}</span>MD</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Specialist'}">{{printCert.data.qualification === 'Specialist' ? '✓' : ''}}</span>Specialist</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Health Officer'}">{{printCert.data.qualification === 'Health Officer' ? '✓' : ''}}</span>Health Officer</span>
+                            </div>
+                            <div><span class="cert-lbl">Medical License / Reg. No.:</span> {{printCert.data.licenseNo || '__________________'}} &nbsp; <span class="cert-lbl">Signature &amp; Date:</span> __________________ {{printCert.issueDateDisplay}}</div>
+                        </td>
+                        <td class="cert-stamp-cell">
+                            [ OFFICIAL HOSPITAL / HEALTH CENTER ROUND STAMP ]
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. DEATH NOTIFICATION & MEDICAL CERTIFICATE OF CAUSE OF DEATH (MOH / WHO STANDARD) ==================== -->
+    <div class="cert-sheet" ng-if="printCert.type === 'death'">
+        <div class="cert-top-header">
+            <div class="cert-hospital-wrap">
+                <img class="cert-logo" ng-if="printCert.hospitalLogo" ng-src="{{printCert.hospitalLogo}}" onerror="this.onerror=null;this.src='/bahmni/images/bahmniLogo.png';" alt="Logo"/>
+                <div>
+                    <div style="font-size: 8.6pt; font-weight: 700; color: #0f4c5c;">በኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ የጤና ሚኒስቴር</div>
+                    <div style="font-size: 8.2pt; font-weight: 700; color: #1e293b;">FEDERAL DEMOCRATIC REPUBLIC OF ETHIOPIA — MINISTRY OF HEALTH</div>
+                    <div class="cert-hospital-title" style="font-size: 10.5pt; margin-top: 1px;">{{printCert.data.facilityName || printCert.hospitalName}}</div>
+                    <div class="cert-hospital-sub">
+                        ክልል/Region: {{printCert.data.region || printCert.hospitalRegion || '—'}} &nbsp;|&nbsp;
+                        ዞን/Zone: {{printCert.data.zone || printCert.hospitalZone || '—'}} &nbsp;|&nbsp;
+                        ወረዳ/Woreda: {{printCert.data.woreda || printCert.data.town || printCert.hospitalWoreda || '—'}}
+                    </div>
+                </div>
+            </div>
+            <div class="cert-meta-right">
+                <div class="cert-meta-line"><span class="cert-lbl">ቀን / Date (E.C.):</span> {{printCert.issueEthDate || '—'}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">Date (G.C.):</span> {{printCert.issueGregDate || printCert.issueDateDisplay}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">የምስክር ወረቀት ቁጥር / Cert. No.:</span> {{printCert.certificateNumber || printCert.data.serialNumber}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">የህክምና ካርድ ቁጥር / MRN:</span> {{printCert.patient.identifier}}</div>
+            </div>
+        </div>
+
+        <div class="cert-main-title" style="margin: 2px 0 4px 0;">
+            <div style="font-size: 10pt;">የጤና ተቋም የሞት ማሳወቂያ እና የህክምና ምስክር ወረቀት</div>
+            <div style="font-size: 8.8pt; color: #881337;">HEALTH FACILITY DEATH NOTIFICATION &amp; MEDICAL CERTIFICATE OF CAUSE OF DEATH (MOH / WHO STANDARD)</div>
+        </div>
+
+        <div class="cert-sections">
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">1. የሟች መረጃ | DECEASED IDENTIFICATION &amp; DEMOGRAPHIC DETAILS</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 56%;"><span class="cert-lbl">የሟች ሙሉ ስም / Full Name of Deceased:</span> {{printCert.data.deceasedName || printCert.patient.name || '—'}}</td>
+                        <td style="width: 44%;">
+                            <span class="cert-lbl">ፆታ / Sex:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deceasedSex === 'Male' || printCert.patient.gender === 'M'}">{{(printCert.data.deceasedSex === 'Male' || printCert.patient.gender === 'M') ? '✓' : ''}}</span>ወንድ / Male</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deceasedSex === 'Female' || printCert.patient.gender === 'F'}">{{(printCert.data.deceasedSex === 'Female' || printCert.patient.gender === 'F') ? '✓' : ''}}</span>ሴት / Female</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="cert-lbl">ዕድሜ / Age:</span>
+                            <span ng-if="printCert.data.ageYears || printCert.data.ageMonths || printCert.data.ageDays || printCert.data.ageHours">
+                                {{printCert.data.ageYears || '0'}} ዓመት/Yrs &nbsp;
+                                {{printCert.data.ageMonths || '0'}} ወር/Mos &nbsp;
+                                {{printCert.data.ageDays || '0'}} ቀን/Days &nbsp;
+                                {{printCert.data.ageHours || '0'}} ሰዓት/Hrs
+                            </span>
+                            <span ng-if="!printCert.data.ageYears && !printCert.data.ageMonths && !printCert.data.ageDays && !printCert.data.ageHours">
+                                {{printCert.patient.ageDisplay || '—'}}
+                            </span>
+                        </td>
+                        <td><span class="cert-lbl">የተወለደበት ቀን / DOB (E.C./G.C.):</span> {{printCert.data.deathDobDisplay || printCert.patient.birthdateDisplay || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">ብሔራዊ መታወቂያ (Fayda / Kebele ID):</span> {{printCert.data.faydaId || '—'}}</td>
+                        <td><span class="cert-lbl">ዜግነት / Nationality:</span> {{printCert.data.nationality || 'Ethiopian'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">መኖሪያ አድራሻ / Residence — ክልል/Region:</span> {{printCert.data.deceasedRegion || printCert.data.region || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ዞን/Zone:</span> {{printCert.data.deceasedZone || printCert.data.zone || '—'}}</td>
+                        <td><span class="cert-lbl">ወረዳ/Woreda:</span> {{printCert.data.deceasedWoreda || printCert.data.woreda || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ቀበሌ/Kebele:</span> {{printCert.data.kebele || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">የቤት ቁጥር/H.No:</span> {{printCert.data.houseNumber || '—'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">2. የሞት ቀን፣ ሰዓት፣ ቦታ እና ሁኔታ | DATE, TIME, PLACE &amp; MANNER OF DEATH</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 56%;">
+                            <span class="cert-lbl">የሞተበት ቀን / Date of Death (E.C.):</span> {{printCert.data.deathEthDate || '—'}}
+                            &nbsp;&nbsp;<span class="cert-lbl">(G.C.):</span> {{printCert.data.deathGregDate || printCert.data.dateOfDeathDisplay || '—'}}
+                        </td>
+                        <td style="width: 44%;">
+                            <span class="cert-lbl">የሞተበት ሰዓት / Time of Death:</span> {{printCert.data.deathTime || '—'}}
+                            &nbsp;
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deathTimePeriod === 'AM' || printCert.data.deathTimeOfDay === 'Day'}">{{(printCert.data.deathTimePeriod === 'AM' || printCert.data.deathTimeOfDay === 'Day') ? '✓' : ''}}</span>ጠዋት/AM</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deathTimePeriod === 'PM' || printCert.data.deathTimeOfDay === 'Night'}">{{(printCert.data.deathTimePeriod === 'PM' || printCert.data.deathTimeOfDay === 'Night') ? '✓' : ''}}</span>ከሰዓት/PM</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="cert-lbl">የሞተበት ቦታ / Place of Death:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.placeOfDeath === 'Hospital'}">{{printCert.data.placeOfDeath === 'Hospital' ? '✓' : ''}}</span>ሆስፒታል/Hospital</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.placeOfDeath === 'HC' || printCert.data.placeOfDeath === 'Health center'}">{{(printCert.data.placeOfDeath === 'HC' || printCert.data.placeOfDeath === 'Health center') ? '✓' : ''}}</span>ጤና ጣቢያ/HC</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.placeOfDeath === 'DOA'}">{{printCert.data.placeOfDeath === 'DOA' ? '✓' : ''}}</span>መንገድ ላይ/DOA</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.placeOfDeath === 'Home'}">{{printCert.data.placeOfDeath === 'Home' ? '✓' : ''}}</span>ቤት/Home</span>
+                        </td>
+                        <td><span class="cert-lbl">የታከመበት ክፍል / Ward or Unit:</span> {{printCert.data.wardUnit || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <span class="cert-lbl">የሞት ሁኔታ / Manner of Death:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.mannerOfDeath === 'Natural'}">{{printCert.data.mannerOfDeath === 'Natural' ? '✓' : ''}}</span>በተፈጥሮ/Natural</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.mannerOfDeath === 'Accident'}">{{printCert.data.mannerOfDeath === 'Accident' ? '✓' : ''}}</span>አደጋ/Accident</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.mannerOfDeath === 'Suicide'}">{{printCert.data.mannerOfDeath === 'Suicide' ? '✓' : ''}}</span>ራስን ማጥፋት/Suicide</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.mannerOfDeath === 'Homicide'}">{{printCert.data.mannerOfDeath === 'Homicide' ? '✓' : ''}}</span>ግድያ/Homicide</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.mannerOfDeath === 'Pending'}">{{printCert.data.mannerOfDeath === 'Pending' ? '✓' : ''}}</span>በምርመራ ላይ/Pending</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">3. የሞት መንስኤ የህክምና ማረጋገጫ | MEDICAL CAUSE OF DEATH (WHO / MOH INTERNATIONAL STANDARD)</div>
+                <table class="cert-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width: 60%;">ክፍል 1 / PART I: በቀጥታ ለሞት ያበቁ ሁኔታዎች ወይም ሁኔታዎች<div style="font-weight:400;font-size:7.2pt;">(Disease or condition directly leading to death &amp; antecedent causes)</div></th>
+                            <th style="width: 25%;">ከጀመረ እስከ ሞት የቆየበት ጊዜ<div style="font-weight:400;font-size:7.2pt;">(Approx. Interval Onset to Death)</div></th>
+                            <th style="width: 15%;">ICD-10/11<div style="font-weight:600;font-size:7.2pt;">Code</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="cert-lbl">a. ቀጥተኛ የሞት መንስኤ / Immediate Cause:</span> {{printCert.data.immediateCause || '—'}}</td>
+                            <td>{{printCert.data.immediateInterval || '—'}}</td>
+                            <td>{{printCert.data.immediateIcd || '—'}}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cert-lbl">b. ምክንያት የሆነ ህመም / Due to (or as a consequence of):</span> {{printCert.data.causeB || printCert.data.intermediateCause || '—'}}</td>
+                            <td>{{printCert.data.causeBInterval || printCert.data.intermediateInterval || '—'}}</td>
+                            <td>{{printCert.data.causeBIcd || '—'}}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cert-lbl">c. ምክንያት የሆነ ህመም / Due to (or as a consequence of):</span> {{printCert.data.causeC || '—'}}</td>
+                            <td>{{printCert.data.causeCInterval || '—'}}</td>
+                            <td>{{printCert.data.causeCIcd || '—'}}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cert-lbl">d. ዋናው መነሻ ህመም / Underlying Cause (initiated sequence):</span> {{printCert.data.underlyingCause || '—'}}</td>
+                            <td>{{printCert.data.underlyingInterval || '—'}}</td>
+                            <td>{{printCert.data.underlyingIcd || '—'}}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cert-lbl">ክፍል 2 / PART II: ለሞት አስተዋጽኦ ያደረጉ ሌሎች ሁኔታዎች / Other significant conditions contributing to death:</span> {{printCert.data.otherConditions || '—'}}</td>
+                            <td>{{printCert.data.otherConditionsInterval || '—'}}</td>
+                            <td>{{printCert.data.otherConditionsIcd || '—'}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">4. ተጨማሪ ክሊኒካዊ እና የእናቶች ጤና መረጃ | ADDITIONAL CLINICAL &amp; MATERNAL / PERINATAL DETAILS (IF APPLICABLE)</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 55%;">
+                            <span class="cert-lbl">በቅርቡ ቀዶ ጥገና ተደርጎ ነበር? / Surgery within 4 weeks?</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.surgeryWithin4Weeks === 'Yes'}">{{printCert.data.surgeryWithin4Weeks === 'Yes' ? '✓' : ''}}</span>አዎ/Yes</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.surgeryWithin4Weeks === 'No'}">{{printCert.data.surgeryWithin4Weeks === 'No' ? '✓' : ''}}</span>አይ/No</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.surgeryWithin4Weeks === 'Unk'}">{{printCert.data.surgeryWithin4Weeks === 'Unk' ? '✓' : ''}}</span>አይታወቅም/Unk</span>
+                        </td>
+                        <td style="width: 45%;">
+                            <span class="cert-lbl">የአስከሬን ምርመራ (Autopsy) ተደርጓል?</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.autopsyPerformed === 'Yes'}">{{printCert.data.autopsyPerformed === 'Yes' ? '✓' : ''}}</span>አዎ/Yes</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.autopsyPerformed === 'No'}">{{printCert.data.autopsyPerformed === 'No' ? '✓' : ''}}</span>አይ/No</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <span class="cert-lbl">ሟች ሴት ከሆኑ (የመውለጃ ዕድሜ 15–49) / For Females (15–49 yrs):</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.femalePregnancyStatus === 'Pregnant at death' || printCert.data.pregnancyTiming === 'At time of death'}">{{(printCert.data.femalePregnancyStatus === 'Pregnant at death' || printCert.data.pregnancyTiming === 'At time of death') ? '✓' : ''}}</span>እርጉዝ ነበረች/Pregnant at death</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.femalePregnancyStatus === 'During delivery'}">{{printCert.data.femalePregnancyStatus === 'During delivery' ? '✓' : ''}}</span>በወሊድ ጊዜ/During delivery</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.femalePregnancyStatus === 'Within 42 days postpartum' || printCert.data.pregnancyTiming === 'Within 42 days before death'}">{{(printCert.data.femalePregnancyStatus === 'Within 42 days postpartum' || printCert.data.pregnancyTiming === 'Within 42 days before death') ? '✓' : ''}}</span>ከወለደች በኋላ እስከ 42 ቀን/Within 42 days postpartum</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': !printCert.data.femalePregnancyStatus || printCert.data.femalePregnancyStatus === 'N/A'}">{{(!printCert.data.femalePregnancyStatus || printCert.data.femalePregnancyStatus === 'N/A') ? '✓' : ''}}</span>አይመለከትም/N/A</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">5. ያረጋገጠው ሐኪም፣ የተቋሙ ኃላፊ እና ማህተም | CERTIFYING PHYSICIAN, FACILITY VERIFICATION &amp; OFFICIAL STAMP</div>
+                <table class="cert-stamp-grid">
+                    <tr>
+                        <td style="width: 68%; line-height: 1.45;">
+                            <div><span class="cert-lbl">ያረጋገጠው ባለሙያ ሙሉ ስም / Certifying Clinician Name:</span> {{printCert.data.declaredByName || printCert.issuedBy}}</div>
+                            <div>
+                                <span class="cert-lbl">ሙያ / Qualification:</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.declaredByQualification === 'MD / Specialist' || printCert.data.declaredByQualification === 'MD' || printCert.data.declaredByQualification === 'Specialist'}">{{(printCert.data.declaredByQualification === 'MD / Specialist' || printCert.data.declaredByQualification === 'MD' || printCert.data.declaredByQualification === 'Specialist') ? '✓' : ''}}</span>MD / Specialist</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.declaredByQualification === 'Health Officer' || printCert.data.declaredByQualification === 'HO'}">{{(printCert.data.declaredByQualification === 'Health Officer' || printCert.data.declaredByQualification === 'HO') ? '✓' : ''}}</span>Health Officer</span>
+                            </div>
+                            <div><span class="cert-lbl">የሙያ ፈቃድ ቁጥር / Medical License No.:</span> {{printCert.data.licenseNo || '__________________'}}</div>
+                            <div><span class="cert-lbl">ፊርማና ቀን / Certifier Signature &amp; Date:</span> __________________ &nbsp; {{printCert.issueDateDisplay}}</div>
+                            <div><span class="cert-lbl">ያጸደቀው ኃላፊ / Approved By (Medical Director / Head):</span> {{printCert.data.approvedBy || '__________________'}}</div>
+                            <div><span class="cert-lbl">አስከሬኑን የተረከበው ቤተሰብ/ተወካይ ስምና ፊርማ / Next of Kin / Informant:</span> {{printCert.data.nextOfKin || '_________________________'}}</div>
+                        </td>
+                        <td class="cert-stamp-cell">
+                            [ የጤና ተቋሙ ክብ ማህተም ]<br/>
+                            [ OFFICIAL HEALTH FACILITY ROUND STAMP ]
+                        </td>
+                    </tr>
+                </table>
+                <div class="cert-footnote">
+                    ማሳሰቢያ፡ ይህ የጤና ተቋም የሞት ማሳወቂያ ምስክር ወረቀት በወሳኝ ኩነት ምዝገባ ኤጀንሲ (CRVS/VERA) ዘንድ የሞት ምስክር ወረቀት ለማግኘትና ለቀብር ፈቃድ የሚያገለግል ነው። በ30 ቀን ውስጥ መመዝገብ ይኖርበታል።<br/>
+                    Important Notice: This Health Facility Death Notification &amp; Medical Certificate of Cause of Death serves as official medical proof for burial authorization and civil registration at the Vital Events Registration Agency (CRVS/VERA) within 30 days of death. Any alteration renders this document invalid.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. BIRTH NOTIFICATION & MEDICAL CERTIFICATE (MOH STANDARD) ==================== -->
+    <div class="cert-sheet" ng-if="printCert.type === 'birth'">
+        <div class="cert-top-header">
+            <div class="cert-hospital-wrap">
+                <img class="cert-logo" ng-if="printCert.hospitalLogo" ng-src="{{printCert.hospitalLogo}}" onerror="this.onerror=null;this.src='/bahmni/images/bahmniLogo.png';" alt="Logo"/>
+                <div>
+                    <div style="font-size: 8.6pt; font-weight: 700; color: #0f4c5c;">በኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ የጤና ሚኒስቴር</div>
+                    <div style="font-size: 8.2pt; font-weight: 700; color: #1e293b;">FEDERAL DEMOCRATIC REPUBLIC OF ETHIOPIA — MINISTRY OF HEALTH</div>
+                    <div class="cert-hospital-title" style="font-size: 10.5pt; margin-top: 1px;">{{printCert.data.birthFacilityName || printCert.hospitalName}}</div>
+                    <div class="cert-hospital-sub">
+                        ክልል/Region: {{printCert.data.birthFacilityRegion || '—'}} &nbsp;|&nbsp;
+                        ዞን/Zone: {{printCert.data.birthFacilityZone || '—'}} &nbsp;|&nbsp;
+                        ወረዳ/Woreda: {{printCert.data.birthFacilityWoreda || '—'}}
+                    </div>
+                </div>
+            </div>
+            <div class="cert-meta-right">
+                <div class="cert-meta-line"><span class="cert-lbl">ቀን / Date (E.C.):</span> {{printCert.issueEthDate || '—'}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">Date (G.C.):</span> {{printCert.issueGregDate || printCert.issueDateDisplay}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">የምስክር ወረቀት ቁጥር / Cert. No.:</span> {{printCert.certificateNumber}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">የህክምና ካርድ ቁጥር / MRN:</span> {{printCert.patient.identifier}}</div>
+            </div>
+        </div>
+
+        <div class="cert-main-title" style="margin: 2px 0 4px 0;">
+            <div style="font-size: 10pt;">የጤና ተቋም የልደት ማሳወቂያ / የምስክር ወረቀት</div>
+            <div style="font-size: 9pt; color: #b45309;">HEALTH FACILITY BIRTH NOTIFICATION &amp; MEDICAL CERTIFICATE (MOH STANDARD)</div>
+        </div>
+
+        <div class="cert-sections">
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">1. የህፃኑ/ኗ መረጃ | NEWBORN / CHILD INFORMATION</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 56%;"><span class="cert-lbl">የህፃኑ/ኗ ሙሉ ስም / Child's Full Name:</span> {{printCert.data.newbornName || '—'}}</td>
+                        <td style="width: 44%;">
+                            <span class="cert-lbl">ፆታ / Sex:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.newbornSex === 'Male'}">{{printCert.data.newbornSex === 'Male' ? '✓' : ''}}</span>ወንድ / Male</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.newbornSex === 'Female'}">{{printCert.data.newbornSex === 'Female' ? '✓' : ''}}</span>ሴት / Female</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">የተወለደበት ቀን / Date of Birth:</span> {{printCert.data.birthDateDisplay || '—'}}</td>
+                        <td>
+                            <span class="cert-lbl">የተወለደበት ሰዓት / Time of Birth:</span> {{printCert.data.birthTime || '—'}}
+                            &nbsp;
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthTimePeriod === 'AM'}">{{printCert.data.birthTimePeriod === 'AM' ? '✓' : ''}}</span>ጠዋት/AM</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthTimePeriod === 'PM'}">{{printCert.data.birthTimePeriod === 'PM' ? '✓' : ''}}</span>ከሰዓት/PM</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="cert-lbl">የልደት ሁኔታ / Birth Outcome:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthOutcome === 'Live Birth'}">{{printCert.data.birthOutcome === 'Live Birth' ? '✓' : ''}}</span>በህይወት የተወለደ / Live Birth</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthOutcome === 'Stillbirth'}">{{printCert.data.birthOutcome === 'Stillbirth' ? '✓' : ''}}</span>ሞቶ የተወለደ / Stillbirth</span>
+                        </td>
+                        <td>
+                            <span class="cert-lbl">የልደት ዓይነት / Plurality:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthPlurality === 'Single'}">{{printCert.data.birthPlurality === 'Single' ? '✓' : ''}}</span>ነጠላ/Single</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthPlurality === 'Twin'}">{{printCert.data.birthPlurality === 'Twin' ? '✓' : ''}}</span>መንታ/Twin</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthPlurality === 'Multiple'}">{{printCert.data.birthPlurality === 'Multiple' ? '✓' : ''}}</span>ሶስት+/Multiple</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">የልደት ክብደት / Birth Weight:</span> {{printCert.data.birthWeightGrams || '—'}} ግራም (grams)</td>
+                        <td><span class="cert-lbl">APGAR Score:</span> 1st Min: {{printCert.data.apgar1 || '—'}} / 10 &nbsp;&nbsp; 5th Min: {{printCert.data.apgar5 || '—'}} / 10</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">2. የልደት ቦታና የወሊድ ዝርዝር መረጃ | PLACE OF BIRTH &amp; DELIVERY DETAILS</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 52%;"><span class="cert-lbl">የተወለደበት ተቋም / Facility Name:</span> {{printCert.data.birthFacilityName || printCert.hospitalName}}</td>
+                        <td style="width: 48%;">
+                            <span class="cert-lbl">የተቋም ደረጃ / Facility Type:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthFacilityType === 'Hospital'}">{{printCert.data.birthFacilityType === 'Hospital' ? '✓' : ''}}</span>ሆስፒታል/Hospital</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthFacilityType === 'HC'}">{{printCert.data.birthFacilityType === 'HC' ? '✓' : ''}}</span>ጤና ጣቢያ/HC</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.birthFacilityType === 'Clinic'}">{{printCert.data.birthFacilityType === 'Clinic' ? '✓' : ''}}</span>ክሊኒክ/Clinic</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">ክልል / Region:</span> {{printCert.data.birthFacilityRegion || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ዞን/ክፍለ ከተማ / Zone:</span> {{printCert.data.birthFacilityZone || '—'}}</td>
+                        <td><span class="cert-lbl">ወረዳ / Woreda:</span> {{printCert.data.birthFacilityWoreda || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ቀበሌ / Kebele:</span> {{printCert.data.birthFacilityKebele || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="cert-lbl">የወሊድ ዓይነት / Mode of Delivery:</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deliveryMode === 'SVD'}">{{printCert.data.deliveryMode === 'SVD' ? '✓' : ''}}</span>በተፈጥሮ/SVD</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deliveryMode === 'C-Section'}">{{printCert.data.deliveryMode === 'C-Section' ? '✓' : ''}}</span>በቀዶ ጥገና/C-Section</span>
+                            <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.deliveryMode === 'Instrumental'}">{{printCert.data.deliveryMode === 'Instrumental' ? '✓' : ''}}</span>በመሳሪያ/Instrumental</span>
+                        </td>
+                        <td><span class="cert-lbl">የእርግዝና ዕድሜ / Gestational Age:</span> {{printCert.data.gestationalAgeWeeks || '—'}} ሳምንታት (Weeks)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">3. የእናት መረጃ | MOTHER'S IDENTIFICATION &amp; DEMOGRAPHIC DETAILS</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 52%;"><span class="cert-lbl">የእናት ሙሉ ስም / Mother's Full Name:</span> {{printCert.data.motherName || printCert.patient.name}}</td>
+                        <td style="width: 48%;"><span class="cert-lbl">ዕድሜ / Age:</span> {{printCert.data.motherAge || printCert.patient.ageDisplay}} &nbsp;|&nbsp; <span class="cert-lbl">ዜግነት / Nationality:</span> {{printCert.data.motherNationality || 'Ethiopian'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">ብሔራዊ መታወቂያ (Fayda / Kebele ID):</span> {{printCert.data.motherFaydaId || '—'}}</td>
+                        <td><span class="cert-lbl">ስልክ ቁጥር / Phone No.:</span> {{printCert.data.motherPhone || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">መኖሪያ አድራሻ — ክልል/Region:</span> {{printCert.data.motherRegion || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ዞን/Zone:</span> {{printCert.data.motherZone || '—'}}</td>
+                        <td><span class="cert-lbl">ወረዳ/Woreda:</span> {{printCert.data.motherWoreda || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ቀበሌ/Kebele:</span> {{printCert.data.motherKebele || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">የቤት ቁጥር/H.No:</span> {{printCert.data.motherHouseNo || '—'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">4. የአባት መረጃ | FATHER'S IDENTIFICATION &amp; DEMOGRAPHIC DETAILS</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 52%;"><span class="cert-lbl">የአባት ሙሉ ስም / Father's Full Name:</span> {{printCert.data.fatherName || '—'}}</td>
+                        <td style="width: 48%;"><span class="cert-lbl">ዕድሜ / Age:</span> {{printCert.data.fatherAge || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ዜግነት / Nationality:</span> {{printCert.data.fatherNationality || 'Ethiopian'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">ብሔራዊ መታወቂያ (Fayda / Kebele ID):</span> {{printCert.data.fatherFaydaId || '—'}}</td>
+                        <td><span class="cert-lbl">ስልክ ቁጥር / Phone No.:</span> {{printCert.data.fatherPhone || '—'}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">መኖሪያ አድራሻ — ክልል/Region:</span> {{printCert.data.fatherRegion || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ዞን/Zone:</span> {{printCert.data.fatherZone || '—'}}</td>
+                        <td><span class="cert-lbl">ወረዳ/Woreda:</span> {{printCert.data.fatherWoreda || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">ቀበሌ/Kebele:</span> {{printCert.data.fatherKebele || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">የቤት ቁጥር/H.No:</span> {{printCert.data.fatherHouseNo || '—'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">5. አዋላጅ ባለሙያ የተቋሙ ማረጋገጫ እና ማህተም | BIRTH ATTENDANT, FACILITY VERIFICATION &amp; OFFICIAL STAMP</div>
+                <table class="cert-stamp-grid">
+                    <tr>
+                        <td style="width: 68%; line-height: 1.48;">
+                            <div><span class="cert-lbl">አዋላጅ ባለሙያ ሙሉ ስም / Birth Attendant Name:</span> {{printCert.data.attendantName || printCert.issuedBy}}</div>
+                            <div>
+                                <span class="cert-lbl">ሙያ / Qualification:</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Midwife'}">{{printCert.data.qualification === 'Midwife' ? '✓' : ''}}</span>Midwife</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'MD/OB-GYN' || printCert.data.qualification === 'MD'}">{{(printCert.data.qualification === 'MD/OB-GYN' || printCert.data.qualification === 'MD') ? '✓' : ''}}</span>MD/OB-GYN</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Health Officer'}">{{printCert.data.qualification === 'Health Officer' ? '✓' : ''}}</span>Health Officer</span>
+                                <span class="cert-chk"><span class="cert-chk-box" ng-class="{'checked': printCert.data.qualification === 'Nurse'}">{{printCert.data.qualification === 'Nurse' ? '✓' : ''}}</span>Nurse</span>
+                            </div>
+                            <div><span class="cert-lbl">የሙያ ፈቃድ ቁጥር / License No.:</span> {{printCert.data.licenseNo || '__________________'}}</div>
+                            <div><span class="cert-lbl">ፊርማና ቀን / Attendant Signature &amp; Date:</span> __________________ &nbsp; {{printCert.issueDateDisplay}}</div>
+                            <div><span class="cert-lbl">የኃላፊ ስምና ፊርማ / Approved By (Medical Director / Head):</span> {{printCert.data.approvedBy || '__________________'}}</div>
+                        </td>
+                        <td class="cert-stamp-cell">
+                            [ የጤና ተቋሙ ክብ ማህተም ]<br/>
+                            [ OFFICIAL HEALTH FACILITY ROUND STAMP ]
+                        </td>
+                    </tr>
+                </table>
+                <div class="cert-footnote">
+                    ማሳሰቢያ፡ ይህ የጤና ተቋም የልደት ማሳወቂያ ወረቀት በወሳኝ ኩነት ምዝገባ ኤጀንሲ (CRVS/VERA) ዘንድ የልደት ምስክር ወረቀት ለማግኘት የሚያገለግል ነው።<br/>
+                    Important Notice: This Health Facility Birth Notification Certificate serves as official medical proof of birth for civil registration (CRVS/VERA) within 90 days of birth. Valid only with official stamp and authorized signatures.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. GENERAL / OTHER MEDICAL CERTIFICATE ==================== -->
+    <div class="cert-sheet" ng-if="printCert.type === 'general'">
+        <div class="cert-top-header">
+            <div class="cert-hospital-wrap">
+                <img class="cert-logo" ng-if="printCert.hospitalLogo" ng-src="{{printCert.hospitalLogo}}" onerror="this.onerror=null;this.src='/bahmni/images/bahmniLogo.png';" alt="Logo"/>
+                <div>
+                    <div class="cert-hospital-title">{{printCert.hospitalName}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalAddress">{{printCert.hospitalAddress}}</div>
+                    <div class="cert-hospital-sub" ng-if="printCert.hospitalPhone">Tel: {{printCert.hospitalPhone}}</div>
+                </div>
+            </div>
+            <div class="cert-meta-right">
+                <div class="cert-meta-line"><span class="cert-lbl">Date:</span> {{printCert.issueDateDisplay}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">Cert. No.:</span> {{printCert.certificateNumber}}</div>
+                <div class="cert-meta-line"><span class="cert-lbl">MRN / ID:</span> {{printCert.patient.identifier}}</div>
+            </div>
+        </div>
+
+        <div class="cert-main-title">{{printCert.data.customTitle || 'MEDICAL CERTIFICATE'}}</div>
+
+        <div class="cert-sections">
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">1. Patient Information</div>
+                <table class="cert-tbl">
+                    <tr>
+                        <td style="width: 55%;"><span class="cert-lbl">Patient Full Name:</span> {{printCert.patient.name}}</td>
+                        <td style="width: 27%;"><span class="cert-lbl">Age:</span> {{printCert.patient.ageDisplay}}</td>
+                        <td style="width: 18%;"><span class="cert-lbl">Sex:</span> {{printCert.patient.gender}}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="cert-lbl">Address / Phone:</span> {{printCert.data.addressPhone || printCert.patient.address || '—'}}</td>
+                        <td colspan="2"><span class="cert-lbl">Addressed To / Purpose:</span> {{printCert.data.recipientPurpose || 'To Whom It May Concern'}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cert-sec-block cert-grow">
+                <div class="cert-sec-hdr">2. Clinical Summary &amp; Medical Statement</div>
+                <div class="cert-box-narrative" style="min-height: 140px;">{{printCert.data.clinicalStatement || '—'}}</div>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">3. Recommendations &amp; Remarks</div>
+                <div class="cert-box-narrative" style="min-height: 70px;">{{printCert.data.recommendations || '—'}}</div>
+            </div>
+
+            <div class="cert-sec-block">
+                <div class="cert-sec-hdr">4. Attending Clinician Verification &amp; Official Stamp</div>
+                <table class="cert-stamp-grid">
+                    <tr>
+                        <td style="width: 68%; line-height: 1.65;">
+                            <div><span class="cert-lbl">Attending Clinician:</span> {{printCert.data.clinicianName || printCert.issuedBy}}</div>
+                            <div><span class="cert-lbl">Qualification:</span> {{printCert.data.qualification || '—'}} &nbsp;|&nbsp; <span class="cert-lbl">License No.:</span> {{printCert.data.licenseNo || '—'}}</div>
+                            <div><span class="cert-lbl">Signature &amp; Date:</span> ________________________ &nbsp;&nbsp; {{printCert.issueDateDisplay}}</div>
+                        </td>
+                        <td class="cert-stamp-cell">
+                            [ OFFICIAL HOSPITAL ROUND STAMP ]
+                        </td>
+                    </tr>
+                </table>
+                <div class="cert-footnote">Valid only with official hospital stamp and signature of an authorized medical practitioner.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -2,9 +2,16 @@
 
 angular.module('bahmni.clinical')
     .controller('DrugOrderHistoryController', ['$q', '$scope', '$filter', '$stateParams', '$state', 'activeDrugOrders', 'appService',
-        'treatmentConfig', 'treatmentService', 'spinner', 'drugOrderHistoryHelper', 'visitHistory', '$translate', '$rootScope', 'providerService', 'observationsService', 'diagnosisService', 'allergyService', 'pharmacyIntegrationService', 'ngDialog', 'dtpHistoryService',
+        'treatmentConfig', 'treatmentService', 'spinner', 'drugOrderHistoryHelper', 'visitHistory', '$translate', '$rootScope', 'providerService', 'observationsService', 'diagnosisService', 'allergyService', 'pharmacyIntegrationService', 'ngDialog', 'dtpHistoryService', 'drugCatalogService',
         function ($q, $scope, $filter, $stateParams, $state, activeDrugOrders, appService, treatmentConfig, treatmentService, spinner,
-            drugOrderHistoryHelper, visitHistory, $translate, $rootScope, providerService, observationsService, diagnosisService, allergyService, pharmacyIntegrationService, ngDialog, dtpHistoryService) {
+            drugOrderHistoryHelper, visitHistory, $translate, $rootScope, providerService, observationsService, diagnosisService, allergyService, pharmacyIntegrationService, ngDialog, dtpHistoryService, drugCatalogService) {
+            drugCatalogService.loadDaguCatalog();
+            $scope.isDrugNotInDagu = function (drugOrder) {
+                if (!drugOrder) return false;
+                var uuid = drugOrder.drug && drugOrder.drug.uuid;
+                var name = (drugOrder.drug && drugOrder.drug.name) || (drugOrder.getDisplayName ? drugOrder.getDisplayName() : drugOrder.drugNameDisplay);
+                return drugCatalogService.isDrugInDagu(uuid, name) === false;
+            };
             var DrugOrderViewModel = Bahmni.Clinical.DrugOrderViewModel;
             var DateUtil = Bahmni.Common.Util.DateUtil;
             var currentVisit = visitHistory.activeVisit;

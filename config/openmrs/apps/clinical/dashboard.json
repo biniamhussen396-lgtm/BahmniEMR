@@ -10,6 +10,14 @@
             "showNameAndImage": true
         },
         "sections": {
+            "admissionDepositBanner": {
+                "type": "custom",
+                "displayOrder": -1,
+                "config": {
+                    "title": "Admission Deposit & Balance",
+                    "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
+                }
+            },
             "patientInformation": {
                 "translationKey": "DASHBOARD_TITLE_PATIENT_INFORMATION_KEY",
                 "type": "patientInformation",
@@ -168,6 +176,14 @@
                     "numberOfVisits": 10,
                     "showOtherActive": true,
                     "showDetailsButton": true
+                }
+            },
+            "patientCertificates": {
+                "type": "custom",
+                "displayOrder": 5,
+                "config": {
+                    "title": "Patient Certificates",
+                    "template": "<patient-certificates section='config' patient='patient'></patient-certificates>"
                 }
             },
             "patientFiles": {
@@ -401,6 +417,161 @@
                         "drugConcepts": [],
                         "labConcepts": []
                     }
+                }
+            },
+            "ipdVitalSignFlowsheet": {
+                "title": "IPD Vital Sign and Pain Tracker Format",
+                "type": "flowSheet",
+                "displayOrder": 13,
+                "dashboardConfig": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "5",
+                    "obsConcepts": [
+                        "IPD Vital Sign and Pain Tracker Format",
+                        "Pulse",
+                        "RR",
+                        "SPO2"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time form filled in",
+                        "UOGVSPT Ward",
+                        "UOGVSPT Bed No",
+                        "Systolic BP",
+                        "Diastolic BP",
+                        "Pulse",
+                        "RR",
+                        "Respiratory Rate Numeric",
+                        "Temperature",
+                        "Temperature Data",
+                        "SPO2",
+                        "SPO2 Numeric",
+                        "RBS/FBS Result",
+                        "Weight in KG",
+                        "Glasgow coma scale Notes",
+                        "Pain Score Coded",
+                        "Total Fluid Input",
+                        "Total Fluid Output",
+                        "DCSHVSPT Rx Given by WHO Ladder",
+                        "Safe Abortion, Service Provider Name",
+                        "Signature"
+                    ],
+                    "labConcepts": ""
+                },
+                "allFlowSheetDetails": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "20",
+                    "obsConcepts": [
+                        "IPD Vital Sign and Pain Tracker Format",
+                        "Pulse",
+                        "RR",
+                        "SPO2"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time form filled in",
+                        "UOGVSPT Ward",
+                        "UOGVSPT Bed No",
+                        "Systolic BP",
+                        "Diastolic BP",
+                        "Pulse",
+                        "RR",
+                        "Respiratory Rate Numeric",
+                        "Temperature",
+                        "Temperature Data",
+                        "SPO2",
+                        "SPO2 Numeric",
+                        "RBS/FBS Result",
+                        "Weight in KG",
+                        "Glasgow coma scale Notes",
+                        "Pain Score Coded",
+                        "Total Fluid Input",
+                        "Total Fluid Output",
+                        "DCSHVSPT Rx Given by WHO Ladder",
+                        "Safe Abortion, Service Provider Name",
+                        "Signature"
+                    ],
+                    "labConcepts": ""
+                }
+            },
+            "orderSheetFlowsheet": {
+                "title": "Order Sheet",
+                "type": "flowSheet",
+                "displayOrder": 14,
+                "dashboardConfig": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "5",
+                    "obsConcepts": [
+                        "Order Sheet"
+                    ],
+                    "conceptOrder": [
+                        "Date & Time",
+                        "Ward/OPD",
+                        "NCI Bed No",
+                        "Treatments",
+                        "BMH Order sheet pt.condition",
+                        "Activity",
+                        "Diet",
+                        "Nursing Care",
+                        "Name & Sign"
+                    ],
+                    "labConcepts": ""
+                },
+                "allFlowSheetDetails": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "20",
+                    "obsConcepts": [
+                        "Order Sheet"
+                    ],
+                    "conceptOrder": [
+                        "Date & Time",
+                        "Ward/OPD",
+                        "NCI Bed No",
+                        "Treatments",
+                        "BMH Order sheet pt.condition",
+                        "Activity",
+                        "Diet",
+                        "Nursing Care",
+                        "Name & Sign"
+                    ],
+                    "labConcepts": ""
+                }
+            },
+            "marFlowsheet": {
+                "title": "Medication Administration Record",
+                "type": "flowSheet",
+                "displayOrder": 15,
+                "dashboardConfig": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "5",
+                    "obsConcepts": [
+                        "Medication Administration Record parent"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time",
+                        "Diagnosis Notes",
+                        "Drug Name",
+                        "Dose",
+                        "Route",
+                        "Frequency",
+                        "Nurse Name"
+                    ],
+                    "labConcepts": ""
+                },
+                "allFlowSheetDetails": {
+                    "groupBy": "encounters",
+                    "numberOfVisits": "20",
+                    "obsConcepts": [
+                        "Medication Administration Record parent"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time",
+                        "Diagnosis Notes",
+                        "Drug Name",
+                        "Dose",
+                        "Route",
+                        "Frequency",
+                        "Nurse Name"
+                    ],
+                    "labConcepts": ""
                 }
             },
             "nutritionalValues": {
@@ -766,6 +937,14 @@
             "showNameAndImage": true
         },
         "sections": {
+            "admissionDepositBanner": {
+                "type": "custom",
+                "displayOrder": -1,
+                "config": {
+                    "title": "Admission Deposit & Balance",
+                    "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
+                }
+            },
             "patientInformation": {
                 "translationKey": "DASHBOARD_TITLE_PATIENT_INFORMATION_KEY",
                 "type": "patientInformation",

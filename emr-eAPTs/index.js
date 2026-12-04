@@ -68,6 +68,9 @@ function setupApp() {
                 res.sendFile(path.join(eaptsUiPath, 'index.html'))
         })
         app.get('/eapts/*', (req, res) => {
+                if (req.path.indexOf('.') !== -1) {
+                        return res.status(404).end()
+                }
                 res.sendFile(path.join(eaptsUiPath, 'index.html'))
         })
 

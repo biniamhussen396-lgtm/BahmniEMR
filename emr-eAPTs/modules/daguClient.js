@@ -1,18 +1,50 @@
 const request = require('requestretry');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const CONFIG_FILE = path.resolve(__dirname, '../dagu-config.json');
 
 var daguConfig = {
-  apiUrl: process.env.DaguApiUrl || 'http://host.docker.internal:8080',
+  apiUrl: process.env.DaguApiUrl || 'http://host.docker.internal:5133',
   jwtSecret: process.env.DaguJwtSecret || 'CodeForaEPTsCodeForaEPTsCodeForaEPTs'
 };
+
+function applyEnvUrls(cfg) {
+  const base = (cfg.apiUrl || '').replace(/\/+$/, '');
+  if (base) {
+    process.env.DaguApiUrl = base;
+    process.env.EaptsURL = `${base}/api/Patient/EMRPrescription`;
+    process.env.DTPEaptsURL = `${base}/api/Patient/EMRPrescriptionsWithDtp`;
+    process.env.DispenseURL = `${base}/api/Patient/EMRIssuedPrescriptions`;
+    process.env.DrugSyncEaptsURL = `${base}/api/Patient/DuItems`;
+    process.env.AddressEaptsURL = `${base}/api/Patient/AdministrativeUnit`;
+  }
+  if (cfg.jwtSecret) {
+    process.env.DaguJwtSecret = cfg.jwtSecret;
+  }
+}
+
+try {
+  if (fs.existsSync(CONFIG_FILE)) {
+    const saved = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+    if (saved.apiUrl) daguConfig.apiUrl = saved.apiUrl;
+    if (saved.jwtSecret) daguConfig.jwtSecret = saved.jwtSecret;
+  }
+} catch (e) {}
+applyEnvUrls(daguConfig);
 
 function getConfig() {
   return { apiUrl: daguConfig.apiUrl, jwtSecret: daguConfig.jwtSecret };
 }
 
 function updateConfig(newConfig) {
-  if (newConfig.apiUrl) daguConfig.apiUrl = newConfig.apiUrl;
+  if (newConfig.apiUrl) daguConfig.apiUrl = newConfig.apiUrl.replace(/\/+$/, '');
   if (newConfig.jwtSecret) daguConfig.jwtSecret = newConfig.jwtSecret;
+  applyEnvUrls(daguConfig);
+  try {
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(daguConfig, null, 2));
+  } catch (e) {}
   return getConfig();
 }
 

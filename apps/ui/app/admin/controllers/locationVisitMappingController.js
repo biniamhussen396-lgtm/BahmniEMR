@@ -69,6 +69,53 @@ angular.module('admin')
                 $scope.activeTab = tab;
             };
 
+            $scope.admissionBypassConfig = { bypass_admission_fee: false, bypass_locations: [] };
+
+            $scope.isLocationBypassed = function (row) {
+                if (!row || !$scope.admissionBypassConfig) { return false; }
+                var list = $scope.admissionBypassConfig.bypass_locations || [];
+                var lname = (row.name || '').toLowerCase();
+                var luuid = (row.locationUuid || '').toLowerCase();
+                return _.some(list, function (x) {
+                    var s = String(x || '').toLowerCase();
+                    return s === lname || s === luuid;
+                });
+            };
+
+            $scope.toggleLocationBypass = function (row) {
+                if (!row || !$scope.admissionBypassConfig) { return; }
+                var list = angular.copy($scope.admissionBypassConfig.bypass_locations || []);
+                var lname = (row.name || '').toLowerCase();
+                var luuid = (row.locationUuid || '').toLowerCase();
+                var currentlyBypassed = $scope.isLocationBypassed(row);
+                if (currentlyBypassed) {
+                    list = _.filter(list, function (x) {
+                        var s = String(x || '').toLowerCase();
+                        return s !== lname && s !== luuid;
+                    });
+                } else {
+                    list.push(row.name);
+                }
+                row.savingBypass = true;
+                $http.post(API_BASE + '/payment-config', {
+                    admission: {
+                        bypass_admission_fee: !!$scope.admissionBypassConfig.bypass_admission_fee,
+                        bypass_locations: list
+                    }
+                }).then(function (res) {
+                    row.savingBypass = false;
+                    if (res.data && res.data.config && res.data.config.admission) {
+                        $scope.admissionBypassConfig = res.data.config.admission;
+                    } else {
+                        $scope.admissionBypassConfig.bypass_locations = list;
+                    }
+                    showBanner((currentlyBypassed ? 'Disabled' : 'Enabled') + ' Bypass Admission Fee for "' + row.name + '".');
+                }, function () {
+                    row.savingBypass = false;
+                    messagingService.showMessage('error', 'Failed to update Bypass Admission Fee for ' + row.name);
+                });
+            };
+
             $scope.applyMappingFilters = function () {
                 var q = ($scope.mappingFilter.query || '').trim().toLowerCase();
                 var mode = $scope.mappingFilter.mode || 'all';
@@ -228,8 +275,13 @@ angular.module('admin')
                     }),
                     $http.get(API_BASE + '/location-visit-mappings', {
                         params: { t: Date.now() }
+                    }),
+                    $http.get(API_BASE + '/payment-config', {
+                        params: { t: Date.now() }
                     })
                 ]).then(function (responses) {
+                    var payCfg = (responses[4] && responses[4].data) || {};
+                    $scope.admissionBypassConfig = payCfg.admission || { bypass_admission_fee: false, bypass_locations: [] };
                     var rawLocs = (responses[0] && responses[0].data && responses[0].data.results) || [];
                     var rawTags = (responses[1] && responses[1].data && responses[1].data.results) || [];
                     var rawVts = (responses[2] && responses[2].data && responses[2].data.results) || [];

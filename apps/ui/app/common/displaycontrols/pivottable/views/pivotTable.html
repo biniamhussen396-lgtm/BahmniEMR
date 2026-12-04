@@ -22,6 +22,7 @@
             <tr ng-repeat="(startDate,values) in ::result.tabularData track by $index">
                 <th class="row-header-group">
                     <span class="date">{{::getOnlyDate(startDate)}}</span>
+                    <span ng-if="::getEthiopianDate(startDate)" class="eth-date" style="display:block;font-size:11px;color:#00796b;font-weight:500;">{{::getEthiopianDate(startDate)}}</span>
                     <span ng-if="::(!groupByVisits)" class="time">{{::getOnlyTime(startDate)}}</span>
                 </th>
                 <td ng-init="columnResult = result.tabularData[startDate][concept.shortName] || result.tabularData[startDate][concept.name]"  bm-pop-over autoclose="true" ng-repeat="concept in ::result.concepts track by $index"

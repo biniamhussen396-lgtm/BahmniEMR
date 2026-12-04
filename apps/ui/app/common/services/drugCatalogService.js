@@ -168,6 +168,59 @@ angular.module('bahmni.common.services')
             return '/backup-api/drug-catalog/export-csv?t=' + Date.now();
         };
 
+        var daguCache = null;
+        var daguPromise = null;
+        var normalizeDrugName = function (name) {
+            return (name || '')
+                .toLowerCase()
+                .replace(/\s*-\s*/g, '-')
+                .replace(/in\(/g, 'in (')
+                .replace(/\s+/g, ' ')
+                .trim();
+        };
+
+        var loadDaguCatalog = function (forceReload) {
+            if (daguCache && !forceReload) {
+                return $q.when(daguCache);
+            }
+            if (daguPromise && !forceReload) {
+                return daguPromise;
+            }
+            daguPromise = $http.get('/eapts/drug-catalog-ids' + (forceReload ? '?refresh=1' : ''), { timeout: 8000 })
+                .then(function (res) {
+                    if (res.data && res.data.daguLoaded) {
+                        var uuidMap = {};
+                        var nameMap = {};
+                        (res.data.uuids || []).forEach(function (u) { uuidMap[u] = true; });
+                        (res.data.names || []).forEach(function (n) { nameMap[n] = true; });
+                        daguCache = { loaded: true, uuidMap: uuidMap, nameMap: nameMap };
+                    } else {
+                        daguCache = { loaded: false, uuidMap: {}, nameMap: {} };
+                    }
+                    daguPromise = null;
+                    return daguCache;
+                })
+                .catch(function () {
+                    daguPromise = null;
+                    daguCache = { loaded: false, uuidMap: {}, nameMap: {} };
+                    return daguCache;
+                });
+            return daguPromise;
+        };
+
+        var isDrugInDagu = function (drugUuid, drugName) {
+            if (!daguCache || !daguCache.loaded) {
+                return null;
+            }
+            if (drugUuid && daguCache.uuidMap[drugUuid]) {
+                return true;
+            }
+            if (drugName && daguCache.nameMap[normalizeDrugName(drugName)]) {
+                return true;
+            }
+            return false;
+        };
+
         return {
             loadCatalogConfig: loadCatalogConfig,
             saveCatalogConfig: saveCatalogConfig,
@@ -180,6 +233,8 @@ angular.module('bahmni.common.services')
             canUserPrescribe: canUserPrescribe,
             importCsv: importCsv,
             getExportCsvUrl: getExportCsvUrl,
+            loadDaguCatalog: loadDaguCatalog,
+            isDrugInDagu: isDrugInDagu,
             PHYSICIAN_ROLES: PHYSICIAN_ROLES,
             RESTRICTED_PRIVILEGE: RESTRICTED_PRIVILEGE
         };

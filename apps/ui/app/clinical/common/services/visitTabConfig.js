@@ -50,8 +50,8 @@ angular.module('bahmni.clinical')
                     var seenKeys = {};
                     combinedSections.forEach(function (sec) {
                         var key = sec.type;
-                        if (sec.type === 'custom') {
-                            key = 'custom_' + (sec.title || (sec.config && sec.config.title) || (sec.config && sec.config.conceptNames) || '');
+                        if (sec.type === 'custom' || sec.type === 'pivotTable') {
+                            key = sec.type + '_' + (sec.title || (sec.config && sec.config.title) || (sec.config && sec.config.conceptNames) || '');
                         }
                         if (!seenKeys[key]) {
                             seenKeys[key] = true;

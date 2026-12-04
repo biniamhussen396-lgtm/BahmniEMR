@@ -47,7 +47,10 @@
 							<form id="prescribedDrugs" name="prescribedDrugs" ng-submit="printSelectedDrugs()">
                                 <li ng-style="drugOrder.dtpCases ? {'background-color': '#f8d7da'} : {}" id="ordered-drug-orders" id="ordered-drug-orders" bm-pop-over autoclose="true" ng-repeat="drugOrder in drugOrderGroup.drugOrders" ng-class="{'active-drug' : drugOrder.isActive(), 'highlight' : drugOrder.isBeingEdited, 'scheduled-drug': drugOrder.isScheduled()}">
                                 <div class="drug-details" ng-class="{'strike-through': drugOrder.isDiscontinuedOrStopped()}">
-                                    <strong class="drug-name">{{drugOrder.getDisplayName()}} <span>{{drugOrder.drug.strength}}</span></strong>
+                                    <strong class="drug-name">{{drugOrder.getDisplayName()}} <span>{{drugOrder.drug.strength}}</span>
+                                        <i class="fa fa-exclamation-triangle" ng-if="isDrugNotInDagu(drugOrder)" title="Not in Dagu (eAPTs) list" style="color: #ea580c; margin-left: 5px;"></i>
+                                        <span ng-if="isDrugNotInDagu(drugOrder)" style="background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 3px; padding: 1px 5px; font-size: 10px; font-weight: 600; margin-left: 4px;">Not in Dagu</span>
+                                    </strong>
                                     {{drugOrder.getDescriptionWithQuantity()}}
                                     <span ng-if="drugOrder.dtpCases">
                                         <i ng-if="!drugOrder.showDtpCases" class="fa fa-exclamation-circle" 
@@ -72,6 +75,8 @@
                                                 </i>
                                             </button>
                                             {{drugOrder.getDisplayName()}}
+                                            <i class="fa fa-exclamation-triangle" ng-if="isDrugNotInDagu(drugOrder)" title="Not in Dagu (eAPTs) list" style="color: #ea580c; margin-left: 5px;"></i>
+                                            <span ng-if="isDrugNotInDagu(drugOrder)" style="background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 3px; padding: 1px 5px; font-size: 10px; font-weight: 600; margin-left: 4px;">Not in Dagu</span>
                                         </strong>
                                         <div class="tooltip cdss-tooltip" bm-pop-over-target>
                                             <cdss-popover alerts="drugOrder.alerts"></cdss-popover>

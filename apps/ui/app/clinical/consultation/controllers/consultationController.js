@@ -776,6 +776,17 @@ angular.module('bahmni.clinical').controller('ConsultationController',
                                     configurations.consultationNoteConcept(), configurations.labOrderNotesConcept(), $scope.followUpConditionConcept);
                                 var consultation = consultationMapper.map(saveResponse.data);
                                 consultation.lastvisited = $scope.lastvisited;
+                                if (encounterData.drugOrders && encounterData.drugOrders.length > 0 && saveResponse.data.encounterUuid) {
+                                    var savedDuName = localStorage.getItem('eapts_selected_dispensing_unit') || '';
+                                    $http.post('/eapts/fetch-single', {
+                                        encounterUuid: saveResponse.data.encounterUuid,
+                                        dispensingUnitName: savedDuName
+                                    }).then(function (eaptsRes) {
+                                        if (eaptsRes && eaptsRes.data && eaptsRes.data.success) {
+                                            messagingService.showMessage('info', eaptsRes.data.message || 'Prescription synced to Dagu pharmacy as Draft.');
+                                        }
+                                    }).catch(function () {});
+                                }
                                 return consultation;
                             }).then(function (savedConsultation) {
                                 return spinner.forPromise(diagnosisService.populateDiagnosisInformation($scope.patient.uuid, savedConsultation, originalNewDiagnoses)

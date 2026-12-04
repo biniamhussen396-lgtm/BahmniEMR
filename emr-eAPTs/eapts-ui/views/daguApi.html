@@ -1,104 +1,211 @@
-<div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
+<div class="dagu-page">
+    <div class="cfg-header-row">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-server"></i> Dagu API Explorer</h2>
+            <p class="text-muted" style="margin: 0;">Configure Dagu EPTS server connection, verify JWT auth, and test live endpoints</p>
+        </div>
+        <div class="cfg-status-pills">
+            <a ui-sref="institutionConfig" class="btn btn-sm btn-default">
+                <i class="fa fa-hospital-o"></i> Institution Config
+            </a>
+        </div>
+    </div>
 
-<div ng-if="!loading">
-    <h2><i class="fa fa-server"></i> Dagu API Explorer</h2>
-    <p class="text-muted">Configure connection and explore Dagu EPTS API endpoints</p>
+    <!-- Live Connection Banner -->
+    <div class="card" style="margin-top: 16px;" ng-style="{'border-left': tokenStatus === 'ok' ? '4px solid #0CC27E' : (tokenStatus === 'error' ? '4px solid #d9534f' : '4px solid #f0ad4e')}">
+        <div class="card-body" style="padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <div>
+                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; font-weight: 700;">Dagu Connection Status</div>
+                <div style="margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span ng-if="tokenStatus === 'ok'" class="label label-success" style="font-size: 12px; padding: 5px 9px;">
+                        <i class="fa fa-check-circle"></i> Connected
+                    </span>
+                    <span ng-if="tokenStatus === 'error'" class="label label-danger" style="font-size: 12px; padding: 5px 9px;">
+                        <i class="fa fa-times-circle"></i> Disconnected
+                    </span>
+                    <span ng-if="tokenStatus === 'pending'" class="label label-warning" style="font-size: 12px; padding: 5px 9px;">
+                        <i class="fa fa-spinner fa-spin"></i> Testing...
+                    </span>
+                    <span style="font-size: 14px; font-weight: 600; color: #1e293b;">{{statusMessage}}</span>
+                </div>
+                <div ng-if="daguConfig.apiUrl" style="margin-top: 4px; font-size: 12px; color: #64748b;">
+                    Active Base URL: <code>{{daguConfig.apiUrl}}</code>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-sm btn-default" ng-click="testConnection()" ng-disabled="tokenStatus === 'pending'">
+                    <i class="fa fa-refresh" ng-class="{'fa-spin': tokenStatus === 'pending'}"></i> Re-test Connection
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <!-- LEFT COLUMN: Guided Configuration -->
+        <div class="col-xs-12 col-md-5">
             <div class="card">
-                <div class="card-header"><i class="fa fa-cog"></i> Dagu Server Configuration</div>
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <span><i class="fa fa-cog"></i> Dagu Server Configuration</span>
+                    <span class="label label-default">JWT HMAC-SHA256</span>
+                </div>
                 <div class="card-body">
                     <div class="form-group">
-                        <label>Dagu API URL</label>
-                        <input type="text" class="form-control" ng-model="daguConfig.apiUrl" placeholder="http://host.docker.internal:8080">
-                        <p class="help-block">URL of the Dagu EPTS server (use <code>host.docker.internal</code> for host machine)</p>
+                        <label style="display: block; margin-bottom: 6px;">Quick URL Presets</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <button type="button" class="btn btn-xs btn-default" ng-click="applyPreset('iis')">
+                                <i class="fa fa-windows"></i> Windows IIS (<code>/api</code>)
+                            </button>
+                            <button type="button" class="btn btn-xs btn-default" ng-click="applyPreset('local')">
+                                <i class="fa fa-desktop"></i> Same Host (<code>:5133</code>)
+                            </button>
+                        </div>
                     </div>
+
                     <div class="form-group">
-                        <label>JWT Secret</label>
-                        <input type="text" class="form-control" ng-model="daguConfig.jwtSecret" placeholder="CodeForaEPTsCodeForaEPTsCodeForaEPTs">
-                        <p class="help-block">Shared secret for JWT token generation</p>
+                        <label>Dagu API URL *</label>
+                        <input type="text" class="form-control" ng-model="daguConfig.apiUrl" placeholder="http://192.168.10.90/api">
+                        <p class="help-block" style="font-size: 12px; margin-bottom: 0;">
+                            For Dagu behind Windows IIS on port 80, use <code>http://&lt;PC-IP&gt;/api</code> (e.g. <code>http://192.168.10.90/api</code>). No trailing slash.
+                        </p>
                     </div>
-                    <button class="btn btn-primary" ng-click="saveConfig()">
-                        <i class="fa fa-save"></i> Save & Test
-                    </button>
-                    <span ng-if="configMessage" class="label" ng-class="{'label-success': configMessage.indexOf('saved') > -1, 'label-danger': configMessage.indexOf('Error') > -1}" style="margin-left: 10px;">{{configMessage}}</span>
-                </div>
-            </div>
 
-            <div class="card" style="margin-top: 15px;">
-                <div class="card-header">Connection Status</div>
-                <div class="card-body">
-                    <p>
-                        <span ng-if="tokenStatus === 'ok'" class="status-ok">
-                            <i class="fa fa-check-circle"></i> Connected to Dagu API
-                        </span>
-                        <span ng-if="tokenStatus === 'error'" class="status-error">
-                            <i class="fa fa-times-circle"></i> Connection Failed
-                        </span>
-                        <span ng-if="tokenStatus === 'pending'" class="status-pending">
-                            <i class="fa fa-spinner fa-spin"></i> Testing...
-                        </span>
-                        <span ng-if="tokenStatus === 'unknown'">
-                            <i class="fa fa-question-circle"></i> Not tested
-                        </span>
-                    </p>
-                    <pre ng-if="jwtToken" style="font-size: 12px; white-space: pre-wrap;">{{jwtToken}}</pre>
-                    <button class="btn btn-default" ng-click="testConnection()" ng-disabled="tokenStatus === 'pending'">
-                        <i class="fa fa-refresh" ng-class="{'fa-spin': tokenStatus === 'pending'}"></i> Test Connection
-                    </button>
-                </div>
-            </div>
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <label style="margin-bottom: 5px;">JWT Secret</label>
+                            <button type="button" class="btn btn-link btn-xs" style="padding: 0;" ng-click="resetDefaultSecret()">Reset Default</button>
+                        </div>
+                        <div class="input-group">
+                            <input type="{{showSecret ? 'text' : 'password'}}" class="form-control" ng-model="daguConfig.jwtSecret" placeholder="CodeForaEPTsCodeForaEPTsCodeForaEPTs">
+                            <span class="input-group-btn">
+                                <button class="btn btn-default" type="button" ng-click="showSecret = !showSecret" title="Show/Hide Secret">
+                                    <i class="fa" ng-class="{'fa-eye': !showSecret, 'fa-eye-slash': showSecret}"></i>
+                                </button>
+                            </span>
+                        </div>
+                        <p class="help-block" style="font-size: 12px; margin-bottom: 0;">
+                            Shared secret used to sign auto-generated Bearer tokens. Saved persistently across restarts.
+                        </p>
+                    </div>
 
-            <div class="card" style="margin-top: 15px;">
-                <div class="card-header">Dagu API Info</div>
-                <div class="card-body">
-                    <p><strong>Auth Method:</strong> JWT (HMAC-SHA256)</p>
-                    <p><strong>API Base:</strong> <code>{{daguConfig.apiUrl || 'Not configured'}}</code></p>
-                    <p><strong>Token:</strong> Auto-generated per request</p>
-                    <p class="text-muted" style="font-size: 12px;">The Dagu API uses pre-shared JWT tokens. Tokens are generated automatically using the secret above.</p>
+                    <button type="button" class="btn btn-primary btn-block" ng-click="saveConfig()" ng-disabled="savingConfig">
+                        <i class="fa" ng-class="{'fa-spinner fa-spin': savingConfig, 'fa-save': !savingConfig}"></i>
+                        {{savingConfig ? 'Saving & Testing...' : 'Save & Test Connection'}}
+                    </button>
+
+                    <div ng-if="configAlert" class="alert" ng-class="{'alert-success': configAlert.success, 'alert-danger': !configAlert.success}" style="margin-top: 12px; margin-bottom: 0; padding: 9px 12px; font-size: 13px;">
+                        {{configAlert.message}}
+                    </div>
+
+                    <div ng-if="tokenStatus === 'error'" class="alert alert-warning" style="margin-top: 12px; margin-bottom: 0; padding: 10px 12px; font-size: 12px;">
+                        <strong>Troubleshooting tips:</strong>
+                        <ul style="margin: 6px 0 0 16px; padding: 0;">
+                            <li>Check that the Dagu PC firewall allows inbound TCP (port 80 or 5133).</li>
+                            <li>If Dagu UI loads at <code>http://192.168.10.90/</code>, set URL to <code>http://192.168.10.90/api</code>.</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6">
+        <!-- RIGHT COLUMN: Endpoint Explorer -->
+        <div class="col-xs-12 col-md-7">
             <div class="card">
-                <div class="card-header">API Endpoint Test</div>
+                <div class="card-header"><i class="fa fa-bolt"></i> API Endpoint Explorer</div>
                 <div class="card-body">
                     <div class="form-group">
-                        <label>Select Endpoint</label>
-                        <select class="form-control" ng-model="selectedEndpoint">
-                            <option value="">-- Select Endpoint --</option>
-                            <option ng-repeat="ep in endpoints" value="{{ep.path}}">{{ep.name}} ({{ep.path}})</option>
-                        </select>
+                        <label style="display: block; margin-bottom: 6px;">Quick Test Verified Endpoints</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            <button type="button"
+                                    ng-repeat="q in quickEndpoints"
+                                    class="btn btn-sm"
+                                    ng-class="{'btn-primary': selectedEndpoint === q.url, 'btn-default': selectedEndpoint !== q.url}"
+                                    ng-disabled="apiLoading"
+                                    ng-click="runQuickEndpoint(q.url)">
+                                <i class="fa {{q.icon}}"></i> {{q.name}}
+                            </button>
+                        </div>
                     </div>
-                    <button class="btn btn-default" ng-click="testEndpoint()" ng-disabled="!selectedEndpoint || apiLoading">
-                        <i class="fa fa-play" ng-class="{'fa-spin': apiLoading}"></i>
-                        {{apiLoading ? 'Loading...' : 'Test Endpoint'}}
-                    </button>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Or Select Any Endpoint</label>
+                        <div class="input-group">
+                            <select class="form-control" ng-model="selectedEndpoint">
+                                <option ng-repeat="ep in endpoints" value="{{ep.url}}">{{ep.name}} ({{ep.url}})</option>
+                            </select>
+                            <span class="input-group-btn">
+                                <button type="button" class="btn btn-primary" ng-click="testEndpoint()" ng-disabled="!selectedEndpoint || apiLoading">
+                                    <i class="fa" ng-class="{'fa-spinner fa-spin': apiLoading, 'fa-play': !apiLoading}"></i>
+                                    {{apiLoading ? 'Testing...' : 'Test'}}
+                                </button>
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="card" style="margin-top: 15px;" ng-if="apiResponse && !apiLoading">
-                <div class="card-header">Response</div>
-                <div class="card-body">
-                    <div ng-if="apiResponse.success" class="alert alert-success">
-                        <strong>200 OK</strong>
-                        <span ng-if="apiResponse.data">
-                            - {{Array.isArray(apiResponse.data) ? apiResponse.data.length + ' items' : 'Success'}}
+            <div class="card" ng-if="apiLoading">
+                <div class="card-body text-center" style="padding: 30px;">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                    <div style="margin-top: 8px;" class="text-muted">Calling <code>{{selectedEndpoint}}</code>...</div>
+                </div>
+            </div>
+
+            <div class="card" ng-if="apiResponse && !apiLoading">
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <span class="label" ng-class="{'label-success': apiResponse.success, 'label-danger': !apiResponse.success}">
+                            {{apiResponse.success ? '200 OK' : 'Error'}}
                         </span>
+                        <span ng-if="apiResponse.totalCount !== null && apiResponse.totalCount !== undefined" style="margin-left: 6px; font-weight: 600;">
+                            {{apiResponse.totalCount}} record(s)
+                        </span>
+                        <span class="text-muted" style="font-size: 12px; margin-left: 6px;">({{apiResponse.elapsedMs}} ms)</span>
                     </div>
-                    <div ng-if="!apiResponse.success" class="alert alert-danger">
-                        <strong>Error:</strong> {{apiResponse.error}}
+                    <div ng-if="apiResponse.success" style="display: flex; gap: 6px;">
+                        <button type="button" class="btn btn-xs" ng-if="apiResponse.isArray && apiResponse.columns.length > 0"
+                                ng-class="{'btn-primary': viewMode === 'table', 'btn-default': viewMode !== 'table'}"
+                                ng-click="viewMode = 'table'">
+                            <i class="fa fa-table"></i> Table
+                        </button>
+                        <button type="button" class="btn btn-xs"
+                                ng-class="{'btn-primary': viewMode === 'json', 'btn-default': viewMode !== 'json'}"
+                                ng-click="viewMode = 'json'">
+                            <i class="fa fa-code"></i> JSON
+                        </button>
+                        <button type="button" class="btn btn-xs btn-default" ng-click="copyJson()">
+                            <i class="fa fa-copy"></i> {{copiedJson ? 'Copied!' : 'Copy'}}
+                        </button>
                     </div>
-                    <pre style="max-height: 300px; overflow: auto; font-size: 12px;">{{(apiResponse.data || apiResponse.raw || apiResponse) | json}}</pre>
                 </div>
-            </div>
 
-            <div class="card" style="margin-top: 15px;" ng-if="apiLoading">
-                <div class="card-body text-center">
-                    <i class="fa fa-spinner fa-spin fa-2x"></i>
-                    <p>Requesting...</p>
+                <div class="card-body" style="padding: 14px;">
+                    <div ng-if="!apiResponse.success" class="alert alert-danger" style="margin-bottom: 10px;">
+                        <strong>Request Failed:</strong> {{apiResponse.error}}
+                    </div>
+
+                    <!-- Table Preview -->
+                    <div class="table-responsive" ng-if="apiResponse.success && viewMode === 'table' && apiResponse.previewRows.length > 0" style="max-height: 380px; overflow-y: auto;">
+                        <table class="table table-condensed table-striped table-bordered" style="margin-bottom: 0; font-size: 12px;">
+                            <thead>
+                                <tr>
+                                    <th ng-repeat="col in apiResponse.columns">{{col}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="row in apiResponse.previewRows">
+                                    <td ng-repeat="col in apiResponse.columns" style="max-width: 220px; word-break: break-word;">
+                                        {{row[col]}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div ng-if="apiResponse.totalCount > 50" class="text-muted" style="font-size: 11px; margin-top: 6px;">
+                            Showing first 50 of {{apiResponse.totalCount}} records. Switch to JSON view for full payload.
+                        </div>
+                    </div>
+
+                    <!-- JSON View -->
+                    <pre ng-if="!apiResponse.success || viewMode === 'json'" style="max-height: 380px; overflow: auto; font-size: 12px; margin: 0; background: #f8fafc;">{{(apiResponse.data || apiResponse.raw || apiResponse) | json}}</pre>
                 </div>
             </div>
         </div>

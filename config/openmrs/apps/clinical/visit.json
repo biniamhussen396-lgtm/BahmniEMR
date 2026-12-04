@@ -29,6 +29,88 @@
                     "labConcepts": ""
                 }
             },
+            "ipdVitalSignFlowsheet": {
+                "type": "pivotTable",
+                "displayOrder": 1,
+                "title": "IPD Vital Sign and Pain Tracker Format",
+                "config": {
+                    "groupBy": "encounters",
+                    "obsConcepts": [
+                        "IPD Vital Sign and Pain Tracker Format",
+                        "Pulse",
+                        "RR",
+                        "SPO2"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time form filled in",
+                        "UOGVSPT Ward",
+                        "UOGVSPT Bed No",
+                        "Systolic BP",
+                        "Diastolic BP",
+                        "Pulse",
+                        "RR",
+                        "Respiratory Rate Numeric",
+                        "Temperature",
+                        "Temperature Data",
+                        "SPO2",
+                        "SPO2 Numeric",
+                        "RBS/FBS Result",
+                        "Weight in KG",
+                        "Glasgow coma scale Notes",
+                        "Pain Score Coded",
+                        "Total Fluid Input",
+                        "Total Fluid Output",
+                        "DCSHVSPT Rx Given by WHO Ladder",
+                        "Safe Abortion, Service Provider Name",
+                        "Signature"
+                    ],
+                    "labConcepts": ""
+                }
+            },
+            "orderSheetFlowsheet": {
+                "type": "pivotTable",
+                "displayOrder": 2,
+                "title": "Order Sheet",
+                "config": {
+                    "groupBy": "encounters",
+                    "obsConcepts": [
+                        "Order Sheet"
+                    ],
+                    "conceptOrder": [
+                        "Date & Time",
+                        "Ward/OPD",
+                        "NCI Bed No",
+                        "Treatments",
+                        "BMH Order sheet pt.condition",
+                        "Activity",
+                        "Diet",
+                        "Nursing Care",
+                        "Name & Sign"
+                    ],
+                    "labConcepts": ""
+                }
+            },
+            "marFlowsheet": {
+                "type": "pivotTable",
+                "displayOrder": 3,
+                "title": "Medication Administration Record",
+                "config": {
+                    "groupBy": "encounters",
+                    "obsConcepts": [
+                        "Medication Administration Record parent"
+                    ],
+                    "conceptOrder": [
+                        "Date and Time",
+                        "Diagnosis Notes",
+                        "Drug Name",
+                        "Dose",
+                        "Route",
+                        "Frequency",
+                        "Nurse Name"
+                    ],
+                    "labConcepts": ""
+                }
+            },
             "conditions": {
                 "title": "Conditions",
                 "type": "conditionsList",
@@ -66,6 +148,14 @@
                     "showRoute": true,
                     "showDrugForm": true,
                     "showProvider": true
+                }
+            },
+            "patientCertificates": {
+                "type": "custom",
+                "displayOrder": 5,
+                "config": {
+                    "title": "Patient Certificates",
+                    "template": "<patient-certificates section='config' patient='patient' visit-uuid='visitUuid' visit-summary='visitSummary'></patient-certificates>"
                 }
             },
             "whoLabourCareGuide": {

@@ -1762,6 +1762,34 @@ angular.module('bahmni.clinical')
             });
         };
 
+        $scope.dischargeSummary = null;
+        $scope.$watch('dispositionCode', function (newCode) {
+            $scope.dischargeSummary = null;
+            if (!newCode || !$scope.patient || !$scope.patient.uuid) {
+                return;
+            }
+            var dispObj = _.find($scope.dispositionActions || [], function (d) { return d.code === newCode; });
+            var dispName = (dispObj && (dispObj.name || dispObj.code)) || newCode;
+            if (dispName && dispName.toUpperCase().indexOf('DISCHARGE') !== -1) {
+                $http.get('/openmrs/ws/rest/v1/visit', {
+                    params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' },
+                    headers: { 'Disable-Error-Interceptor': 'true' }
+                }).then(function (vResp) {
+                    var visits = (vResp.data && vResp.data.results) || [];
+                    if (visits.length) {
+                        return $http.post('/billing-bridge/api/admission-deposit/discharge-summary', {
+                            visit_uuid: visits[0].uuid,
+                            patient_uuid: $scope.patient.uuid
+                        }, { headers: { 'Disable-Error-Interceptor': 'true' } });
+                    }
+                }).then(function (sumResp) {
+                    if (sumResp && sumResp.data) {
+                        $scope.dischargeSummary = sumResp.data;
+                    }
+                }).catch(function () {});
+            }
+        });
+
         var saveDispositions = function () {
             if ($scope.dispositionCode === 'APPOINTMENT' && !$scope.apptSaved && $scope.apptForm && $scope.apptForm.service) {
                 $scope.saveDispositionAppointment();
@@ -1780,6 +1808,31 @@ angular.module('bahmni.clinical')
             }
         };
 
-        $scope.consultation.preSaveHandler.register("dispositionSaveHandlerKey", saveDispositions);
+        var onPreSaveDisposition = function () {
+            saveDispositions();
+            var selectedDisposition = consultation.disposition;
+            if (selectedDisposition && !selectedDisposition.voided && $scope.patient && $scope.patient.uuid) {
+                var dispCode = (selectedDisposition.code || $scope.dispositionCode || '').toUpperCase();
+                if (dispCode.indexOf('ADMIT') !== -1) {
+                    $http.get('/openmrs/ws/rest/v1/visit', {
+                        params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' },
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    }).then(function (vResp) {
+                        var visits = (vResp.data && vResp.data.results) || [];
+                        if (visits.length) {
+                            return $http.post('/billing-bridge/api/admission-deposit/initiate', {
+                                patient_uuid: $scope.patient.uuid,
+                                patient_name: $scope.patient.name,
+                                patient_identifier: $scope.patient.identifier,
+                                visit_uuid: visits[0].uuid,
+                                ward_name: ($scope.admissionWard && $scope.admissionWard.value) || 'Inpatient Ward'
+                            }, { headers: { 'Disable-Error-Interceptor': 'true' } });
+                        }
+                    }).catch(function () {});
+                }
+            }
+        };
+
+        $scope.consultation.preSaveHandler.register("dispositionSaveHandlerKey", onPreSaveDisposition);
         $scope.$on('$destroy', saveDispositions);
     }]);

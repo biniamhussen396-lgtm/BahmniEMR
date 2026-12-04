@@ -1,0 +1,127 @@
+<div class="mappings-page">
+    <div class="cfg-header-row" style="margin-bottom: 14px;">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-random"></i> Prescription Mappings</h2>
+            <p class="text-muted" style="margin: 0;">Map OpenMRS payment types, patient types, routes, frequencies &amp; diagnoses to Dagu UUIDs and push to Dagu</p>
+        </div>
+        <div class="cfg-status-pills">
+            <span class="label label-info" style="font-size: 12px; padding: 6px 10px;">
+                {{pushedCount}} synced in Dagu
+            </span>
+            <button type="button" class="btn btn-sm btn-primary" ng-click="saveAndSync(false)" ng-disabled="saving || syncing || loading">
+                <i class="fa" ng-class="{'fa-spinner fa-spin': saving || syncing, 'fa-cloud-upload': !saving && !syncing}"></i>
+                Save &amp; Sync New Mappings
+            </button>
+            <button type="button" class="btn btn-sm btn-success" ng-click="saveAndSync(true)" ng-disabled="saving || syncing || loading">
+                <i class="fa fa-refresh" ng-class="{'fa-spin': syncing}"></i> Push All to Dagu
+            </button>
+        </div>
+    </div>
+
+    <div ng-if="statusBanner" class="alert" ng-class="{'alert-success': statusBanner.success, 'alert-warning': !statusBanner.success}">
+        <strong>{{statusBanner.success ? 'Success!' : 'Notice:'}}</strong> {{statusBanner.message}}
+    </div>
+
+    <div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading prescription mappings...</div>
+
+    <div ng-if="!loading">
+        <div class="card">
+            <div class="card-header" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <button type="button" class="btn btn-sm"
+                        ng-repeat="t in tabs"
+                        ng-class="{'btn-primary': activeTab === t.key, 'btn-default': activeTab !== t.key}"
+                        ng-click="setTab(t.key)">
+                        <i class="fa {{t.icon}}"></i> {{t.label}} ({{countForTab(t.key)}})
+                    </button>
+                </div>
+                <div style="min-width: 200px; max-width: 280px; flex: 1;">
+                    <input type="text" class="form-control input-sm" ng-model="searchText" placeholder="Search OpenMRS or Dagu name...">
+                </div>
+            </div>
+
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+                    <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th>OpenMRS Concept / Item</th>
+                                <th>Dagu Target</th>
+                                <th style="width: 110px;">Dagu ID</th>
+                                <th style="width: 70px; text-align: right;">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-if="currentRows().length === 0">
+                                <td colspan="4" class="text-muted text-center" style="padding: 20px;">
+                                    No custom mappings in this category yet.
+                                </td>
+                            </tr>
+                            <tr ng-repeat="row in currentRows() track by row.emrUuid">
+                                <td>
+                                    <strong>{{row.entry.emrName || 'OpenMRS Concept'}}</strong><br>
+                                    <code style="font-size: 11px;">{{row.emrUuid}}</code>
+                                </td>
+                                <td>
+                                    <select ng-if="currentDaguOptions().length > 0"
+                                        class="form-control input-sm"
+                                        ng-model="row.entry.daguRowguid"
+                                        ng-change="onTargetChange(row)"
+                                        ng-options="o.rowguid as (o.name + ' (' + (o.code || o.id) + ')') for o in currentDaguOptions()">
+                                    </select>
+                                    <input ng-if="currentDaguOptions().length === 0" type="text" class="form-control input-sm" ng-model="row.entry.daguRowguid" placeholder="Dagu Rowguid">
+                                    <small class="text-muted" style="font-family: monospace;">{{row.entry.daguRowguid}}</small>
+                                </td>
+                                <td>
+                                    <span class="label label-default" ng-if="currentDaguOptions().length > 0">#{{row.entry.daguId}}</span>
+                                    <input ng-if="currentDaguOptions().length === 0" type="number" class="form-control input-sm" ng-model="row.entry.daguId" placeholder="ID">
+                                </td>
+                                <td style="text-align: right;">
+                                    <button type="button" class="btn btn-xs btn-danger" ng-click="removeMappingRow(row.emrUuid)" title="Remove mapping">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Custom Mapping Row -->
+        <div class="card">
+            <div class="card-header"><i class="fa fa-plus-circle"></i> Add Mapping to Current Tab</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label>OpenMRS UUID</label>
+                        <input type="text" class="form-control input-sm" ng-model="newMapping.emrUuid" placeholder="e.g. OpenMRS concept UUID">
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label>OpenMRS Label</label>
+                        <input type="text" class="form-control input-sm" ng-model="newMapping.emrName" placeholder="e.g. By Cash">
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label>Dagu Target</label>
+                        <select ng-if="currentDaguOptions().length > 0" class="form-control input-sm"
+                            ng-model="newMapping.daguRowguid"
+                            ng-options="o.rowguid as (o.name + ' (' + (o.code || o.id) + ')') for o in currentDaguOptions()">
+                            <option value="">-- Select Dagu Target --</option>
+                        </select>
+                        <input ng-if="currentDaguOptions().length === 0" type="text" class="form-control input-sm" ng-model="newMapping.daguRowguid" placeholder="Dagu Rowguid">
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label ng-if="currentDaguOptions().length === 0">Dagu ID</label>
+                        <label ng-if="currentDaguOptions().length > 0">&nbsp;</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input ng-if="currentDaguOptions().length === 0" type="number" class="form-control input-sm" ng-model="newMapping.daguId" placeholder="ID">
+                            <button type="button" class="btn btn-sm btn-primary btn-block" ng-click="addMappingRow()" ng-disabled="!newMapping.emrUuid">
+                                <i class="fa fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

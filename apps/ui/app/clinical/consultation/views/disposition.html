@@ -680,6 +680,38 @@
                     </div>
                 </div>
             </div>
+            <div class="disp-card" ng-if="dischargeSummary" style="border-color:#2980b9 !important;">
+                <div class="disp-card-header" style="background:#2980b9 !important;">
+                    <span><i class="fa fa-calculator"></i> DISCHARGE DEPOSIT &amp; BALANCE RECONCILIATION</span>
+                    <span>Status: {{dischargeSummary.status}}</span>
+                </div>
+                <div class="disp-card-body">
+                    <div class="disp-grid">
+                        <div class="disp-field">
+                            <label>Total Deposit Paid</label>
+                            <div style="font-size:16px;font-weight:700;">{{dischargeSummary.deposit_paid | number:2}}</div>
+                        </div>
+                        <div class="disp-field">
+                            <label>Total Inpatient Charges Consumed</label>
+                            <div style="font-size:16px;font-weight:700;">{{dischargeSummary.total_consumed | number:2}}</div>
+                        </div>
+                        <div class="disp-field">
+                            <label ng-if="dischargeSummary.balance_type === 'REFUND_DUE'" style="color:#27ae60;">Refund Due to Patient</label>
+                            <label ng-if="dischargeSummary.balance_type === 'PAYMENT_DUE'" style="color:#c0392b;">Remaining Payment Due</label>
+                            <label ng-if="dischargeSummary.balance_type === 'SETTLED'">Net Balance</label>
+                            <div style="font-size:16px;font-weight:700;"
+                                 ng-style="{'color': dischargeSummary.balance_type === 'PAYMENT_DUE' ? '#c0392b' : '#27ae60'}">
+                                {{dischargeSummary.summary_text}}
+                            </div>
+                        </div>
+                    </div>
+                    <div ng-if="!dischargeSummary.can_release_bed"
+                         style="padding:8px 12px;background:#fef9e7;border-left:4px solid #f39c12;font-size:12.5px;font-weight:600;color:#7d6608;">
+                        Bed release in Bed Management (To Discharge) is blocked until the net balance is settled (0.00) and cleared in Odoo.
+                    </div>
+                </div>
+            </div>
+
             <br><br><br><br>
             <div class="dispositionNotesWrap">
                 <label class="disposition-notes" for="dispositionNotes"><span class="label">{{

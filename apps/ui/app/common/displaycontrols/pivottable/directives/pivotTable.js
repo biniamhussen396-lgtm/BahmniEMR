@@ -25,6 +25,18 @@ angular.module('bahmni.common.displaycontrol.pivottable').directive('pivotTable'
                     return Bahmni.Common.Util.DateUtil.formatDateWithoutTime(startdate);
                 };
 
+                scope.getEthiopianDate = function (startdate) {
+                    if (!startdate) {
+                        return "";
+                    }
+                    var full = $filter('bahmniDate')(startdate);
+                    if (typeof full === 'string') {
+                        var match = full.match(/\(([^)]+)\)/);
+                        return match ? match[0] : "";
+                    }
+                    return "";
+                };
+
                 scope.getOnlyTime = function (startDate) {
                     return Bahmni.Common.Util.DateUtil.formatTime(startDate);
                 };
@@ -37,17 +49,20 @@ angular.module('bahmni.common.displaycontrol.pivottable').directive('pivotTable'
                     if (conceptName && conceptSetUiConfigService.getConfig()[conceptName] && conceptSetUiConfigService.getConfig()[conceptName].displayMonthAndYear == true) {
                         return Bahmni.Common.Util.DateUtil.getDateInMonthsAndYears(value);
                     }
-                    const number = Number.parseFloat(value);
-                    return number ? number : scope.isLonger(value) ? value.substring(0, 10) + "..." : value;
+                    var strVal = (value !== null && value !== undefined) ? String(value).trim() : '';
+                    if (/^-?\d+(\.\d+)?$/.test(strVal)) {
+                        return Number.parseFloat(strVal);
+                    }
+                    return scope.isLonger(strVal) ? strVal.substring(0, 10) + "..." : value;
                 };
 
                 scope.scrollLeft = function () {
-                    $('table.pivot-table tbody').animate({
+                    element.find('table.pivot-table tbody').animate({
                         scrollLeft: 0});
                     return false;
                 };
                 scope.scrollRight = function () {
-                    $('table.pivot-table tbody').animate({
+                    element.find('table.pivot-table tbody').animate({
                         scrollLeft: tablescroll});
                     return false;
                 };
@@ -61,14 +76,15 @@ angular.module('bahmni.common.displaycontrol.pivottable').directive('pivotTable'
                 }
 
                 var checkIfPivotTableLoaded = $interval(function () {
-                    if ($('table.pivot-table tbody tr').length > 11) {
-                        $('table.pivot-table tbody').animate({
+                    var tbodyEl = element.find('table.pivot-table tbody');
+                    if (tbodyEl.find('tr').length > 11) {
+                        tbodyEl.animate({
                             scrollLeft: '20000px' }, 500);
-                        tablescroll = $('table.pivot-table tbody').scrollLeft();
+                        tablescroll = tbodyEl.scrollLeft();
                         clearInterval(checkIfPivotTableLoaded);
                     }
-                    else if ($('table.pivot-table tbody tr').length < 12) {
-                        $('.btn-scroll-right, .btn-scroll-left').attr("disabled", true);
+                    else if (tbodyEl.find('tr').length < 12) {
+                        element.find('.btn-scroll-right, .btn-scroll-left').attr("disabled", true);
                         clearInterval(checkIfPivotTableLoaded);
                     }
                 }, 1000, 2);
@@ -85,12 +101,43 @@ angular.module('bahmni.common.displaycontrol.pivottable').directive('pivotTable'
                             units: conceptDetail.units
                         };
                     });
-                    if (scope.config.obsConcepts) {
-                        concepts.sort(function (a, b) {
-                            const indexOfA = scope.config.obsConcepts.indexOf(a.name);
-                            const indexOfB = scope.config.obsConcepts.indexOf(b.name);
-                            return indexOfA - indexOfB;
+                    // Include any keys present in tabularData that were omitted from conceptDetails (e.g. nested concept sets)
+                    var existingKeys = {};
+                    concepts.forEach(function (c) {
+                        if (c.shortName) existingKeys[c.shortName] = true;
+                        if (c.name) existingKeys[c.name] = true;
+                    });
+                    _.forEach(response.data.tabularData || {}, function (rowMap) {
+                        _.forEach(rowMap || {}, function (val, key) {
+                            if (val && typeof val.value === 'string') {
+                                var vStr = val.value.trim();
+                                if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?$/.test(vStr)) {
+                                    val.value = $filter('bahmniDateTime')(vStr);
+                                } else if (/^\d{4}-\d{2}-\d{2}$/.test(vStr)) {
+                                    val.value = $filter('bahmniDate')(vStr);
+                                }
+                            }
+                            if (!existingKeys[key]) {
+                                existingKeys[key] = true;
+                                concepts.push({
+                                    name: key,
+                                    shortName: key
+                                });
+                            }
                         });
+                    });
+                    var orderList = scope.config.conceptOrder || scope.config.obsConcepts;
+                    if (orderList && orderList.length > 0) {
+                        var getOrderIdx = function (c) {
+                            var idx = orderList.indexOf(c.name);
+                            if (idx === -1 && c.shortName) {
+                                idx = orderList.indexOf(c.shortName);
+                            }
+                            return idx === -1 ? 999999 : idx;
+                        };
+                        concepts = concepts.map(function (c, i) { return { c: c, idx: getOrderIdx(c), orig: i }; })
+                            .sort(function (a, b) { return a.idx !== b.idx ? (a.idx - b.idx) : (a.orig - b.orig); })
+                            .map(function (x) { return x.c; });
                     }
                     var tabluarDataInAscOrderByDate = _(response.data.tabularData).toPairs().sortBy(0).fromPairs().value();
                     scope.result = {concepts: concepts, tabularData: tabluarDataInAscOrderByDate};

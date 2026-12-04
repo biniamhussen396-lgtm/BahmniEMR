@@ -1,21 +1,177 @@
-<div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
-
-<div ng-if="!loading">
-    <h2><i class="fa fa-pills"></i> Drug Sync</h2>
-    <p class="text-muted">Sync drug/item catalog from Dagu to OpenMRS</p>
-
-    <div class="card">
-        <div class="card-header">Drug Catalog Sync</div>
-        <div class="card-body">
-            <p>Fetch the drug/item catalog from Dagu and create missing concepts/drugs in OpenMRS.</p>
-            <button class="btn btn-primary" ng-click="syncDrugs()" ng-disabled="syncing">
-                <i class="fa fa-refresh" ng-class="{'fa-spin': syncing}"></i> Sync Drug Catalog
+<div class="drug-sync-page">
+    <div class="cfg-header-row">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-flask"></i> Drug Catalog Sync</h2>
+            <p class="text-muted" style="margin: 0;">Compare and sync Dagu (eAPTs) medications with OpenMRS, and review items not in Dagu</p>
+        </div>
+        <div class="cfg-status-pills">
+            <button type="button" class="btn btn-sm btn-default" ng-click="refreshCatalog()" ng-disabled="loadingCatalog">
+                <i class="fa fa-refresh" ng-class="{'fa-spin': loadingCatalog}"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" ng-click="syncDrugs()" ng-disabled="syncing || loadingCatalog">
+                <i class="fa" ng-class="{'fa-spinner fa-spin': syncing, 'fa-cloud-download': !syncing}"></i>
+                {{syncing ? 'Syncing...' : 'Sync Missing Drugs (' + summary.pendingSyncCount + ')'}}
             </button>
         </div>
     </div>
 
-    <div class="alert" ng-if="syncResult" ng-class="{'alert-success': syncResult.success, 'alert-danger': !syncResult.success}">
-        <strong>{{syncResult.success ? 'Success!' : 'Error!'}}</strong> {{syncResult.message}}
-        <pre ng-if="syncResult.data" style="margin-top: 10px; max-height: 200px; overflow: auto;">{{syncResult.data | json}}</pre>
+    <div ng-if="catalogError" class="alert alert-warning" style="margin-top: 14px;">
+        <i class="fa fa-exclamation-triangle"></i> {{catalogError}}
+        <a ui-sref="daguApi" class="btn btn-xs btn-primary" style="margin-left: 8px;">Check Dagu API</a>
+    </div>
+
+    <div class="alert" ng-if="syncResult" ng-class="{'alert-success': syncResult.success, 'alert-danger': !syncResult.success}" style="margin-top: 14px;">
+        <strong>{{syncResult.success ? 'Success!' : 'Notice:'}}</strong> {{syncResult.message}}
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="row" style="margin-top: 16px;">
+        <div class="col-xs-6 col-sm-3">
+            <div class="card stat-card" style="cursor: pointer; border-top: 3px solid #337ab7;" ng-click="setFilter('all')">
+                <div class="stat-value">{{summary.daguCount}}</div>
+                <div class="stat-label">Dagu Items</div>
+            </div>
+        </div>
+        <div class="col-xs-6 col-sm-3">
+            <div class="card stat-card" style="cursor: pointer; border-top: 3px solid #0CC27E;" ng-click="setFilter('synced')">
+                <div class="stat-value" style="color: #0CC27E;">{{summary.syncedCount}}</div>
+                <div class="stat-label">Synced in Both</div>
+            </div>
+        </div>
+        <div class="col-xs-6 col-sm-3">
+            <div class="card stat-card" style="cursor: pointer; border-top: 3px solid #1CBCD8;" ng-click="setFilter('pending')">
+                <div class="stat-value" style="color: #1CBCD8;">{{summary.pendingSyncCount}}</div>
+                <div class="stat-label">Pending to OpenMRS</div>
+            </div>
+        </div>
+        <div class="col-xs-6 col-sm-3">
+            <div class="card stat-card" style="cursor: pointer; border-top: 3px solid #ea580c;" ng-click="setFilter('notInDagu')">
+                <div class="stat-value" style="color: #ea580c;">{{summary.notInDaguCount}}</div>
+                <div class="stat-label">Not in Dagu (EMR Only)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinical Tip Banner -->
+    <div class="alert alert-info" style="padding: 10px 14px; font-size: 13px; margin-bottom: 16px;">
+        <i class="fa fa-exclamation-triangle" style="color: #ea580c;"></i>
+        <strong>Consultation Dispensing Indicator:</strong> Any OpenMRS medication in the <strong>Not in Dagu</strong> list ({{summary.notInDaguCount}} drugs) automatically displays an orange <strong>Not in Dagu</strong> warning icon in the Clinical Consultation &rarr; Medications tab.
+    </div>
+
+    <!-- Catalog Table Card -->
+    <div class="card">
+        <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <button type="button" class="btn btn-xs" ng-class="{'btn-primary': activeFilter === 'all', 'btn-default': activeFilter !== 'all'}" ng-click="setFilter('all')">
+                    All Dagu ({{daguItems.length}})
+                </button>
+                <button type="button" class="btn btn-xs" ng-class="{'btn-info': activeFilter === 'pending', 'btn-default': activeFilter !== 'pending'}" ng-click="setFilter('pending')">
+                    Pending Sync ({{summary.pendingSyncCount}})
+                </button>
+                <button type="button" class="btn btn-xs" ng-class="{'btn-success': activeFilter === 'synced', 'btn-default': activeFilter !== 'synced'}" ng-click="setFilter('synced')">
+                    Synced ({{summary.syncedCount}})
+                </button>
+                <button type="button" class="btn btn-xs" ng-class="{'btn-warning': activeFilter === 'notInDagu', 'btn-default': activeFilter !== 'notInDagu'}" ng-click="setFilter('notInDagu')">
+                    <i class="fa fa-exclamation-triangle"></i> Not in Dagu ({{summary.notInDaguCount}})
+                </button>
+            </div>
+            <div style="flex: 1; max-width: 300px; min-width: 190px;">
+                <input type="text" class="form-control input-sm" ng-model="searchQuery" placeholder="Search drug, generic, or UUID...">
+            </div>
+        </div>
+
+        <div class="card-body" style="padding: 0;">
+            <div ng-if="loadingCatalog" class="loading" style="padding: 30px;">
+                <i class="fa fa-spinner fa-spin"></i> Comparing Dagu &amp; OpenMRS drug catalogs...
+            </div>
+
+            <div ng-if="!loadingCatalog && filteredRows().length === 0" class="text-muted" style="padding: 25px; text-align: center;">
+                No medications match the selected filter.
+            </div>
+
+            <!-- Table for Dagu Items (all / pending / synced) -->
+            <div class="table-responsive" ng-if="!loadingCatalog && activeFilter !== 'notInDagu' && filteredRows().length > 0" style="max-height: 480px; overflow-y: auto;">
+                <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                    <thead>
+                        <tr>
+                            <th>Dagu Product &amp; Generic Name</th>
+                            <th style="width: 150px;">Form / Unit</th>
+                            <th style="width: 150px;">OpenMRS Status</th>
+                            <th style="width: 110px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="item in filteredRows()">
+                            <td>
+                                <div style="font-weight: 600; color: #1e293b;">
+                                    {{item.productName}}
+                                    <span ng-if="item.itemType === 'Supply / Consumable'" class="label label-default" style="font-size: 10px; margin-left: 6px; background: #64748b;">Supply</span>
+                                    <span ng-if="item.itemType === 'Drug'" class="label label-primary" style="font-size: 10px; margin-left: 6px;">Drug</span>
+                                </div>
+                                <div style="font-size: 12px; color: #475569;">Generic: {{item.genericName || 'N/A'}}</div>
+                                <div style="font-size: 11px; color: #94a3b8; word-break: break-all;"><code>{{item.itemUuid}}</code></div>
+                            </td>
+                            <td style="vertical-align: middle; font-size: 12px;">
+                                <div>{{item.dosage || 'N/A'}}</div>
+                                <div class="text-muted">{{item.strength}} {{item.unit}}</div>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <span ng-if="item.inOpenMrs" class="label label-success">
+                                    <i class="fa fa-check-circle"></i> Synced ({{item.matchType}})
+                                </span>
+                                <span ng-if="!item.inOpenMrs" class="label label-info">
+                                    <i class="fa fa-clock-o"></i> Not in OpenMRS
+                                </span>
+                            </td>
+                            <td style="vertical-align: middle; text-align: right;">
+                                <span ng-if="item.inOpenMrs" class="text-success" style="font-size: 12px;"><i class="fa fa-check"></i> Ready</span>
+                                <button type="button" ng-if="!item.inOpenMrs" class="btn btn-xs btn-primary"
+                                        ng-disabled="syncingUuid === item.itemUuid || syncing"
+                                        ng-click="syncSingleItem(item)">
+                                    <i class="fa" ng-class="{'fa-spinner fa-spin': syncingUuid === item.itemUuid, 'fa-plus': syncingUuid !== item.itemUuid}"></i>
+                                    {{syncingUuid === item.itemUuid ? 'Syncing' : 'Sync'}}
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table for OpenMRS-Only Drugs (Not in Dagu) -->
+            <div class="table-responsive" ng-if="!loadingCatalog && activeFilter === 'notInDagu' && filteredRows().length > 0" style="max-height: 480px; overflow-y: auto;">
+                <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                    <thead>
+                        <tr>
+                            <th>OpenMRS Drug Name</th>
+                            <th style="width: 170px;">Dosage Form</th>
+                            <th style="width: 170px;">Dagu Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="d in filteredRows() | limitTo:250">
+                            <td>
+                                <div style="font-weight: 600; color: #1e293b;">
+                                    <i class="fa fa-exclamation-triangle" style="color: #ea580c; margin-right: 5px;" title="Not in Dagu eAPTs list"></i>
+                                    {{d.name}}
+                                </div>
+                                <div style="font-size: 11px; color: #64748b;" ng-if="d.conceptName">Concept: {{d.conceptName}}</div>
+                                <div style="font-size: 11px; color: #94a3b8; word-break: break-all;"><code>{{d.uuid}}</code></div>
+                            </td>
+                            <td style="vertical-align: middle; font-size: 12px;">
+                                {{d.dosageForm || 'N/A'}} <span ng-if="d.strength" class="text-muted">({{d.strength}})</span>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <span class="label label-warning" style="background-color: #ea580c;">
+                                    <i class="fa fa-exclamation-triangle"></i> Not in Dagu List
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div ng-if="filteredRows().length > 250" class="text-muted" style="padding: 8px 14px; font-size: 12px;">
+                    Showing first 250 of {{filteredRows().length}} drugs. Use the search box above to narrow results.
+                </div>
+            </div>
+        </div>
     </div>
 </div>

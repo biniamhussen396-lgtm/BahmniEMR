@@ -355,6 +355,131 @@ Bahmni.Common.Util.DateUtil = {
     },
     getWeekEndDate: function (weekStartDate) {
         return moment(weekStartDate).add(6, 'days').toDate();
+    },
+
+    parseTimeMinutes: function (timeVal) {
+        if (!timeVal) {
+            return null;
+        }
+        if (timeVal instanceof Date) {
+            return isNaN(timeVal.getTime()) ? null : (timeVal.getHours() * 60 + timeVal.getMinutes());
+        }
+        if (typeof timeVal === 'string') {
+            var m = timeVal.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(am|pm))?$/i);
+            if (m) {
+                var h = parseInt(m[1], 10);
+                var min = parseInt(m[2], 10);
+                var mer = m[3] ? m[3].toLowerCase() : null;
+                if (mer === 'pm' && h < 12) h += 12;
+                if (mer === 'am' && h === 12) h = 0;
+                if (h >= 0 && h <= 23 && min >= 0 && min <= 59) {
+                    return h * 60 + min;
+                }
+            }
+        }
+        return null;
+    },
+
+    formatTimeHHmm: function (timeVal) {
+        var mins = this.parseTimeMinutes(timeVal);
+        if (mins === null) {
+            return "";
+        }
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        return (h < 10 ? '0' + h : '' + h) + ':' + (m < 10 ? '0' + m : '' + m);
+    },
+
+    hasDateTimeRange: function (range) {
+        return !!(range && (range.fromDate || range.toDate || range.fromTime || range.toTime));
+    },
+
+    toTimestampMs: function (ts) {
+        if (ts === null || ts === undefined || ts === '') {
+            return null;
+        }
+        if (typeof ts === 'number') {
+            return isFinite(ts) ? ts : null;
+        }
+        if (ts instanceof Date) {
+            return isNaN(ts.getTime()) ? null : ts.getTime();
+        }
+        if (typeof ts === 'string' && /^\d{10,13}$/.test(ts.trim())) {
+            var num = Number(ts.trim());
+            return isFinite(num) ? num : null;
+        }
+        if (typeof moment !== 'undefined') {
+            var m = moment(ts);
+            if (m.isValid()) {
+                return m.valueOf();
+            }
+        }
+        var d = new Date(ts);
+        return isNaN(d.getTime()) ? null : d.getTime();
+    },
+
+    isTimestampInRange: function (ts, range) {
+        if (!this.hasDateTimeRange(range)) {
+            return true;
+        }
+        var t = this.toTimestampMs(ts);
+        if (t === null) {
+            return false;
+        }
+        var parseLocalDay = function (val) {
+            if (!val) return null;
+            if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+            var d = new Date(val);
+            return isNaN(d.getTime()) ? null : d;
+        };
+        var fromD = parseLocalDay(range.fromDate);
+        var toD = parseLocalDay(range.toDate);
+        var fromMin = this.parseTimeMinutes(range.fromTime);
+        var toMin = this.parseTimeMinutes(range.toTime);
+
+        if (fromD) {
+            var startMs = new Date(
+                fromD.getFullYear(), fromD.getMonth(), fromD.getDate(),
+                fromMin !== null ? Math.floor(fromMin / 60) : 0,
+                fromMin !== null ? fromMin % 60 : 0, 0, 0
+            ).getTime();
+            if (t < startMs) {
+                return false;
+            }
+        }
+        if (toD) {
+            var endMs = new Date(
+                toD.getFullYear(), toD.getMonth(), toD.getDate(),
+                toMin !== null ? Math.floor(toMin / 60) : 23,
+                toMin !== null ? toMin % 60 : 59, 59, 999
+            ).getTime();
+            if (t > endMs) {
+                return false;
+            }
+        }
+
+        var obsDate = new Date(t);
+        var obsMin = obsDate.getHours() * 60 + obsDate.getMinutes();
+
+        if (!fromD && !toD) {
+            if (fromMin !== null && toMin !== null) {
+                return fromMin <= toMin ? (obsMin >= fromMin && obsMin <= toMin) : (obsMin >= fromMin || obsMin <= toMin);
+            }
+            if (fromMin !== null) {
+                return obsMin >= fromMin;
+            }
+            if (toMin !== null) {
+                return obsMin <= toMin;
+            }
+        } else if (fromD && !toD && toMin !== null) {
+            if (fromMin !== null) {
+                return fromMin <= toMin ? (obsMin >= fromMin && obsMin <= toMin) : (obsMin >= fromMin || obsMin <= toMin);
+            }
+            return obsMin <= toMin;
+        } else if (!fromD && toD && fromMin !== null) {
+            return obsMin >= fromMin;
+        }
+        return true;
     }
 };
 // Automatically synchronize DateUtil with server date and time on load

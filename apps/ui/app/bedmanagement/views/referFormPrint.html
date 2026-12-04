@@ -1,14 +1,18 @@
 <style>
     @page {
         size: A4 portrait;
-        margin: 6mm 8mm;
+        margin: 7mm 9mm;
     }
     @media print {
         html, body {
             margin: 0 !important;
             padding: 0 !important;
+            width: 100% !important;
+            height: 279mm !important;
+            max-height: 279mm !important;
+            overflow: hidden !important;
             background: #fff !important;
-            font-size: 9.5px !important;
+            font-size: 10px !important;
             color: #000 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -23,17 +27,27 @@
             display: none !important;
         }
         .print-page-container {
-            position: relative !important;
+            position: fixed !important;
             left: 0 !important;
             top: 0 !important;
+            right: 0 !important;
             width: 100% !important;
-            max-width: 194mm !important;
+            max-width: 192mm !important;
+            height: 278mm !important;
+            min-height: 278mm !important;
+            max-height: 279mm !important;
             margin: 0 auto !important;
             padding: 0 !important;
             box-shadow: none !important;
             border: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
             page-break-after: avoid !important;
+            break-after: avoid !important;
             page-break-inside: avoid !important;
+            break-inside: avoid !important;
         }
     }
 
@@ -44,7 +58,7 @@
         background: #eef1f5;
         font-size: 10.5px;
         color: #111;
-        line-height: 1.25;
+        line-height: 1.28;
     }
 
     .no-print {
@@ -74,12 +88,43 @@
 
     .print-page-container {
         width: 210mm;
+        min-height: 292mm;
         box-sizing: border-box;
         margin: 12px auto;
         background: #fff;
-        padding: 8mm 10mm;
+        padding: 7mm 9mm;
         box-shadow: 0 2px 16px rgba(0,0,0,0.12);
         color: #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .ref-top-section {
+        flex-shrink: 0;
+    }
+    .ref-clinical-section {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: 4px 0;
+        gap: 4px;
+    }
+    .ref-sec-block {
+        display: flex;
+        flex-direction: column;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    .ref-sec-block.ref-grow {
+        flex: 1 1 auto;
+    }
+    .ref-sec-block.ref-grow .content-box {
+        flex: 1 1 auto;
+        min-height: 26px;
+    }
+    .ref-bottom-section {
+        flex-shrink: 0;
     }
 
     /* Header styling */
@@ -185,8 +230,8 @@
     /* Form Info Grids */
     .info-grid {
         display: flex;
-        flex-wrap: nowrap;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 3px 10px;
         margin: 3px 0;
         align-items: baseline;
     }
@@ -203,16 +248,17 @@
         white-space: nowrap;
         text-transform: uppercase;
         letter-spacing: 0.2px;
+        flex-shrink: 0;
     }
     .info-val {
         border-bottom: 1px solid #444;
-        flex: 1;
-        min-width: 30px;
+        flex: 1 1 auto;
+        min-width: 24px;
         padding: 0 4px;
         font-size: 10.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
+        overflow: visible;
     }
     .info-val.strong {
         font-weight: 700;
@@ -266,10 +312,13 @@
     .vital-val {
         border-bottom: 1px solid #444;
         flex: 1;
+        min-width: 0;
         padding: 0 2px;
         font-size: 10px;
         font-weight: 600;
         text-align: center;
+        white-space: normal;
+        word-break: break-word;
     }
 
     /* Yes/No groups */
@@ -314,8 +363,9 @@
     }
     .sig-grid {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
-        gap: 8px;
+        gap: 3px 10px;
         font-size: 10px;
     }
     .sig-cell {
@@ -329,16 +379,17 @@
         color: #333;
         white-space: nowrap;
         font-weight: 500;
+        flex-shrink: 0;
     }
     .sig-val {
         border-bottom: 1px solid #000;
-        flex: 1;
-        min-width: 40px;
+        flex: 1 1 auto;
+        min-width: 30px;
         padding: 0 4px;
         font-size: 10px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
+        overflow: visible;
     }
     .sig-val.strong {
         font-weight: 700;
@@ -369,141 +420,162 @@
 </div>
 
 <div class="print-page-container">
-    <!-- Header -->
-    <div class="form-title-section">
-        <div class="form-title-row">
-            <img ng-src="{{facilityLogo || '/bahmni_config/openmrs/apps/home/logo.png'}}" alt="Logo">
-            <div class="form-title-text">
-                <h1>AMHARA NATIONAL REGIONAL STATE HEALTH BUREAU</h1>
-                <div class="facility-name">{{facilityName}}</div>
+    <div class="ref-top-section">
+        <!-- Header -->
+        <div class="form-title-section">
+            <div class="form-title-row">
+                <img ng-src="{{facilityLogo || '/bahmni_config/openmrs/apps/home/logo.png'}}" alt="Logo">
+                <div class="form-title-text">
+                    <h1>AMHARA NATIONAL REGIONAL STATE HEALTH BUREAU</h1>
+                    <div class="facility-name">{{facilityName}}</div>
+                </div>
+            </div>
+            <h2>PATIENT REFERRAL SLIP</h2>
+        </div>
+
+        <!-- Top Bar: Condition & Referral Identifiers -->
+        <div class="top-bar">
+            <div class="condition-boxes">
+                <span class="condition-item">
+                    <span class="checkbox-box"><span ng-if="patientCondition === 'Critical'">&#10003;</span></span> Critical
+                </span>
+                <span class="condition-item">
+                    <span class="checkbox-box"><span ng-if="patientCondition === 'Emergency'">&#10003;</span></span> Emergency
+                </span>
+                <span class="condition-item">
+                    <span class="checkbox-box"><span ng-if="patientCondition === 'Stable'">&#10003;</span></span> Stable
+                </span>
+            </div>
+            <div class="ref-meta">
+                <div>Ref. No. <span class="meta-line">&nbsp;</span></div>
+                <div>MRN <span class="meta-line" style="font-weight:700;">{{patientIdentifier || patient.identifier || '—'}}</span></div>
+                <div>Date <span class="meta-line">{{ethiopianReferralDate || ethiopianCurrentDate}}</span></div>
             </div>
         </div>
-        <h2>PATIENT REFERRAL SLIP</h2>
-    </div>
 
-    <!-- Top Bar: Condition & Referral Identifiers -->
-    <div class="top-bar">
-        <div class="condition-boxes">
-            <span class="condition-item">
-                <span class="checkbox-box"><span ng-if="patientCondition === 'Critical'">&#10003;</span></span> Critical
-            </span>
-            <span class="condition-item">
-                <span class="checkbox-box"><span ng-if="patientCondition === 'Emergency'">&#10003;</span></span> Emergency
-            </span>
-            <span class="condition-item">
-                <span class="checkbox-box"><span ng-if="patientCondition === 'Stable'">&#10003;</span></span> Stable
-            </span>
+        <!-- Facility & Destination Row -->
+        <div class="info-grid">
+            <div class="info-cell" style="flex: 1.2 1 auto;">
+                <span class="info-label">TO:</span>
+                <span class="info-val strong">{{referredTo || '—'}}</span>
+            </div>
+            <div class="info-cell" style="flex: 1.5 1 auto;">
+                <span class="info-label">Hospital/Health Center:</span>
+                <span class="info-val">{{referralDepartment || referredTo || '—'}}</span>
+            </div>
+            <div class="info-cell" style="flex: 1.2 1 auto;">
+                <span class="info-label">Department:</span>
+                <span class="info-val">{{referralDept || referralDepartment || '—'}}</span>
+            </div>
+            <div class="info-cell" style="flex: 1.4 1 auto;" ng-if="referralLocation">
+                <span class="info-label">Location:</span>
+                <span class="info-val strong">{{referralLocation}}</span>
+            </div>
         </div>
-        <div class="ref-meta">
-            <div>Ref. No. <span class="meta-line">&nbsp;</span></div>
-            <div>MRN <span class="meta-line" style="font-weight:700;">{{patientIdentifier || patient.identifier || '—'}}</span></div>
-            <div>Date <span class="meta-line">{{ethiopianReferralDate || ethiopianCurrentDate}}</span></div>
-        </div>
-    </div>
 
-    <!-- Facility & Destination Row -->
-    <div class="info-grid">
-        <div class="info-cell" style="flex: 2;">
-            <span class="info-label">TO:</span>
-            <span class="info-val strong">{{referredTo || '____________________'}}</span>
-        </div>
-        <div class="info-cell" style="flex: 2.5;">
-            <span class="info-label">Hospital/Health Center:</span>
-            <span class="info-val">{{referralDepartment || referredTo || '____________________'}}</span>
-        </div>
-        <div class="info-cell" style="flex: 1.5;">
-            <span class="info-label">Department:</span>
-            <span class="info-val">{{referralDept || referralDepartment || '__________'}}</span>
-        </div>
-        <div class="info-cell" style="flex: 1.2;" ng-if="referralLocation">
-            <span class="info-label">Location:</span>
-            <span class="info-val">{{referralLocation}}</span>
-        </div>
-    </div>
-
-    <!-- Patient Demographics Row (Full Name: First + Middle + Last) -->
-    <div class="info-grid">
-        <div class="info-cell" style="flex: 3;">
-            <span class="info-label">Patient Name:</span>
-            <span class="info-val strong">{{patientFullName || patient.name || '—'}}</span>
-        </div>
-        <div class="info-cell" style="flex: 1;">
-            <span class="info-label">Sex:</span>
-            <span class="info-val">{{patientSex || (patient.gender === 'M' ? 'Male' : (patient.gender === 'F' ? 'Female' : (patient.gender || '—')))}}</span>
-        </div>
-        <div class="info-cell" style="flex: 0.8;">
-            <span class="info-label">Age:</span>
-            <span class="info-val">{{(patientAge !== undefined && patientAge !== null && patientAge !== '') ? patientAge : ((patient.age !== undefined && patient.age !== null && patient.age !== '') ? patient.age : '—')}}</span>
-        </div>
-        <div class="info-cell" style="flex: 1.4;">
-            <span class="info-label">Woreda:</span>
-            <span class="info-val">{{woreda || '—'}}</span>
-        </div>
-        <div class="info-cell" style="flex: 1.2;">
-            <span class="info-label">Kebele:</span>
-            <span class="info-val">{{kebele || '—'}}</span>
+        <!-- Patient Demographics Row (Full Name: First + Middle + Last) -->
+        <div class="info-grid">
+            <div class="info-cell" style="flex: 2.4 1 auto;">
+                <span class="info-label">Patient Name:</span>
+                <span class="info-val strong">{{patientFullName || patient.name || '—'}}</span>
+            </div>
+            <div class="info-cell" style="flex: 0.8 1 auto;">
+                <span class="info-label">Sex:</span>
+                <span class="info-val">{{patientSex || (patient.gender === 'M' ? 'Male' : (patient.gender === 'F' ? 'Female' : (patient.gender || '—')))}}</span>
+            </div>
+            <div class="info-cell" style="flex: 0.6 1 auto;">
+                <span class="info-label">Age:</span>
+                <span class="info-val">{{(patientAge !== undefined && patientAge !== null && patientAge !== '') ? patientAge : ((patient.age !== undefined && patient.age !== null && patient.age !== '') ? patient.age : '—')}}</span>
+            </div>
+            <div class="info-cell" style="flex: 1.1 1 auto;">
+                <span class="info-label">Woreda:</span>
+                <span class="info-val">{{woreda || '—'}}</span>
+            </div>
+            <div class="info-cell" style="flex: 0.9 1 auto;">
+                <span class="info-label">Kebele:</span>
+                <span class="info-val">{{kebele || '—'}}</span>
+            </div>
         </div>
     </div>
 
-    <!-- Clinical Details Sections -->
-    <div class="section-label">Chief Complaint</div>
-    <div class="content-box">{{chiefComplaint || '—'}}</div>
+    <div class="ref-clinical-section">
+        <!-- Clinical Details Sections -->
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">Chief Complaint</div>
+            <div class="content-box">{{chiefComplaint || '—'}}</div>
+        </div>
 
-    <div class="section-label">History of Present Illness (HPI)</div>
-    <div class="content-box">{{historyOfPresentIllness || '—'}}</div>
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">History of Present Illness (HPI)</div>
+            <div class="content-box">{{historyOfPresentIllness || '—'}}</div>
+        </div>
 
-    <div class="section-label">Physical Examination (P/E)</div>
-    <div class="vitals-grid">
-        <div class="vital-item">
-            <label>BP:</label>
-            <span class="vital-val">{{systolicBP ? (systolicBP + '/' + diastolicBP + ' mmHg') : '—'}}</span>
+        <div class="ref-sec-block">
+            <div class="section-label">Physical Examination (P/E)</div>
+            <div class="vitals-grid">
+                <div class="vital-item">
+                    <label>BP:</label>
+                    <span class="vital-val">{{(systolicBP || diastolicBP) ? ((systolicBP || '—') + '/' + (diastolicBP || '—') + ' mmHg') : '—'}}</span>
+                </div>
+                <div class="vital-item">
+                    <label>PR:</label>
+                    <span class="vital-val">{{pulseRate ? (pulseRate + '/min') : '—'}}</span>
+                </div>
+                <div class="vital-item">
+                    <label>RR:</label>
+                    <span class="vital-val">{{respiratoryRate ? (respiratoryRate + '/min') : '—'}}</span>
+                </div>
+                <div class="vital-item">
+                    <label>Body T&deg;:</label>
+                    <span class="vital-val">{{bodyTemperature ? (bodyTemperature + ' °C') : '—'}}</span>
+                </div>
+                <div class="vital-item">
+                    <label>O<sub>2</sub> Sat:</label>
+                    <span class="vital-val">{{oxygenSaturation ? (oxygenSaturation + ' %') : '—'}}</span>
+                </div>
+                <div class="vital-item">
+                    <label>On Oxygen:</label>
+                    <span class="vital-val">{{onOxygen || '—'}}</span>
+                </div>
+            </div>
         </div>
-        <div class="vital-item">
-            <label>PR:</label>
-            <span class="vital-val">{{pulseRate ? (pulseRate + '/min') : '—'}}</span>
+
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">Lab Result</div>
+            <div class="content-box">{{labResult || '—'}}</div>
         </div>
-        <div class="vital-item">
-            <label>RR:</label>
-            <span class="vital-val">{{respiratoryRate ? (respiratoryRate + '/min') : '—'}}</span>
+
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">Diagnosis</div>
+            <div class="content-box">{{referralDiagnosis || '—'}}</div>
         </div>
-        <div class="vital-item">
-            <label>Body T&deg;:</label>
-            <span class="vital-val">{{bodyTemperature ? (bodyTemperature + ' °C') : '—'}}</span>
+
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">Treatment Given</div>
+            <div class="content-box">{{treatmentProvided || '—'}}</div>
         </div>
-        <div class="vital-item">
-            <label>O<sub>2</sub> Sat:</label>
-            <span class="vital-val">{{oxygenSaturation ? (oxygenSaturation + ' %') : '—'}}</span>
+
+        <div class="ref-sec-block ref-grow">
+            <div class="section-label">Reason of Referral</div>
+            <div class="content-box">{{reasonForReferral || '—'}}</div>
         </div>
-        <div class="vital-item">
-            <label>On Oxygen:</label>
-            <span class="vital-val">{{onOxygen || '—'}}</span>
+
+        <div class="ref-sec-block">
+            <div class="section-label">Additional Information</div>
+            <div class="yes-no-group">
+                <span class="condition-item">
+                    <span class="checkbox-box"><span ng-if="needAmbulance === 'Yes'">&#10003;</span></span> Need Ambulance?
+                </span>
+                <span class="condition-item">
+                    <span class="checkbox-box"><span ng-if="needEscorting === 'Yes'">&#10003;</span></span> Need Escorting Professionals?
+                </span>
+            </div>
         </div>
     </div>
 
-    <div class="section-label">Lab Result</div>
-    <div class="content-box">{{labResult || '—'}}</div>
-
-    <div class="section-label">Diagnosis</div>
-    <div class="content-box">{{referralDiagnosis || '—'}}</div>
-
-    <div class="section-label">Treatment Given</div>
-    <div class="content-box">{{treatmentProvided || '—'}}</div>
-
-    <div class="section-label">Reason of Referral</div>
-    <div class="content-box">{{reasonForReferral || '—'}}</div>
-
-    <div class="section-label">Additional Information</div>
-    <div class="yes-no-group">
-        <span class="condition-item">
-            <span class="checkbox-box"><span ng-if="needAmbulance === 'Yes'">&#10003;</span></span> Need Ambulance?
-        </span>
-        <span class="condition-item">
-            <span class="checkbox-box"><span ng-if="needEscorting === 'Yes'">&#10003;</span></span> Need Escorting Professionals?
-        </span>
-    </div>
-
-    <!-- Signatures & Approvals Section: 3 separate rows in required order -->
-    <div class="signature-container">
+    <div class="ref-bottom-section">
+        <!-- Signatures & Approvals Section: 3 separate rows in required order -->
+        <div class="signature-container">
         <!-- ROW 1: Senior Physician Approval -->
         <div class="signature-row-block">
             <div class="sig-row-header">
@@ -598,5 +670,6 @@
     <div class="print-footer">
         <div>{{facilityName}} Liaison Office <span ng-if="facilityPhone">&nbsp;|&nbsp; <span class="phone">{{facilityPhone}}</span></span></div>
         <div><em>We Appreciate your Feedback</em></div>
+    </div>
     </div>
 </div>

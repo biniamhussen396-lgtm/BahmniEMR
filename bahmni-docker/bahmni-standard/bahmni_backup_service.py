@@ -5937,6 +5937,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
         elif path in ("/api/payment-config", "/payment-config"):
             self._send_json(200, load_payment_config())
 
+        elif path in ("/api/odoo-patient-sync/duplicates", "/odoo-patient-sync/duplicates"):
+            try:
+                import odoo_patient_sync_resolver as opsr
+                self._send_json(200, opsr.scan_duplicates())
+            except Exception as e:
+                log(f"Error scanning duplicate Odoo partners: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
         elif path in ("/api/medication-dropdowns", "/medication-dropdowns"):
             try:
                 self._send_json(200, load_medication_dropdown_config())
@@ -6510,6 +6518,43 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, result)
             except Exception as e:
                 log(f"Error verifying payment in Odoo: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/odoo-patient-sync/diagnose", "/odoo-patient-sync/diagnose"):
+            try:
+                import odoo_patient_sync_resolver as opsr
+                ident = payload.get("identifier") or payload.get("mrn") or ""
+                self._send_json(200, opsr.diagnose_patient(ident))
+            except ValueError as e:
+                self._send_json(400, {"success": False, "error": str(e)})
+            except Exception as e:
+                log(f"Error diagnosing Odoo patient sync: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/odoo-patient-sync/fix", "/odoo-patient-sync/fix"):
+            try:
+                import odoo_patient_sync_resolver as opsr
+                ident = payload.get("identifier") or payload.get("mrn") or ""
+                result = opsr.fix_patient(
+                    ident,
+                    ensure_patient_fn=_ensure_patient_in_odoo,
+                    fetch_encounter_fn=_fetch_openmrs_encounter,
+                    get_session_fn=_get_odoo_session,
+                    replay_fn=_replay_failed_encounter_to_odoo,
+                )
+                self._send_json(200, result)
+            except ValueError as e:
+                self._send_json(400, {"success": False, "error": str(e)})
+            except Exception as e:
+                log(f"Error fixing Odoo patient sync: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/odoo-patient-sync/fix-all", "/odoo-patient-sync/fix-all"):
+            try:
+                import odoo_patient_sync_resolver as opsr
+                self._send_json(200, opsr.fix_all_duplicates())
+            except Exception as e:
+                log(f"Error fixing all duplicate Odoo partners: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/medication-dropdowns", "/medication-dropdowns"):

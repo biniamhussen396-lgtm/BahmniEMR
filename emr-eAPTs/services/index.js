@@ -1,209 +1,416 @@
+const fs = require('fs');
+const path = require('path');
 const winston = require('winston');
 const emr = require('../modules/emr');
 const eapts = require('../modules/eapts');
 const mapping = require('../modules/mapping');
 const logger = require('../modules/logger');
-const { checkOrdersExist, updatePatientPaymentType, updatePatientBillingInfo, findPatientByCardNumber } = require('../modules/daguDb');
+const daguClient = require('../modules/daguClient');
+const mappingSync = require('../services/mappingSync');
+const syncLogger = require('../modules/syncLogger');
+const { checkOrdersExist, updatePatientBillingInfo } = require('../modules/daguDb');
 const { getPatientPaymentType } = require('../modules/emr');
 
-var emrResponse;
-var mappingResponse;
+const LEDGER_FILE = path.resolve(__dirname, '../sent-prescriptions.json');
+const MAX_LEDGER = 150;
+let batchSyncInProgress = false;
+let mappingsBootstrapped = false;
+
+function loadLedger() {
+  try {
+    if (fs.existsSync(LEDGER_FILE)) {
+      const data = JSON.parse(fs.readFileSync(LEDGER_FILE, 'utf8'));
+      if (Array.isArray(data)) return data;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveLedger(list) {
+  try {
+    fs.writeFileSync(LEDGER_FILE, JSON.stringify(list.slice(0, MAX_LEDGER), null, 2));
+  } catch (e) {}
+}
+
+function recordLedgerEntry(entry) {
+  const list = loadLedger();
+  const idx = list.findIndex(x => x.encounterUuid === entry.encounterUuid && x.orderNumbersKey === entry.orderNumbersKey);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...entry };
+  } else {
+    list.unshift(entry);
+  }
+  saveLedger(list);
+}
+
+function getDaguPrescriptionUrl() {
+  const cfg = daguClient.getConfig();
+  const base = (cfg.apiUrl || process.env.DaguApiUrl || '').replace(/\/+$/, '');
+  if (base) return `${base}/api/Patient/EMRPrescription`;
+  return process.env.EaptsURL || 'http://host.docker.internal:5133/api/Patient/EMRPrescription';
+}
+
+async function ensureDaguMappingsSeeded() {
+  if (mappingsBootstrapped) return;
+  try {
+    await mappingSync.syncMappingsToDagu(false);
+    mappingsBootstrapped = true;
+  } catch (e) {
+    winston.warn('Initial mapping sync deferred: ' + e.message);
+  }
+}
+
+function stripMeta(payload) {
+  const clean = { ...payload };
+  delete clean._meta;
+  return clean;
+}
+
+async function postOnePrescription(mappedItem, force = false) {
+  const meta = mappedItem._meta || {};
+  const cleanPayload = stripMeta(mappedItem);
+  const eaptsUrl = getDaguPrescriptionUrl();
+  const orderNums = (cleanPayload.prescriptionDetails || []).map(d => String(d.orderNumber));
+  const orderNumbersKey = orderNums.join(',');
+
+  if (orderNums.length === 0) {
+    return {
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbers: orderNums,
+      success: false,
+      skipped: true,
+      error: 'No valid drug orders with Dagu item UUID in encounter'
+    };
+  }
+
+  // Idempotency guard via local ledger + Dagu DB (if reachable)
+  if (!force) {
+    const ledger = loadLedger();
+    const alreadySent = ledger.find(x =>
+      x.encounterUuid === cleanPayload.rowGuid &&
+      x.orderNumbersKey === orderNumbersKey &&
+      x.status === 'sent'
+    );
+    if (alreadySent) {
+      return {
+        encounterUuid: cleanPayload.rowGuid,
+        orderNumbers: orderNums,
+        institutionId: cleanPayload.institutionId,
+        dispensingUnit: meta.dispensingUnitName,
+        prescriptionId: alreadySent.prescriptionId,
+        success: true,
+        skipped: true,
+        message: 'Already sent to Dagu'
+      };
+    }
+
+    const existingOrders = await checkOrdersExist(orderNums, cleanPayload.institutionId);
+    if (existingOrders.length >= orderNums.length && existingOrders.length > 0) {
+      return {
+        encounterUuid: cleanPayload.rowGuid,
+        orderNumbers: orderNums,
+        institutionId: cleanPayload.institutionId,
+        dispensingUnit: meta.dispensingUnitName,
+        success: true,
+        skipped: true,
+        message: 'Already active in Dagu'
+      };
+    }
+  }
+
+  try {
+    let eaptsResponse = await eapts.post(eaptsUrl, cleanPayload);
+
+    // If Dagu returned 500, re-push all mappings once in case Dagu DB had unpushed mappings and retry
+    if (eaptsResponse.statusCode === 500) {
+      winston.warn('Dagu returned 500 on EMRPrescription, ensuring mappings synced & retrying once...');
+      await mappingSync.syncMappingsToDagu(true);
+      eaptsResponse = await eapts.post(eaptsUrl, cleanPayload);
+    }
+
+    const respBody = typeof eaptsResponse.body === 'string'
+      ? (() => { try { return JSON.parse(eaptsResponse.body); } catch (e) { return { raw: eaptsResponse.body }; } })()
+      : eaptsResponse.body;
+
+    if (eaptsResponse.statusCode === 200 && respBody && (respBody.result === undefined || respBody.result === 0)) {
+      const prescriptionId = respBody.model && respBody.model.id;
+      const patientId = respBody.model && respBody.model.patientId;
+      const patientRowGuid = cleanPayload.patient && cleanPayload.patient.rowGuid;
+
+      if (patientId && patientRowGuid) {
+        try {
+          const billingInfo = await getPatientPaymentType(patientRowGuid);
+          const sponsorId = await require('../modules/daguDb').resolveSponsorId(billingInfo.creditCompanyUuid);
+          await updatePatientBillingInfo(patientId, billingInfo.paymentTypeUuid, sponsorId, billingInfo.referenceNumber);
+        } catch (updateErr) {
+          winston.debug('Optional billing DB update skipped: ' + updateErr.message);
+        }
+      }
+
+      recordLedgerEntry({
+        encounterUuid: cleanPayload.rowGuid,
+        orderNumbersKey,
+        orderNumbers: orderNums,
+        patientName: meta.patientName || `${cleanPayload.patient.firstName} ${cleanPayload.patient.lastName}`.trim(),
+        cardNumber: meta.cardNumber || cleanPayload.patient.cardNumber,
+        drugNames: meta.drugNames || [],
+        institutionId: cleanPayload.institutionId,
+        dispensingUnit: meta.dispensingUnitName,
+        prescriptionId: prescriptionId || null,
+        prescriptionStatus: (respBody.model && respBody.model.prescriptionStatus && respBody.model.prescriptionStatus.name) || 'Draft',
+        status: 'sent',
+        sentAt: new Date().toISOString(),
+        error: null
+      });
+      syncLogger.addEvent(
+        'prescription',
+        'success',
+        `Prescription #${orderNums.join(',')} for ${meta.cardNumber || cleanPayload.patient.cardNumber} sent to ${meta.dispensingUnitName} as Draft (Dagu ID: ${prescriptionId || 'OK'})`
+      );
+      return {
+        encounterUuid: cleanPayload.rowGuid,
+        orderNumbers: orderNums,
+        institutionId: cleanPayload.institutionId,
+        dispensingUnit: meta.dispensingUnitName,
+        prescriptionId,
+        success: true,
+        status: 'Draft',
+        message: respBody.message || 'Prescription created successfully'
+      };
+    }
+
+    const errMsg = (respBody && (respBody.message || respBody.raw)) || `HTTP ${eaptsResponse.statusCode}`;
+    recordLedgerEntry({
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbersKey,
+      orderNumbers: orderNums,
+      patientName: meta.patientName || `${cleanPayload.patient.firstName} ${cleanPayload.patient.lastName}`.trim(),
+      cardNumber: meta.cardNumber || cleanPayload.patient.cardNumber,
+      drugNames: meta.drugNames || [],
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      status: 'failed',
+      sentAt: new Date().toISOString(),
+      error: errMsg
+    });
+    syncLogger.addEvent('prescription', 'error', `Failed prescription #${orderNums.join(',')} -> ${errMsg}`);
+    return {
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbers: orderNums,
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      success: false,
+      error: errMsg
+    };
+  } catch (postError) {
+    recordLedgerEntry({
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbersKey,
+      orderNumbers: orderNums,
+      patientName: meta.patientName || '',
+      cardNumber: meta.cardNumber || '',
+      drugNames: meta.drugNames || [],
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      status: 'failed',
+      sentAt: new Date().toISOString(),
+      error: postError.message
+    });
+    syncLogger.addEvent('prescription', 'error', `POST error for #${orderNums.join(',')}: ${postError.message}`);
+    return {
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbers: orderNums,
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      success: false,
+      error: postError.message
+    };
+  }
+}
 
 module.exports.eaptsService = async () => {
-  winston.info("eAPTs service triggered");
-  winston.info("Connection established to send EMR data to eAPTs...");
-  const responseBuilder = [];
-  var url = process.env.API; // Ask for information from the recentEncounter encouneter
-  try {
-    var pn = await logger.readFile("../orderNumber.json");
-    prescNo = JSON.parse(pn); // Read prescription no and order no
-    var modifiedurl = url + "&orderNumber=" + prescNo.orderNumber;
-
-    // Send data to EMR API
-    try {
-      emrResponse = await emr.get(modifiedurl);
-      var orderNoArray = [];
-      if (emrResponse.body != undefined) {
-        emrData = JSON.parse(emrResponse.body);
-        
-        // Filter by checkpoint: only process orders with orderNumber > last checkpoint
-        var lastOrderNumber = prescNo.orderNumber;
-        var filteredData = {};
-        for (var key in emrData) {
-          if (emrData[key].orderNumber > lastOrderNumber) {
-            var prescriptionNumber = emrData[key].rowGuid;
-            if (!filteredData[prescriptionNumber]) {
-              filteredData[prescriptionNumber] = [];
-            }
-            filteredData[prescriptionNumber].push(emrData[key]);
-          }
-        }
-        var objectWithGroupByPN = filteredData;
-        if (Object.keys(objectWithGroupByPN).length === 0) {
-          winston.info("No new orders since checkpoint " + lastOrderNumber);
-          return responseBuilder;
-        }
-        
-        // Map data
-        try {
-          const eapts_url = process.env.EaptsURL;
-          mappingResponse = await mapping.mappingRequest(objectWithGroupByPN);
-          if (mappingResponse != undefined) {
-            for (i = 0; i < mappingResponse.length; i++) {
-              console.log(mappingResponse[i]);
-              if (mappingResponse[i].prescriptionDetails != undefined) {
-                // Send mapped data to eAPTs
-                try {
-                  const eaptsResponse = await eapts.post(eapts_url, mappingResponse[i]);
-                  if (eaptsResponse.body != undefined && eaptsResponse.statusCode == 200) {
-                    console.log("Prescription Sent! Response:", JSON.stringify(eaptsResponse.body));
-                  } else {
-                    console.log("Prescription Not Sent! Status:", eaptsResponse.statusCode, "Body:", JSON.stringify(eaptsResponse.body));
-                  }
-                } catch (postError) {
-                  console.log("Prescription POST Error:", postError.message, postError.stack);
-                }
-
-                for (j = 0; j < mappingResponse[i].prescriptionDetails.length; j++) {
-                  // Go inside the prescription to get order id
-                  if (mappingResponse[i].prescriptionDetails[j] != undefined) {
-                    var lastOrderNumber = mappingResponse[i].prescriptionDetails[j].orderNumber;
-                    if (lastOrderNumber != null && lastOrderNumber != undefined) {
-                      orderNoArray.push(lastOrderNumber);
-                    }
-                  }
-                }
-              }
-            }
-
-            // Once the eAPTs requests are done, take the maximum order number and write it to the file
-            const max = orderNoArray.length != 0 ? Math.max(...orderNoArray) : null;
-            var prescriptionNumber = {
-              "orderNumber": max
-            };
-            console.log(orderNoArray.length);
-            if (max != null && max != undefined) {
-              logger.writeFile("../orderNumber.json", prescriptionNumber);
-            }
-          }
-        } catch (error) {
-          console.log(error + " " + "Failed on mapping response");
-        }
-      }
-    } catch (error) {
-      console.log(error + " " + "Failed on EMR response");
-    }
-  } catch (error) {
-    console.log(error + " " + "Failed on reading from file");
+  if (batchSyncInProgress) {
+    return { success: true, skipped: true, message: 'Prescription sync already in progress' };
   }
+  batchSyncInProgress = true;
+  winston.info('eAPTs service triggered');
 
-  return responseBuilder;
+  try {
+    await ensureDaguMappingsSeeded();
+    const pn = await logger.readFile('../orderNumber.json');
+    const prescNo = JSON.parse(pn);
+    const lastOrderNumber = Number(prescNo.orderNumber) || 0;
+    const url = process.env.API;
+    const modifiedUrl = url + '&orderNumber=' + lastOrderNumber;
+
+    const emrResponse = await emr.get(modifiedUrl);
+    if (!emrResponse || !emrResponse.body) {
+      return { success: true, synced: 0, failed: 0, message: 'No response from OpenMRS' };
+    }
+
+    const emrData = typeof emrResponse.body === 'string' ? JSON.parse(emrResponse.body) : emrResponse.body;
+    const filteredData = {};
+    for (const row of emrData) {
+      if (Number(row.orderNumber) > lastOrderNumber) {
+        if (!filteredData[row.rowGuid]) filteredData[row.rowGuid] = [];
+        filteredData[row.rowGuid].push(row);
+      }
+    }
+
+    if (Object.keys(filteredData).length === 0) {
+      return { success: true, synced: 0, failed: 0, checkpoint: lastOrderNumber, message: 'No new orders since checkpoint ' + lastOrderNumber };
+    }
+
+    const mappingResponse = await mapping.mappingRequest(filteredData);
+    const results = [];
+    const succeededOrders = [];
+    let allOk = true;
+
+    for (const item of mappingResponse) {
+      const r = await postOnePrescription(item, false);
+      results.push(r);
+      if (r.success) {
+        for (const n of r.orderNumbers) succeededOrders.push(Number(n));
+      } else {
+        allOk = false;
+      }
+    }
+
+    // Only advance checkpoint if ALL new prescriptions succeeded, or advance up to contiguous minimum failing - 1
+    if (succeededOrders.length > 0 && allOk) {
+      const max = Math.max(...succeededOrders);
+      if (max > lastOrderNumber) {
+        await logger.writeFile('../orderNumber.json', { orderNumber: max });
+      }
+    }
+
+    return {
+      success: allOk,
+      synced: results.filter(r => r.success && !r.skipped).length,
+      skipped: results.filter(r => r.skipped).length,
+      failed: results.filter(r => !r.success).length,
+      results
+    };
+  } catch (error) {
+    winston.error('eaptsService failed: ' + error.message);
+    return { success: false, error: error.message };
+  } finally {
+    batchSyncInProgress = false;
+  }
 };
 
-module.exports.eaptsServiceSingle = async (encounterUuid) => {
-  winston.info("eAPTs single-order service triggered for encounter: " + encounterUuid);
-  const responseBuilder = [];
-  var url = process.env.API;
-  try {
-    var pn = await logger.readFile("../orderNumber.json");
-    prescNo = JSON.parse(pn);
-    var modifiedurl = url + "&orderNumber=0";
+module.exports.eaptsServiceSingle = async (encounterUuid, options = {}) => {
+  winston.info(`eAPTs single/explicit send triggered: encounter=${encounterUuid || 'n/a'} orderNumber=${options.orderNumber || 'n/a'} DU=${options.dispensingUnit || 'auto'}`);
+  await ensureDaguMappingsSeeded();
 
-    try {
-      emrResponse = await emr.get(modifiedurl);
-      if (emrResponse.body != undefined) {
-        emrData = JSON.parse(emrResponse.body);
+  const pn = await logger.readFile('../orderNumber.json');
+  const prescNo = JSON.parse(pn);
+  const url = process.env.API + '&orderNumber=0';
+  const emrResponse = await emr.get(url);
 
-        var filteredData = {};
-        for (var key in emrData) {
-          if (emrData[key].rowGuid === encounterUuid) {
-            var prescriptionNumber = emrData[key].rowGuid;
-            if (!filteredData[prescriptionNumber]) {
-              filteredData[prescriptionNumber] = [];
-            }
-            filteredData[prescriptionNumber].push(emrData[key]);
-          }
-        }
-
-        if (Object.keys(filteredData).length === 0) {
-          winston.warn("No order found with encounter UUID: " + encounterUuid);
-          return responseBuilder;
-        }
-
-        try {
-          const eapts_url = process.env.EaptsURL;
-          mappingResponse = await mapping.mappingRequest(filteredData);
-          if (mappingResponse != undefined) {
-            var orderNoArray = [];
-            for (i = 0; i < mappingResponse.length; i++) {
-              if (mappingResponse[i].prescriptionDetails != undefined && mappingResponse[i].prescriptionDetails.length > 0) {
-                const orderNumbers = mappingResponse[i].prescriptionDetails.map(d => String(d.orderNumber));
-                const institutionId = mappingResponse[i].institutionId;
-
-                const existingOrders = await checkOrdersExist(orderNumbers, institutionId);
-                if (existingOrders.length > 0) {
-                  const existingOrderNums = existingOrders.map(r => String(r.order_number));
-                  const newOrderNums = orderNumbers.filter(n => !existingOrderNums.includes(String(n)));
-                  if (newOrderNums.length === 0) {
-                    winston.info("All orders already active in Dagu, skipping: " + orderNumbers.join(', ') + " (institution: " + institutionId + ")");
-                    return responseBuilder;
-                  }
-                  winston.info("Some orders already in Dagu, sending only new orders: " + newOrderNums.join(', '));
-                }
-
-                try {
-                  const eaptsResponse = await eapts.post(eapts_url, mappingResponse[i]);
-                  if (eaptsResponse.body != undefined && eaptsResponse.statusCode == 200) {
-                    console.log("Single Prescription Sent! Response:", JSON.stringify(eaptsResponse.body));
-                    try {
-                      const respBody = typeof eaptsResponse.body === 'string' ? JSON.parse(eaptsResponse.body) : eaptsResponse.body;
-                      const patientId = respBody.model && respBody.model.patientId;
-                      const patientRowGuid = mappingResponse[i].patient && mappingResponse[i].patient.rowGuid;
-                      console.log("Billing update check: patientId=" + patientId + ", patientRowGuid=" + patientRowGuid);
-                      if (patientId && patientRowGuid) {
-                        const billingInfo = await getPatientPaymentType(patientRowGuid);
-                        const sponsorId = await require('../modules/daguDb').resolveSponsorId(billingInfo.creditCompanyUuid);
-                        console.log("Resolved billing: payment=" + billingInfo.paymentTypeUuid + ", sponsor=" + sponsorId + ", insurance=" + billingInfo.referenceNumber);
-                        await updatePatientBillingInfo(patientId, billingInfo.paymentTypeUuid, sponsorId, billingInfo.referenceNumber);
-                        console.log("Billing info updated for patient " + patientId);
-                      }
-                    } catch (updateErr) {
-                      console.log("Billing update failed: " + updateErr.message);
-                    }
-                  } else {
-                    console.log("Single Prescription Not Sent! Status:", eaptsResponse.statusCode, "Body:", JSON.stringify(eaptsResponse.body));
-                  }
-                } catch (postError) {
-                  console.log("Single Prescription POST Error:", postError.message);
-                }
-
-                for (j = 0; j < mappingResponse[i].prescriptionDetails.length; j++) {
-                  if (mappingResponse[i].prescriptionDetails[j] != undefined) {
-                    var lastOrderNumber = mappingResponse[i].prescriptionDetails[j].orderNumber;
-                    if (lastOrderNumber != null && lastOrderNumber != undefined) {
-                      orderNoArray.push(lastOrderNumber);
-                    }
-                  }
-                }
-              }
-            }
-
-            const max = orderNoArray.length != 0 ? Math.max(...orderNoArray) : null;
-            if (max != null && max != undefined && max > prescNo.orderNumber) {
-              var prescriptionNumber = { "orderNumber": max };
-              logger.writeFile("../orderNumber.json", prescriptionNumber);
-            }
-          }
-        } catch (error) {
-          console.log(error + " " + "Failed on single mapping response");
-        }
-      }
-    } catch (error) {
-      console.log(error + " " + "Failed on EMR response for single order");
-    }
-  } catch (error) {
-    console.log(error + " " + "Failed on reading from file");
+  if (!emrResponse || !emrResponse.body) {
+    return { success: false, error: 'Failed to fetch orders from OpenMRS' };
   }
 
-  return responseBuilder;
+  const emrData = typeof emrResponse.body === 'string' ? JSON.parse(emrResponse.body) : emrResponse.body;
+  const filteredData = {};
+
+  for (const row of emrData) {
+    const matchEnc = encounterUuid && row.rowGuid === encounterUuid;
+    const matchOrderNum = options.orderNumber && Number(row.orderNumber) === Number(options.orderNumber);
+    const matchOrderUuid = options.orderUuid && row.order_uuid === options.orderUuid;
+    if (matchEnc || matchOrderNum || matchOrderUuid) {
+      if (!filteredData[row.rowGuid]) filteredData[row.rowGuid] = [];
+      filteredData[row.rowGuid].push(row);
+    }
+  }
+
+  if (Object.keys(filteredData).length === 0) {
+    return { success: false, error: `No order found matching encounter=${encounterUuid || ''} orderNumber=${options.orderNumber || ''}` };
+  }
+
+  const mappingResponse = await mapping.mappingRequest(filteredData, {
+    dispensingUnit: options.dispensingUnit || ''
+  });
+
+  const results = [];
+  const sentOrderNums = [];
+  for (const item of mappingResponse) {
+    const r = await postOnePrescription(item, !!options.force);
+    results.push(r);
+    if (r.success) {
+      for (const n of r.orderNumbers) sentOrderNums.push(Number(n));
+    }
+  }
+
+  if (sentOrderNums.length > 0 && results.every(r => r.success)) {
+    const max = Math.max(...sentOrderNums);
+    if (max > (Number(prescNo.orderNumber) || 0)) {
+      await logger.writeFile('../orderNumber.json', { orderNumber: max });
+    }
+  }
+
+  const first = results[0] || {};
+  return {
+    success: results.length > 0 && results.every(r => r.success),
+    encounterUuid: first.encounterUuid || encounterUuid,
+    dispensingUnit: first.dispensingUnit,
+    prescriptionId: first.prescriptionId,
+    message: first.success
+      ? `Prescription sent to ${first.dispensingUnit || 'Dagu'} as Draft (Dagu ID: ${first.prescriptionId || 'OK'})`
+      : (first.error || 'Failed to send prescription to Dagu'),
+    results
+  };
+};
+
+module.exports.getRecentPrescriptionsOverview = async () => {
+  const pn = await logger.readFile('../orderNumber.json');
+  const prescNo = JSON.parse(pn);
+  const ledger = loadLedger();
+  const url = process.env.API + '&orderNumber=0';
+  let recentEmr = [];
+  try {
+    const r = await emr.get(url);
+    if (r && r.body) {
+      const rows = typeof r.body === 'string' ? JSON.parse(r.body) : r.body;
+      const byEnc = new Map();
+      for (const row of rows.slice(0, 200)) {
+        if (!byEnc.has(row.rowGuid)) {
+          byEnc.set(row.rowGuid, []);
+        }
+        byEnc.get(row.rowGuid).push(row);
+      }
+      const groupedObj = {};
+      for (const [k, v] of Array.from(byEnc.entries()).slice(0, 30)) {
+        groupedObj[k] = v;
+      }
+      const mapped = await mapping.mappingRequest(groupedObj);
+      recentEmr = mapped.map(m => {
+        const ordNums = m.prescriptionDetails.map(d => String(d.orderNumber));
+        const ledgerHit = ledger.find(x => x.encounterUuid === m.rowGuid);
+        return {
+          encounterUuid: m.rowGuid,
+          patientName: m._meta.patientName,
+          cardNumber: m._meta.cardNumber,
+          prescriptionDate: m.prescriptionDate,
+          orderNumbers: ordNums,
+          itemCount: m.prescriptionDetails.length,
+          drugNames: m._meta.drugNames,
+          dispensingUnit: m._meta.dispensingUnitName,
+          institutionId: m.institutionId,
+          status: ledgerHit ? ledgerHit.status : (Number(ordNums[0] || 0) <= Number(prescNo.orderNumber) ? 'processed' : 'pending'),
+          prescriptionId: ledgerHit ? ledgerHit.prescriptionId : null,
+          error: ledgerHit ? ledgerHit.error : null
+        };
+      });
+    }
+  } catch (e) {
+    winston.warn('Failed to load recent EMR prescriptions: ' + e.message);
+  }
+  return {
+    success: true,
+    checkpointOrderNumber: prescNo.orderNumber,
+    ledger: ledger.slice(0, 50),
+    recentEmr
+  };
 };

@@ -2,7 +2,7 @@ var request = require('requestretry');
 const crypto = require('crypto');
 
 function generateDaguToken() {
-  const secret = 'CodeForaEPTsCodeForaEPTsCodeForaEPTs';
+  const secret = process.env.DaguJwtSecret || 'CodeForaEPTsCodeForaEPTsCodeForaEPTs';
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const payload = Buffer.from(JSON.stringify({
     iss: 'http://localhost:5000',
@@ -29,6 +29,7 @@ function post(url, body) {
       body: body,
       maxAttempts: 2,
       retryDelay: 2000,
+      timeout: 8000,
       retryStrategy: request.RetryStrategies.HTTPOrNetworkError
     }, function (err, response, body) {
       if (response) {
@@ -56,6 +57,7 @@ function get(url) {
       },
       maxAttempts: 2,
       retryDelay: 2000,
+      timeout: 8000,
       retryStrategy: request.RetryStrategies.HTTPOrNetworkError
     }, function (err, response, body) {
       if (response) {

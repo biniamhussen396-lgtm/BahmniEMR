@@ -1,45 +1,86 @@
-<div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
+<div class="cfg-page">
+    <div class="cfg-header-row">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-hospital-o"></i> Institution &amp; Location Configuration</h2>
+            <p class="text-muted" style="margin: 0;">Map Bahmni clinic/pharmacy locations to Dagu Dispensing Units</p>
+        </div>
+        <div class="cfg-status-pills">
+            <span class="label" ng-class="{'label-success': daguApiInfo && daguApiInfo.apiUrl, 'label-warning': !daguApiInfo || !daguApiInfo.apiUrl}" style="font-size: 12px; padding: 6px 10px;">
+                <i class="fa fa-server"></i> Dagu: {{ (daguApiInfo && daguApiInfo.apiUrl) || 'Not Configured' }}
+            </span>
+            <a ui-sref="daguApi" class="btn btn-xs btn-default" style="margin-left: 6px;">
+                <i class="fa fa-cog"></i> Dagu Settings
+            </a>
+        </div>
+    </div>
 
-<div ng-if="!loading">
-    <h2><i class="fa fa-hospital-o"></i> Institution Configuration</h2>
-    <p class="text-muted">Configure institution mapping between Bahmni locations and Dagu dispensing units</p>
+    <div ng-if="regionError" class="alert alert-warning" style="margin-top: 14px;">
+        <i class="fa fa-exclamation-triangle"></i> {{regionError}}
+        <a ui-sref="daguApi" class="btn btn-xs btn-primary" style="margin-left: 8px;">Configure Dagu API</a>
+    </div>
+
+    <!-- Active Default Banner -->
+    <div class="card" style="margin-top: 16px; border-left: 4px solid #0CC27E;">
+        <div class="card-body" style="padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <div>
+                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; font-weight: 700;">Active Default Dispensing Unit</div>
+                <div ng-if="activeInstitution && activeInstitution.institutionId" style="margin-top: 3px;">
+                    <strong style="font-size: 16px; color: #1a365d;">{{activeInstitution.name || 'Unnamed Unit'}}</strong>
+                    <span class="label label-success" style="margin-left: 8px;">Active</span>
+                    <span ng-if="!isDaguUuidValid(activeInstitution.institutionId)" class="label label-warning" style="margin-left: 6px;">Not found in current Dagu server</span>
+                    <div style="margin-top: 2px;"><code style="font-size: 11px;">{{activeInstitution.institutionId}}</code></div>
+                </div>
+                <div ng-if="!activeInstitution || !activeInstitution.institutionId" class="text-muted" style="margin-top: 4px;">
+                    No default dispensing unit configured yet — select one from the list below.
+                </div>
+            </div>
+            <div ng-if="saveResult" class="alert" ng-class="{'alert-success': saveResult.success, 'alert-danger': !saveResult.success}" style="margin: 0; padding: 7px 12px;">
+                <i class="fa" ng-class="{'fa-check-circle': saveResult.success, 'fa-times-circle': !saveResult.success}"></i> {{saveResult.message}}
+            </div>
+        </div>
+    </div>
 
     <div class="row">
-        <div class="col-md-8">
+        <!-- LEFT COLUMN: Hierarchy + Dispensing Units Table -->
+        <div class="col-xs-12 col-lg-7">
             <div class="card">
-                <div class="card-header">Location Hierarchy</div>
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <span><i class="fa fa-filter"></i> Filter by Location Hierarchy</span>
+                    <button type="button" class="btn btn-xs btn-default" ng-click="resetFilters()">
+                        <i class="fa fa-undo"></i> Show All ({{allInstitutions.length}})
+                    </button>
+                </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-3">
+                        <div class="col-xs-12 col-sm-6 col-md-3">
                             <div class="form-group">
                                 <label>Region</label>
-                                <select class="form-control" ng-model="selectedRegion" ng-options="r.rowguid as r.name for r in regions" ng-change="loadZones(selectedRegion)">
-                                    <option value="">-- Select Region --</option>
+                                <select class="form-control input-sm" ng-model="selectedRegion" ng-options="r.rowguid as r.name for r in regions" ng-change="loadZones(selectedRegion)">
+                                    <option value="">All Regions</option>
                                 </select>
-                                <p ng-if="regionError" class="text-danger" style="font-size: 12px; margin-top: 5px;">{{regionError}}</p>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-xs-12 col-sm-6 col-md-3">
                             <div class="form-group">
                                 <label>Zone</label>
-                                <select class="form-control" ng-model="selectedZone" ng-options="z.rowguid as z.name for z in zones" ng-change="loadWoredas(selectedZone)">
-                                    <option value="">-- Select Zone --</option>
+                                <select class="form-control input-sm" ng-model="selectedZone" ng-options="z.rowguid as z.name for z in zones" ng-change="loadWoredas(selectedZone)">
+                                    <option value="">All Zones</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-xs-12 col-sm-6 col-md-3">
                             <div class="form-group">
                                 <label>Woreda</label>
-                                <select class="form-control" ng-model="selectedWoreda" ng-options="w.rowguid as w.name for w in woredas" ng-change="loadFacilities(selectedWoreda)">
-                                    <option value="">-- Select Woreda --</option>
+                                <select class="form-control input-sm" ng-model="selectedWoreda" ng-options="w.rowguid as w.name for w in woredas" ng-change="loadFacilities(selectedWoreda)">
+                                    <option value="">All Woredas</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-xs-12 col-sm-6 col-md-3">
                             <div class="form-group">
                                 <label>Facility</label>
-                                <select class="form-control" ng-model="selectedFacility" ng-options="f.rowguid as f.name for f in facilities" ng-change="loadInstitutions(selectedFacility)">
-                                    <option value="">-- Select Facility --</option>
+                                <select class="form-control input-sm" ng-model="selectedFacility" ng-options="f.rowguid as f.name for f in facilities" ng-change="loadInstitutions(selectedFacility)">
+                                    <option value="">All Facilities</option>
                                 </select>
                             </div>
                         </div>
@@ -48,64 +89,128 @@
             </div>
 
             <div class="card">
-                <div class="card-header">Institutions (Dispensing Units)</div>
-                <div class="card-body">
-                    <div ng-if="institutions.length === 0" class="text-muted">No institutions found. Select a facility above.</div>
-                    <table class="table table-striped" ng-if="institutions.length > 0">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>UUID</th>
-                                <th>Type</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr ng-repeat="inst in institutions" ng-class="{'info': selectedInstitution.rowguid === inst.rowguid}">
-                                <td>{{inst.name}}</td>
-                                <td><code>{{inst.rowguid}}</code></td>
-                                <td>{{inst.institutionType || 'N/A'}}</td>
-                                <td>
-                                    <button class="btn btn-xs btn-default" ng-click="selectInstitution(inst)">
-                                        <i class="fa fa-check"></i> Select
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <span><i class="fa fa-list"></i> Dagu Dispensing Units <span class="badge">{{filteredInstitutions().length}}</span></span>
+                    <div style="flex: 1; max-width: 280px; min-width: 180px;">
+                        <input type="text" class="form-control input-sm" ng-model="searchQuery" placeholder="Search unit name or UUID...">
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <div ng-if="loadingInstitutions" class="loading" style="padding: 25px;">
+                        <i class="fa fa-spinner fa-spin"></i> Loading Dagu dispensing units...
+                    </div>
+                    <div ng-if="!loadingInstitutions && filteredInstitutions().length === 0" class="text-muted" style="padding: 20px; text-align: center;">
+                        No dispensing units match your filter.
+                    </div>
+                    <div class="table-responsive" ng-if="!loadingInstitutions && filteredInstitutions().length > 0" style="max-height: 480px; overflow-y: auto;">
+                        <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                            <thead>
+                                <tr>
+                                    <th>Dispensing Unit</th>
+                                    <th style="width: 150px;">Type</th>
+                                    <th style="width: 130px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="inst in filteredInstitutions()" ng-class="{'success': activeInstitution && activeInstitution.institutionId === inst.rowguid}">
+                                    <td>
+                                        <div style="font-weight: 600; color: #1e293b;">{{inst.name}}</div>
+                                        <div style="font-size: 11px; color: #64748b; word-break: break-all;">
+                                            <span ng-if="inst.woreda && inst.woreda.name">{{inst.woreda.name}} &middot; </span>
+                                            <code>{{inst.rowguid}}</code>
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                        <span class="label label-info">{{getTypeLabel(inst)}}</span>
+                                    </td>
+                                    <td style="vertical-align: middle; text-align: right; white-space: nowrap;">
+                                        <span ng-if="activeInstitution && activeInstitution.institutionId === inst.rowguid" class="label label-success">
+                                            <i class="fa fa-check"></i> Default
+                                        </span>
+                                        <button type="button"
+                                                ng-if="!activeInstitution || activeInstitution.institutionId !== inst.rowguid"
+                                                class="btn btn-xs btn-primary"
+                                                ng-disabled="savingDefault"
+                                                ng-click="setAsDefault(inst)">
+                                            <i class="fa fa-check"></i> Set Default
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
+        <!-- RIGHT COLUMN: Bahmni Location -> Dagu Dispensing Unit Mappings -->
+        <div class="col-xs-12 col-lg-5">
             <div class="card">
-                <div class="card-header">Current Mapping</div>
-                <div class="card-body">
-                    <div ng-if="!selectedInstitution" class="text-muted">No institution selected</div>
-                    <div ng-if="selectedInstitution">
-                        <p><strong>Name:</strong> {{selectedInstitution.name}}</p>
-                        <p><strong>UUID:</strong> <code>{{selectedInstitution.rowguid}}</code></p>
-                        <button class="btn btn-primary" ng-click="saveInstitutionMapping()">
-                            <i class="fa fa-save"></i> Save Mapping
-                        </button>
-                    </div>
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <span><i class="fa fa-exchange"></i> Bahmni Location &rarr; Dagu Unit Mappings</span>
+                    <button type="button" class="btn btn-xs btn-primary" ng-click="saveAllMappings()" ng-disabled="savingMappings">
+                        <i class="fa fa-save"></i> {{savingMappings ? 'Saving...' : 'Save Mappings'}}
+                    </button>
                 </div>
-            </div>
-
-            <div class="alert" ng-if="saveResult" ng-class="{'alert-success': saveResult.success, 'alert-danger': !saveResult.success}" style="margin-top: 15px;">
-                {{saveResult.message}}
-            </div>
-
-            <div class="card" style="margin-top: 15px;">
-                <div class="card-header">Already Configured</div>
                 <div class="card-body">
-                    <div ng-if="institutions.length === 0" class="text-muted">No institutions loaded</div>
-                    <ul class="list-group">
-                        <li class="list-group-item" ng-repeat="inst in institutions">
-                            {{inst.name}}
-                            <span class="badge">{{inst.rowguid | limitTo:8}}</span>
-                        </li>
-                    </ul>
+                    <p class="text-muted" style="font-size: 12px; margin-bottom: 12px;">
+                        Map each Bahmni pharmacy/clinic name to its corresponding Dagu Dispensing Unit. Unmapped locations fall back to the Active Default above.
+                    </p>
+
+                    <div ng-if="mappingSaveResult" class="alert" ng-class="{'alert-success': mappingSaveResult.success, 'alert-danger': !mappingSaveResult.success}" style="padding: 8px 12px; font-size: 12px; margin-bottom: 12px;">
+                        {{mappingSaveResult.message}}
+                    </div>
+
+                    <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                        <table class="table table-condensed table-bordered" style="margin-bottom: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>Bahmni Location</th>
+                                    <th>Dagu Dispensing Unit</th>
+                                    <th style="width: 36px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="m in locationMappings">
+                                    <td style="vertical-align: middle;">
+                                        <input type="text" class="form-control input-sm" ng-model="m.bahmniName" placeholder="Bahmni location">
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                        <select class="form-control input-sm" ng-model="m.daguUuid" ng-options="inst.rowguid as inst.name for inst in allInstitutions">
+                                            <option value="">-- Select Dagu Unit --</option>
+                                        </select>
+                                        <div ng-if="m.daguUuid && !isDaguUuidValid(m.daguUuid)" style="font-size: 10px; color: #b45309; margin-top: 2px;">
+                                            <i class="fa fa-warning"></i> Old UUID (pick a Dagu unit above)
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align: middle; text-align: center;">
+                                        <button type="button" class="btn btn-xs btn-danger" ng-click="removeLocationMapping($index)" title="Remove">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px;">
+                        <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Add New Location Mapping</div>
+                        <div class="row">
+                            <div class="col-xs-12 col-sm-5" style="margin-bottom: 6px;">
+                                <input type="text" class="form-control input-sm" ng-model="newMapping.bahmniName" placeholder="e.g. Emergency Pharmacy">
+                            </div>
+                            <div class="col-xs-12 col-sm-5" style="margin-bottom: 6px;">
+                                <select class="form-control input-sm" ng-model="newMapping.daguUuid" ng-options="inst.rowguid as inst.name for inst in allInstitutions">
+                                    <option value="">-- Dagu Unit --</option>
+                                </select>
+                            </div>
+                            <div class="col-xs-12 col-sm-2">
+                                <button type="button" class="btn btn-sm btn-success btn-block" ng-click="addLocationMapping()">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

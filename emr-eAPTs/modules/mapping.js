@@ -1,48 +1,11 @@
 const winston = require('winston');
 const path = require('path');
 const fs = require('fs');
-
-const FREQUENCY_UUID_MAP = {
-  'd46ae114-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd46b3ffe-5e07-11ef-8f7c-0242ac120002': '1942d7a9-0039-4904-94bc-1cc87e9069cf',
-  'd46b7993-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd46bafec-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd4704115-5e07-11ef-8f7c-0242ac120002': '9d8e6918-3f10-11e4-adec-0800271c1b75',
-  'd556eaac-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5573edd-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd557a1e4-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5580383-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5585e8a-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd558c434-5e07-11ef-8f7c-0242ac120002': '334ea16c-8a92-11e4-977f-0800271c1b75',
-  'd5592067-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5596cd5-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55a4fc8-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55aa463-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55af304-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55b3879-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55b7bda-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd55bc037-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5d7b695-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5d80cd5-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5d858de-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-  'd5d8b2a7-5e07-11ef-8f7c-0242ac120002': '44bead48-74a0-4107-a09d-e52be2c25803',
-};
-
-const DEFAULT_FREQUENCY_UUID = '44bead48-74a0-4107-a09d-e52be2c25803';
-
-function resolveFrequencyTypeId(frequencyTypeId) {
-  if (!frequencyTypeId || frequencyTypeId === '') return DEFAULT_FREQUENCY_UUID;
-  const mapped = FREQUENCY_UUID_MAP[frequencyTypeId];
-  if (mapped) {
-    winston.info(`Frequency mapped: ${frequencyTypeId} -> ${mapped}`);
-    return mapped;
-  }
-  winston.info(`Frequency passed through (already Dagu UUID): ${frequencyTypeId}`);
-  return frequencyTypeId;
-}
+const mappingSync = require('../services/mappingSync');
 
 const configPath = path.resolve(__dirname, '../location-mapping.json');
 const selectedInstitutionPath = path.resolve(__dirname, '../selected-institution.json');
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function loadSelectedInstitution() {
   try {
@@ -57,192 +20,296 @@ function loadLocationConfig() {
   try {
     return JSON.parse(fs.readFileSync(configPath, 'utf8'));
   } catch (e) {
-    winston.warn('Failed to load location-mapping.json, using defaults:', e.message);
+    winston.warn('Failed to load location-mapping.json, using defaults: ' + e.message);
     return {
-      defaultInstitutionId: 'c1704170-564b-4cdb-b742-11e05b6da50c',
+      defaultInstitutionId: '8f560c88-dd90-4443-9d3e-afd1d6460bb1',
       locationInstitutionMap: {},
       loginLocationMapping: [],
     };
   }
 }
 
-function resolveInstitutionId(locationName) {
-  const selected = loadSelectedInstitution();
-  if (selected) return selected;
-  const config = loadLocationConfig();
-  const { defaultInstitutionId, locationInstitutionMap, loginLocationMapping } = config;
-  if (!locationName) return defaultInstitutionId;
-  const name = locationName.toUpperCase();
-  const direct = locationInstitutionMap[locationName];
-  if (direct) return direct;
+function matchNameInConfig(rawName, config) {
+  if (!rawName) return null;
+  const trimmed = String(rawName).trim();
+  const { locationInstitutionMap = {}, loginLocationMapping = [] } = config;
+
+  // Exact match
+  if (locationInstitutionMap[trimmed]) return locationInstitutionMap[trimmed];
+
+  // Case-insensitive exact match
+  const lower = trimmed.toLowerCase();
+  for (const [k, v] of Object.entries(locationInstitutionMap)) {
+    if (k.toLowerCase() === lower) return v;
+  }
+
+  // Known Dagu rowguid passed directly
+  if (UUID_RE.test(trimmed)) {
+    const knownDaguIds = new Set(Object.values(locationInstitutionMap));
+    if (knownDaguIds.has(trimmed)) return trimmed;
+  }
+
+  // Keyword rule match
+  const upper = trimmed.toUpperCase();
   for (const rule of loginLocationMapping) {
     if (!rule.keywords || !rule.dispUnit) continue;
     for (const kw of rule.keywords) {
-      if (name.includes(kw)) {
-        return locationInstitutionMap[rule.dispUnit] || defaultInstitutionId;
+      if (upper.includes(String(kw).toUpperCase())) {
+        return locationInstitutionMap[rule.dispUnit] || null;
       }
     }
   }
-  return defaultInstitutionId;
+  return null;
 }
 
-const PAYMENT_TYPE_UUID_TO_ID = {
-  '390c4b8b-d206-4a9d-9162-e59ffa183440': 1033,
-  'f72199ee-509f-4087-88cd-c743052b3bae': 1030,
-  'b25e8721-4d82-49e7-8c4e-0b6667eab8aa': 1023,
-  '4a9afabb-f066-4267-a943-e489409368f3': 1016,
-};
+function resolveInstitutionId(locationName, explicitDispensingUnit) {
+  const config = loadLocationConfig();
+  const defaultId = config.defaultInstitutionId || '8f560c88-dd90-4443-9d3e-afd1d6460bb1';
 
-function mappingRequest(emrData) {
-  return new Promise((resolve, reject) => {
+  // 1. Per-order / explicit dispensing unit from "Order Drug -> Dispensing Unit"
+  if (explicitDispensingUnit) {
+    const fromExplicit = matchNameInConfig(explicitDispensingUnit, config);
+    if (fromExplicit) return fromExplicit;
+  }
+
+  // 2. Encounter / login location from OpenMRS
+  if (locationName) {
+    const fromLoc = matchNameInConfig(locationName, config);
+    if (fromLoc) return fromLoc;
+  }
+
+  // 3. Fallback to saved default institution in selected-institution.json
+  return loadSelectedInstitution() || defaultId;
+}
+
+function resolveInstitutionName(institutionId) {
+  const config = loadLocationConfig();
+  for (const [name, uuid] of Object.entries(config.locationInstitutionMap || {})) {
+    if (uuid === institutionId) return name;
+  }
+  const sel = (() => {
+    try { return JSON.parse(fs.readFileSync(selectedInstitutionPath, 'utf8')); } catch (e) { return null; }
+  })();
+  if (sel && sel.institutionId === institutionId && sel.name) return sel.name;
+  return institutionId;
+}
+
+function parseAdditionalNote(rawNote) {
+  const result = { text: '', dispensingUnit: '' };
+  if (!rawNote || typeof rawNote !== 'string') return result;
+  const trimmed = rawNote.trim();
+  if (!trimmed) return result;
+
+  if (trimmed.startsWith('{')) {
+    try {
+      const obj = JSON.parse(trimmed);
+      if (obj.dispensingUnit && typeof obj.dispensingUnit === 'string') {
+        result.dispensingUnit = obj.dispensingUnit.trim();
+      } else if (obj.dispensingUnit && obj.dispensingUnit.name) {
+        result.dispensingUnit = String(obj.dispensingUnit.name).trim();
+      }
+      const parts = [];
+      if (obj.instructions) parts.push(String(obj.instructions).trim());
+      if (obj.additionalInstructions) parts.push(String(obj.additionalInstructions).trim());
+      if (obj.morningDose || obj.afternoonDose || obj.eveningDose) {
+        const varParts = [];
+        if (obj.morningDose) varParts.push(`Morning: ${obj.morningDose}`);
+        if (obj.afternoonDose) varParts.push(`Afternoon: ${obj.afternoonDose}`);
+        if (obj.eveningDose) varParts.push(`Evening: ${obj.eveningDose}`);
+        if (varParts.length) parts.push('Variable Dose: ' + varParts.join(', '));
+      }
+      result.text = parts.filter(Boolean).join('; ');
+      return result;
+    } catch (e) {
+      // fall through to legacy comma-separated string handling
+    }
+  }
+
+  const duMatch = trimmed.match(/DU:([^,}]+)/i);
+  if (duMatch && duMatch[1]) {
+    result.dispensingUnit = duMatch[1].trim();
+  }
+  const clean = trimmed
+    .replace(/[`~@#$%^&*()_|+\=?;'"<>\{\}\[\]\\\/]/gi, ' ')
+    .replace(/DU:[^,]+,?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  result.text = clean;
+  return result;
+}
+
+function computeQuantity(row) {
+  const rawQty = Number(row.quantity);
+  const rawDose = Number(row.dose);
+  const strengthMatch = row.strength !== undefined && row.strength !== null
+    ? String(row.strength).match(/(\d+(?:\.\d+)?)/)
+    : null;
+  const strengthNum = strengthMatch ? Number(strengthMatch[1]) : 1;
+
+  if (Number.isFinite(rawQty) && rawQty > 0) {
+    if (Number.isFinite(rawDose) && rawDose > 0 && rawQty >= rawDose) {
+      const calc = rawQty / rawDose;
+      if (Number.isFinite(calc) && calc >= 1) return Math.round(calc);
+    }
+    if (strengthNum > 1 && rawQty >= strengthNum) {
+      return Math.ceil(rawQty / strengthNum);
+    }
+    return Math.max(1, Math.round(rawQty));
+  }
+  return 1;
+}
+
+function computeDurationDays(row) {
+  const dur = Number(row.numberOfDuration) || 1;
+  if (row.duration_units === 53629) return dur * 7;
+  if (row.duration_units === 53588) return dur * 30;
+  return dur;
+}
+
+function mappingRequest(emrData, options = {}) {
+  return new Promise((resolve) => {
     const sendData = [];
-
-    const compareJSON = (obj1, obj2) => JSON.stringify(obj1) === JSON.stringify(obj2);
+    const mapCfg = mappingSync.getMappingConfig();
+    const defaults = mapCfg.defaults || {};
 
     const removeDuplicateJSON = (arr) => {
       const uniqueArray = [];
-      arr.forEach((item) => {
-        if (!uniqueArray.some((obj) => compareJSON(obj, item))) {
+      for (const item of arr) {
+        const s = JSON.stringify(item);
+        if (!uniqueArray.some((obj) => JSON.stringify(obj) === s)) {
           uniqueArray.push(item);
         }
-      });
+      }
       return uniqueArray;
     };
 
-    for (let key in emrData) {
-      const gender = emrData[key][0].sex === 'M' ? 'Male' : emrData[key][0].sex === 'F' ? 'Female' : 'Other';
+    for (const key in emrData) {
+      const rows = emrData[key];
+      if (!Array.isArray(rows) || rows.length === 0) continue;
+      const head = rows[0];
+      const gender = head.sex === 'M' ? 'Male' : head.sex === 'F' ? 'Female' : 'Other';
 
       const PrescriptionDetails = [];
       const DiagnosisDetail = [];
-      const date = emrData[key][0].prescriptionDate;
+      const unmappedDiagNames = [];
+      let orderDispensingUnit = options.dispensingUnit || '';
 
-      const locationName = emrData[key][0].location_name;
-      const institutionId = resolveInstitutionId(locationName);
-
-      for (let i = 0; i < emrData[key].length; i++) {
-        const dose = emrData[key][i].dose !== undefined ? emrData[key][i].dose : 1;
-        const strengthVal = emrData[key][i].strength;
-        const strength = strengthVal !== undefined ? String(strengthVal).match(/(\d+)/)[0] : 1;
-
-        let quantity;
-        if (emrData[key][i].dose !== '') {
-          quantity = emrData[key][i].quantity / dose;
-        } else {
-          quantity = Math.ceil(emrData[key][i].quantity / strength);
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const parsedNote = parseAdditionalNote(row.additionalNote);
+        if (!orderDispensingUnit && parsedNote.dispensingUnit) {
+          orderDispensingUnit = parsedNote.dispensingUnit;
         }
 
-        let numberOfDuration = 1;
-        if (emrData[key][i].duration_units === 53643 || emrData[key][i].duration_units === 11656) {
-          numberOfDuration = emrData[key][i].numberOfDuration;
-        } else if (emrData[key][i].duration_units === 53629) {
-          numberOfDuration = emrData[key][i].numberOfDuration * 7;
-        } else if (emrData[key][i].duration_units === 53588) {
-          numberOfDuration = emrData[key][i].numberOfDuration * 30;
-} else {
-          numberOfDuration = emrData[key][i].numberOfDuration || 1;
+        const exists = PrescriptionDetails.some((item) => item.orderNumber === row.orderNumber);
+        if (!exists && UUID_RE.test(String(row.itemUnitId || '').trim())) {
+          const mappedAdmin = mappingSync.getMappedOrFallback(
+            mapCfg.administrations,
+            row.administrationId,
+            defaults.administrationUuid || '63394b68-2cbd-49af-b359-b9bba3f07e52'
+          );
+          const mappedFreq = mappingSync.getMappedOrFallback(
+            mapCfg.frequencyTypes,
+            row.frequencyTypeId,
+            defaults.frequencyTypeUuid || '44bead48-74a0-4107-a09d-e52be2c25803'
+          );
+
+          PrescriptionDetails.push({
+            numberOfDuration: computeDurationDays(row),
+            administrationId: mappedAdmin,
+            frequencyTypeId: mappedFreq,
+            itemUnitId: String(row.itemUnitId).trim(),
+            quantity: computeQuantity(row),
+            orderNumber: row.orderNumber,
+            additionalNote: parsedNote.text || '',
+          });
         }
 
-        let note = '';
-
-        if (emrData[key][i].additionalNote !== undefined && emrData[key][i].additionalNote !== '') {
-          const notes = emrData[key][i].additionalNote.replace(/[`~!@#$%^&*()_|+\=?;'"<>\{\}\[\]\\\/]/gi, '');
-          const insts = notes.split(',');
-
-          insts.forEach((inst) => {
-            if (!inst.includes('DU:') && !inst.includes('instructions') && !inst.includes('morning') && !inst.includes('afternoon') && !inst.includes('evening') && !inst.includes('night') && !inst.includes('morningDose') && !inst.includes('additionalInstructions')) {
-              note = inst;
+        if (row.diagnosises && String(row.diagnosises).trim() !== '') {
+          const diagUuids = String(row.diagnosises).split('#').map(s => s.trim()).filter(Boolean);
+          const diagNameList = row.diagnosis_names ? String(row.diagnosis_names).split('#').map(s => s.trim()) : [];
+          diagUuids.forEach((dUuid, idx) => {
+            const mappedDiag = mapCfg.diagnosisTypes && mapCfg.diagnosisTypes[dUuid];
+            if (mappedDiag && mappedDiag.daguRowguid && UUID_RE.test(mappedDiag.daguRowguid)) {
+              DiagnosisDetail.push({
+                diagnosisTypeId: mappedDiag.daguRowguid,
+                additionalInfo: row.additionalInfo && !String(row.additionalInfo).startsWith('#') ? row.additionalInfo : '',
+              });
+            } else if (diagNameList[idx]) {
+              unmappedDiagNames.push(diagNameList[idx]);
             }
           });
-
-          if (notes.includes('morningDose')) {
-            const variableDoses = notes.split(',');
-            note += ' Variable Dose:-';
-
-            variableDoses.forEach((variableDose) => {
-              if (!variableDose.includes('DU') && !variableDose.includes('instructions') && !variableDose.includes('additionalInstructions')) {
-                note += ` ${variableDose}${emrData[key][i].dose_units}`;
-              }
-            });
-          }
-        }
-
-        const val = PrescriptionDetails !== undefined && PrescriptionDetails.length !== 0 ?
-          PrescriptionDetails.some((item) => item.orderNumber === emrData[key][i].orderNumber) :
-          false;
-
-        if (!val) {
-          const presDetail = {
-            numberOfDuration,
-            administrationId: emrData[key][i].administrationId !== '' ? emrData[key][i].administrationId : '01d045a0-adf0-4065-9f5d-4fdc65c3ea92',
-            frequencyTypeId: resolveFrequencyTypeId(emrData[key][i].frequencyTypeId),
-            itemUnitId: emrData[key][i].itemUnitId,
-            quantity: Math.floor(quantity),
-            orderNumber: emrData[key][i].orderNumber,
-            additionalNote: note,
-          };
-
-          PrescriptionDetails.push(presDetail);
-        }
-
-        if (emrData[key][i].diagnosises && emrData[key][i].diagnosises !== '') {
-          if (emrData[key][i].diagnosises.includes('#')) {
-            const newDiagnosis = emrData[key][i].diagnosises.split('#');
-
-            for (let j = 0; j < newDiagnosis.length; j++) {
-              const diagnosisDetail = {
-                diagnosisTypeId: newDiagnosis[j].trim(),
-                additionalInfo: emrData[key][i].additionalInfo.startsWith('#') ? '' : emrData[key][i].additionalInfo,
-              };
-
-              if (DiagnosisDetail) {
-                DiagnosisDetail.push(diagnosisDetail);
-              }
-            }
-          } else {
-            const diagnosisDetail = {
-              diagnosisTypeId: emrData[key][i].diagnosises.trim(),
-              additionalInfo: emrData[key][i].additionalInfo.startsWith('#') ? '' : emrData[key][i].additionalInfo,
-            };
-
-            DiagnosisDetail.push(diagnosisDetail);
-          }
         }
       }
 
-      const toEapts = {
+      if (unmappedDiagNames.length > 0 && PrescriptionDetails.length > 0) {
+        const diagNote = 'Dx: ' + Array.from(new Set(unmappedDiagNames)).join(', ');
+        PrescriptionDetails[0].additionalNote = PrescriptionDetails[0].additionalNote
+          ? `${PrescriptionDetails[0].additionalNote} | ${diagNote}`
+          : diagNote;
+      }
+
+      const institutionId = resolveInstitutionId(head.location_name, orderDispensingUnit);
+
+      // Patient Type: check INPATIENT care_setting / visit_type or explicit patientTypeId
+      const isInpatient = String(head.care_setting || '').toUpperCase() === 'INPATIENT' ||
+        String(head.visit_type || '').toUpperCase().includes('IPD') ||
+        String(head.visit_type || '').toUpperCase().includes('INPATIENT');
+      const rawPatientType = isInpatient ? '1bd1a227-3f8c-4879-88ec-8f3b9c2692d3' : head.patientTypeId;
+      const patientTypeId = mappingSync.getMappedOrFallback(
+        mapCfg.patientTypes,
+        rawPatientType,
+        defaults.patientTypeUuid || 'c5129e01-02b6-44e5-8386-7f5c5a7f9266'
+      );
+
+      // Payment Type: map OpenMRS concept UUID (By Cash/Free/Credit/CBHI) to Dagu common.payment_type
+      const paymentTypeId = mappingSync.getMappedOrFallback(
+        mapCfg.paymentTypes,
+        head.paymentType,
+        defaults.paymentTypeUuid || 'b25e8721-4d82-49e7-8c4e-0b6667eab8aa'
+      );
+
+      const rawWoreda = String(head.woredaId || '').trim();
+      const woredaId = UUID_RE.test(rawWoreda) ? rawWoreda : null;
+
+      sendData.push({
         prescriber: {
-          firstName: emrData[key][0].prescriber_firstName,
-          middleName: emrData[key][0].prescriber_middleName || '',
-          lastName: emrData[key][0].prescriber_lastName || '',
-          qualification: emrData[key][0].prescriber_role != undefined ? emrData[key][0].prescriber_role : '',
-          registrationNumber: emrData[key][0].prescriber_registrationNumber,
-          rowGuid: emrData[key][0].prescriber_rowGuid,
+          firstName: head.prescriber_firstName || 'Doctor',
+          middleName: head.prescriber_middleName || '',
+          lastName: head.prescriber_lastName || '',
+          qualification: head.prescriber_role != null ? head.prescriber_role : 'Doctor',
+          registrationNumber: head.prescriber_registrationNumber || '',
+          rowGuid: head.prescriber_rowGuid,
         },
         patient: {
-          paymentTypeId: emrData[key][0].paymentType || '4a9afabb-f066-4267-a943-e489409368f3',
-          sponsorName: emrData[key][0].sponsorName !== '' && emrData[key][0].sponsorName !== undefined ? emrData[key][0].sponsorName : '',
-          patientTypeId: emrData[key][0].patientTypeId,
-          firstName: emrData[key][0].firstName,
-          middleName: emrData[key][0].middleName || 'N/A',
-          lastName: emrData[key][0].lastName || 'N/A',
-          phoneNumber: emrData[key][0].phoneNumber,
-          age: emrData[key][0].age,
+          paymentTypeId,
+          sponsorName: head.sponsorName || '',
+          patientTypeId,
+          firstName: head.firstName || 'Unknown',
+          middleName: head.middleName || 'N/A',
+          lastName: head.lastName || 'N/A',
+          phoneNumber: head.phoneNumber || '',
+          age: Number.isFinite(Number(head.age)) ? Number(head.age) : 0,
           ageType: 'Years',
-          weight: emrData[key][0].weight === '' ? 0 : emrData[key][0].weight,
+          weight: Number(head.weight) || 0,
           sex: gender,
-          houseNumber: emrData[key][0].houseNumber !== '' ? emrData[key][0].houseNumber : '',
-          cardNumber: emrData[key][0].cardNumber,
-          rowGuid: emrData[key][0].patient_rowGuid,
-          woredaId: emrData[key][0].woredaId !== '' && emrData[key][0].woredaId !== undefined ? emrData[key][0].woredaId : null,
+          houseNumber: head.houseNumber || '',
+          cardNumber: head.cardNumber || '',
+          rowGuid: head.patient_rowGuid,
+          woredaId,
         },
-        prescriptionDetails: PrescriptionDetails !== undefined ? PrescriptionDetails : [],
-        rowGuid: emrData[key][0].rowGuid,
-        institutionId: institutionId,
+        prescriptionDetails: PrescriptionDetails,
+        rowGuid: head.rowGuid,
+        institutionId,
         prescriptionDiagnosis: removeDuplicateJSON(DiagnosisDetail),
-        prescriptionDate: date,
-      };
-
-      sendData.push(toEapts);
+        prescriptionDate: head.prescriptionDate,
+        _meta: {
+          dispensingUnitName: resolveInstitutionName(institutionId),
+          patientName: [head.firstName, head.middleName, head.lastName].filter(Boolean).join(' '),
+          cardNumber: head.cardNumber || '',
+          drugNames: rows.map(r => r.drug_name).filter(Boolean)
+        }
+      });
     }
 
     return resolve(sendData);
@@ -250,5 +317,5 @@ function mappingRequest(emrData) {
 }
 
 module.exports.mappingRequest = mappingRequest;
-
-
+module.exports.resolveInstitutionId = resolveInstitutionId;
+module.exports.resolveInstitutionName = resolveInstitutionName;

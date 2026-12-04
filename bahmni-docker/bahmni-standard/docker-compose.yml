@@ -769,6 +769,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./bahmni_backup_service.py:/app/bahmni_backup_service.py
+      - ./bahmni_master_data.py:/app/bahmni_master_data.py
       - ../../backups:/opt/emr/backups
       - ../../config:/opt/emr/config:rw
       - ../../apps/ui/app:/opt/emr/app:rw
@@ -778,6 +779,33 @@ services:
       CONFIG_DIR: /opt/emr/config
       APP_DIR: /opt/emr/app
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-adminAdmin!123}
+    logging: *log-config
+    restart: ${RESTART_POLICY}
+
+  billing-bridge:
+    profiles: ["bahmni-standard", "hc", "hospital"]
+    build:
+      context: ./billing-bridge
+      dockerfile: Dockerfile
+    container_name: bahmni-billing-bridge
+    ports:
+      - '8095:8095'
+    volumes:
+      - ${CONFIG_VOLUME:?}:/etc/bahmni_config:ro
+    environment:
+      TZ: ${TZ}
+      OPENMRS_URL: http://${OPENMRS_HOST:-openmrs}:${OPENMRS_PORT:-8080}/openmrs
+      OPENMRS_USER: ${OPENMRS_ATOMFEED_USER:-admin}
+      OPENMRS_PASS: ${OPENMRS_ATOMFEED_PASSWORD:-Admin123}
+      ODOO_URL: http://${ODOO_HOST:-odoo}:${ODOO_PORT:-8069}
+      ODOO_DB: ${ODOO_DB_NAME:-odoo}
+      ODOO_USER: ${ODOO_ATOMFEED_USER:-emrsync}
+      ODOO_PASS: ${ODOO_ATOMFEED_PASSWORD:-Admin123}
+      ADMISSION_PAYMENT_STATUS_ATTR_UUID: a1d2e3f4-5b6c-4d7e-8f9a-0b1c2d3e4f50
+      DEFAULT_ADMISSION_DEPOSIT: ${DEFAULT_ADMISSION_DEPOSIT:-5000.0}
+    depends_on:
+      - openmrs
+      - odoo
     logging: *log-config
     restart: ${RESTART_POLICY}
 

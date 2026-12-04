@@ -15,7 +15,9 @@
     <div ng-if="!erTriagePrint" class="concept-set-container-view">
         <section class="block hierarchy">
             <ul class="form-field" ng-if="bahmniObservations.length > 0">
-                <li ng-repeat="obsGroup in ::bahmniObservations">
+                <li ng-repeat="obsGroup in ::bahmniObservations"
+                    ng-show="isObsGroupVisible(obsGroup)"
+                    data-obs-timestamp="{{::obsGroup.date}}">
                     <span ng-if="showGroupDateTime" class="tree-list-item row-click toggle-container" toggle="obsGroup.isOpen">
                         <i class="fa fa-caret-right"></i>
                         <i class="fa fa-caret-down"></i>

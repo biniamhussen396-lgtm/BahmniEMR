@@ -16,8 +16,12 @@
         .navbar-brand:hover { color: #fff !important; }
         .nav-link { color: #ccc !important; margin-left: 15px; }
         .nav-link:hover { color: #fff !important; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        .card { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); margin-bottom: 20px; }
+        .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 16px; }
+        .navbar .container { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .cfg-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .cfg-status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .table-responsive { border: none; }
+        .card { background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; overflow: hidden; }
         .card-header { background: #fff; border-bottom: 1px solid #eee; padding: 15px 20px; font-weight: 600; }
         .card-body { padding: 20px; }
         .stat-card { text-align: center; padding: 20px; }
@@ -50,6 +54,9 @@
         <div class="container">
             <span class="navbar-brand"><i class="fa fa-exchange"></i> EMR-eAPTs Integration</span>
             <a ui-sref="dashboard" class="nav-link">Dashboard</a>
+            <a ui-sref="prescriptionSync" class="nav-link">Prescriptions</a>
+            <a ui-sref="prescriptionMappings" class="nav-link">Mappings</a>
+            <a ui-sref="drugSync" class="nav-link">Drugs &amp; Supplies</a>
             <a ui-sref="institutionConfig" class="nav-link">Config</a>
             <a ui-sref="daguApi" class="nav-link">Dagu API</a>
             <a ui-sref="logs" class="nav-link">Logs</a>
@@ -63,14 +70,15 @@
 
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@uirouter/angularjs@1.0.30/release/angular-ui-router.min.js"></script>
-    <script src="app.js?v=6"></script>
-    <script src="services/eaptsConfigService.js?v=6"></script>
-    <script src="controllers/dashboardController.js?v=6"></script>
-    <script src="controllers/prescriptionSyncController.js?v=6"></script>
-    <script src="controllers/dispenseSyncController.js?v=6"></script>
-    <script src="controllers/drugSyncController.js?v=6"></script>
-    <script src="controllers/institutionConfigController.js?v=6"></script>
-    <script src="controllers/daguApiCtrl.js?v=7"></script>
-    <script src="controllers/logsController.js?v=6"></script>
+    <script src="app.js?v=13"></script>
+    <script src="services/eaptsConfigService.js?v=13"></script>
+    <script src="controllers/dashboardController.js?v=13"></script>
+    <script src="controllers/prescriptionSyncController.js?v=13"></script>
+    <script src="controllers/prescriptionMappingsController.js?v=13"></script>
+    <script src="controllers/dispenseSyncController.js?v=13"></script>
+    <script src="controllers/drugSyncController.js?v=13"></script>
+    <script src="controllers/institutionConfigController.js?v=13"></script>
+    <script src="controllers/daguApiController.js?v=13"></script>
+    <script src="controllers/logsController.js?v=13"></script>
 </body>
 </html>
