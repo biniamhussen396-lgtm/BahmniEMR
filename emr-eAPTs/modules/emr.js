@@ -158,7 +158,33 @@ async function getPatientPaymentType(personUuid) {
   }
 }
 
+// Birthdate lookup (used to send age in Years / Months / Days to Dagu)
+async function getPatientBirthdate(personUuid) {
+  if (!personUuid) return null;
+  const urls = [
+    `${OPENMRS_BASE}/person/${personUuid}?v=default`,
+    `${OPENMRS_BASE}/patient/${personUuid}?v=full`
+  ];
+  for (const url of urls) {
+    try {
+      const response = await get(url);
+      let body = response && response.body;
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch (e) { /* keep raw for log */ }
+      }
+      const person = body && (body.person || body);
+      if (person && person.birthdate) return person.birthdate;
+      console.log('[eAPTs age] no birthdate from ' + url + ' status=' + (response && response.statusCode) +
+        ' body=' + String(typeof body === 'string' ? body : JSON.stringify(body)).slice(0, 300));
+    } catch (err) {
+      console.log('[eAPTs age] birthdate lookup error for ' + url + ': ' + err.message);
+    }
+  }
+  return null;
+}
+
 module.exports.get = get
 module.exports.post = post
 module.exports.postFile = postFile
 module.exports.getPatientPaymentType = getPatientPaymentType
+module.exports.getPatientBirthdate = getPatientBirthdate

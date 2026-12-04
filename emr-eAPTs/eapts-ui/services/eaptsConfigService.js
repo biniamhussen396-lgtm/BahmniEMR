@@ -186,7 +186,30 @@ angular.module('bahmni.emr.eapts')
             return $http.post(EAPTS_BASE + '/logs/clear', {}).then(handleResponse, handleError);
         };
 
+        // Sponsor mapping (OpenMRS CreditCompany -> Dagu sponsor)
+        var getSponsorMappings = function () {
+            return $http.get(EAPTS_BASE + '/sponsor-mappings').then(handleResponse, handleError);
+        };
+
+        var autoMatchSponsors = function () {
+            return $http.post(EAPTS_BASE + '/sponsor-mappings/sync', {}).then(handleResponse, handleError);
+        };
+
+        var saveSponsorMapping = function (openmrsConceptUuid, daguSponsorId) {
+            return $http.post(EAPTS_BASE + '/sponsor-mappings', { openmrsConceptUuid: openmrsConceptUuid, daguSponsorId: daguSponsorId })
+                .then(handleResponse, handleError);
+        };
+
+        var removeSponsorMapping = function (openmrsConceptUuid) {
+            return $http.post(EAPTS_BASE + '/sponsor-mappings/remove', { openmrsConceptUuid: openmrsConceptUuid })
+                .then(handleResponse, handleError);
+        };
+
         return {
+            getSponsorMappings: getSponsorMappings,
+            autoMatchSponsors: autoMatchSponsors,
+            saveSponsorMapping: saveSponsorMapping,
+            removeSponsorMapping: removeSponsorMapping,
             daguLogin: daguLogin,
             getDispensingUnits: getDispensingUnits,
             getStores: getStores,

@@ -17,6 +17,7 @@ angular.module('bahmni.emr.eapts')
         $scope.tiles = [
             { label: 'Prescription Sync', icon: 'fa-exchange', state: 'prescriptionSync', color: '#337ab7' },
             { label: 'Prescription Mappings', icon: 'fa-random', state: 'prescriptionMappings', color: '#6f42c1' },
+            { label: 'Sponsor Mappings', icon: 'fa-handshake-o', state: 'sponsorMappings', color: '#20c997' },
             { label: 'Dispense Sync', icon: 'fa-medkit', state: 'dispenseSync', color: '#5cb85c' },
             { label: 'Drug & Supply Sync', icon: 'fa-flask', state: 'drugSync', color: '#f0ad4e' },
             { label: 'Institution Config', icon: 'fa-hospital-o', state: 'institutionConfig', color: '#5bc0de' },

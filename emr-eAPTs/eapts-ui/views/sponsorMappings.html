@@ -1,0 +1,103 @@
+<div class="sponsor-mappings-page">
+    <div class="cfg-header-row" style="margin-bottom: 14px;">
+        <div>
+            <h2 style="margin: 0 0 4px 0;"><i class="fa fa-handshake-o"></i> Sponsor Mappings</h2>
+            <p class="text-muted" style="margin: 0;">Map OpenMRS credit companies (patient attribute <code>CreditCompany</code>) to Dagu sponsors. Used to fill the sponsor on the Dagu patient for credit patients.</p>
+        </div>
+        <div class="cfg-status-pills">
+            <span class="label label-success" style="font-size: 12px; padding: 6px 10px;">{{counts().mapped}} mapped</span>
+            <span class="label label-warning" style="font-size: 12px; padding: 6px 10px;">{{counts().unmapped}} unmapped</span>
+            <button type="button" class="btn btn-sm btn-default" ng-click="reload()" ng-disabled="loading">
+                <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Reload
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" ng-click="autoMatch()" ng-disabled="matching || loading">
+                <i class="fa" ng-class="{'fa-spinner fa-spin': matching, 'fa-magic': !matching}"></i> Auto-match by Name
+            </button>
+        </div>
+    </div>
+
+    <div ng-if="statusBanner" class="alert" ng-class="{'alert-success': statusBanner.success, 'alert-warning': !statusBanner.success}">
+        <strong>{{statusBanner.success ? 'Success!' : 'Notice:'}}</strong> {{statusBanner.message}}
+    </div>
+
+    <div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading sponsor mappings...</div>
+
+    <div ng-if="!loading">
+        <div class="card">
+            <div class="card-header" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <button type="button" class="btn btn-sm" ng-class="{'btn-primary': filter === 'all', 'btn-default': filter !== 'all'}" ng-click="$parent.filter = 'all'">All ({{counts().total}})</button>
+                    <button type="button" class="btn btn-sm" ng-class="{'btn-primary': filter === 'mapped', 'btn-default': filter !== 'mapped'}" ng-click="$parent.filter = 'mapped'">Mapped ({{counts().mapped}})</button>
+                    <button type="button" class="btn btn-sm" ng-class="{'btn-primary': filter === 'unmapped', 'btn-default': filter !== 'unmapped'}" ng-click="$parent.filter = 'unmapped'">Unmapped ({{counts().unmapped}})</button>
+                </div>
+                <div style="min-width: 200px; max-width: 280px; flex: 1;">
+                    <input type="text" class="form-control input-sm" ng-model="$parent.searchText" placeholder="Search OpenMRS or Dagu name...">
+                </div>
+            </div>
+
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+                    <table class="table table-hover table-striped" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th>OpenMRS Credit Company</th>
+                                <th style="width: 34%;">Dagu Sponsor</th>
+                                <th style="width: 110px;">Status</th>
+                                <th style="width: 150px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-if="visibleItems().length === 0">
+                                <td colspan="4" class="text-muted text-center" style="padding: 20px;">No credit companies match this filter.</td>
+                            </tr>
+                            <tr ng-repeat="item in visibleItems() track by item.openmrsConceptUuid">
+                                <td>
+                                    <strong>{{item.openmrsName}}</strong><br>
+                                    <code style="font-size: 11px;">{{item.openmrsConceptUuid}}</code>
+                                </td>
+                                <td>
+                                    <select class="form-control input-sm"
+                                        ng-model="item.selectedSponsorId"
+                                        ng-options="s.id as (s.name + ' (#' + s.id + ')') for s in daguSponsors">
+                                        <option value="">-- Not mapped --</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <span class="label label-success" ng-if="item.daguSponsorId && !item.isManual">Auto</span>
+                                    <span class="label label-info" ng-if="item.daguSponsorId && item.isManual">Manual</span>
+                                    <span class="label label-default" ng-if="!item.daguSponsorId">Unmapped</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <button type="button" class="btn btn-xs btn-primary" ng-click="save(item)" ng-disabled="!isDirty(item) || item.saving" title="Save mapping">
+                                        <i class="fa" ng-class="{'fa-spinner fa-spin': item.saving, 'fa-save': !item.saving}"></i> Save
+                                    </button>
+                                    <button type="button" class="btn btn-xs btn-danger" ng-click="remove(item)" ng-disabled="!item.daguSponsorId || item.saving" title="Remove mapping">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" ng-if="orphans.length > 0">
+            <div class="card-header"><i class="fa fa-exclamation-triangle status-pending"></i> Stale mappings (OpenMRS option no longer exists)</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="table table-condensed" style="margin-bottom: 0;">
+                    <tr ng-repeat="o in orphans">
+                        <td>{{o.openmrs_name || o.openmrs_concept_uuid}}</td>
+                        <td>&rarr; {{o.dagu_sponsor_name}} (#{{o.dagu_sponsor_id}})</td>
+                        <td style="text-align: right;"><button type="button" class="btn btn-xs btn-danger" ng-click="removeOrphan(o)"><i class="fa fa-trash"></i></button></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <p class="text-muted" style="font-size: 12px;">
+            <i class="fa fa-info-circle"></i> Auto-match pairs names ignoring case and spaces and never overwrites a manual mapping.
+            To add a missing sponsor, create it in Dagu first, then Reload.
+        </p>
+    </div>
+</div>

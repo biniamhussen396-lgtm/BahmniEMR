@@ -347,4 +347,48 @@ router.post('/location-mapping', (req, res) => {
   }
 });
 
+// ==================== Sponsor Mapping (OpenMRS CreditCompany -> Dagu sponsor) ====================
+
+router.get('/sponsor-mappings', async (req, res) => {
+  try {
+    res.json(await require('../modules/sponsorMapping').getOverview());
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/sponsor-mappings/sync', async (req, res) => {
+  try {
+    const r = await require('../modules/sponsorMapping').syncByName();
+    syncLogger.addEvent('mapping', 'success', `Sponsor mappings auto-matched: ${r.mapped.length} mapped, ${r.unmatched.length} unmatched`);
+    res.json({ success: true, mapped: r.mapped, unmatched: r.unmatched });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/sponsor-mappings', async (req, res) => {
+  try {
+    const { openmrsConceptUuid, daguSponsorId } = req.body || {};
+    if (!openmrsConceptUuid || !daguSponsorId) {
+      return res.status(400).json({ success: false, error: 'openmrsConceptUuid and daguSponsorId are required' });
+    }
+    const message = await require('../modules/sponsorMapping').setManual(openmrsConceptUuid, daguSponsorId);
+    res.json({ success: true, message });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/sponsor-mappings/remove', async (req, res) => {
+  try {
+    const { openmrsConceptUuid } = req.body || {};
+    if (!openmrsConceptUuid) return res.status(400).json({ success: false, error: 'openmrsConceptUuid is required' });
+    const removed = await require('../modules/sponsorMapping').remove(openmrsConceptUuid);
+    res.json({ success: true, removed });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 module.exports = router;

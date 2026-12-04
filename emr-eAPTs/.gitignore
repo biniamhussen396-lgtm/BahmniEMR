@@ -124,3 +124,10 @@ package-lock.json
 /AddressLog/
 /DispenseLog
 /DTPLog/
+
+# eAPTs runtime state (written by the running service, host-mounted)
+sent-prescriptions.json
+sync-events.json
+dagu-mappings-pushed.json
+dagu-config.json
+location-mapping.backup-*.json

@@ -166,6 +166,43 @@ function computeDurationDays(row) {
   return dur;
 }
 
+// Dagu requires a phone number: fall back to a placeholder when the patient has none
+const DEFAULT_PHONE = '0900000000';
+function normalizePhone(raw) {
+  const p = String(raw == null ? '' : raw).trim();
+  return p ? p : DEFAULT_PHONE;
+}
+
+// Dagu age must be 1-120 with ageType Years | Months | Days.
+// Under 1 year -> Months; under 1 month -> Days.
+function computeDaguAge(birthdate, now = new Date()) {
+  const b = new Date(birthdate);
+  if (isNaN(b.getTime()) || b > now) return null;
+  let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+  if (now.getDate() < b.getDate()) months -= 1;
+  if (months >= 12) return { age: Math.min(Math.floor(months / 12), 120), ageType: 'Years' };
+  if (months >= 1) return { age: months, ageType: 'Months' };
+  const days = Math.floor((now - b) / 86400000);
+  return { age: Math.max(days, 1), ageType: 'Days' };
+}
+
+async function applyDaguAges(sendData) {
+  const emr = require('./emr');
+  for (const item of sendData) {
+    const pt = item && item.patient;
+    if (!pt || !pt.rowGuid) continue;
+    try {
+      const birthdate = await emr.getPatientBirthdate(pt.rowGuid);
+      const a = birthdate ? computeDaguAge(birthdate) : null;
+      winston.info('[eAPTs age] patient=' + pt.rowGuid + ' birthdate=' + birthdate + ' -> ' + (a ? a.age + ' ' + a.ageType : 'unchanged ' + pt.age + ' ' + pt.ageType) + ' phone=' + pt.phoneNumber);
+      if (a) { pt.age = a.age; pt.ageType = a.ageType; }
+    } catch (e) {
+      winston.warn('Age lookup failed for ' + pt.rowGuid + ': ' + e.message);
+    }
+  }
+  return sendData;
+}
+
 function mappingRequest(emrData, options = {}) {
   return new Promise((resolve) => {
     const sendData = [];
@@ -288,7 +325,7 @@ function mappingRequest(emrData, options = {}) {
           firstName: head.firstName || 'Unknown',
           middleName: head.middleName || 'N/A',
           lastName: head.lastName || 'N/A',
-          phoneNumber: head.phoneNumber || '',
+          phoneNumber: normalizePhone(head.phoneNumber),
           age: Number.isFinite(Number(head.age)) ? Number(head.age) : 0,
           ageType: 'Years',
           weight: Number(head.weight) || 0,
@@ -312,10 +349,12 @@ function mappingRequest(emrData, options = {}) {
       });
     }
 
-    return resolve(sendData);
+    return resolve(applyDaguAges(sendData));
   });
 }
 
 module.exports.mappingRequest = mappingRequest;
 module.exports.resolveInstitutionId = resolveInstitutionId;
 module.exports.resolveInstitutionName = resolveInstitutionName;
+module.exports.computeDaguAge = computeDaguAge;
+module.exports.normalizePhone = normalizePhone;

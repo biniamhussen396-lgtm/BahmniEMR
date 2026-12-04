@@ -70,9 +70,26 @@ async function findPatientByCardNumber(cardNumber) {
   }
 }
 
+let sponsorTableReady = null;
+function ensureSponsorMappingTable() {
+  if (!sponsorTableReady) {
+    sponsorTableReady = pool.query(`
+      CREATE TABLE IF NOT EXISTS common.sponsor_mapping (
+        openmrs_concept_uuid  varchar(64) PRIMARY KEY,
+        openmrs_name          varchar(255),
+        dagu_sponsor_id       integer NOT NULL,
+        dagu_sponsor_name     varchar(255),
+        is_manual             boolean NOT NULL DEFAULT false,
+        updated_at            timestamptz NOT NULL DEFAULT now()
+      )`).catch(err => { sponsorTableReady = null; throw err; });
+  }
+  return sponsorTableReady;
+}
+
 async function resolveSponsorId(creditCompanyUuid) {
   if (!creditCompanyUuid) return null;
   try {
+    await ensureSponsorMappingTable();
     const result = await pool.query(
       'SELECT dagu_sponsor_id FROM common.sponsor_mapping WHERE openmrs_concept_uuid = $1',
       [creditCompanyUuid]
@@ -106,4 +123,4 @@ async function updatePatientBillingInfo(patientId, paymentTypeUuid, sponsorId, i
   }
 }
 
-module.exports = { checkOrdersExist, updatePatientPaymentType, updatePatientBillingInfo, findPatientByCardNumber, resolveSponsorId };
+module.exports = { ensureSponsorMappingTable, checkOrdersExist, updatePatientPaymentType, updatePatientBillingInfo, findPatientByCardNumber, resolveSponsorId };

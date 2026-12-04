@@ -15,22 +15,100 @@
     "MDR TB Clinic": "f25d1a26-3386-4446-87da-8c699f2c1d14",
     "OPD Pharmacy 2": "ee70a659-55dd-4dd7-be01-15be9215ee8d",
     "Community Pharmacy": "ee70a659-55dd-4dd7-be01-15be9215ee8d",
-    "Ophthalmology and Fistula Pharmacy": "79b11f58-76be-40f3-906e-1df46c01f683",
-    "Opthamology OPD": "79b11f58-76be-40f3-906e-1df46c01f683",
+    "Ophthalmology and Fistula Pharmacy": "8f560c88-dd90-4443-9d3e-afd1d6460bb1",
+    "Opthamology OPD": "8f560c88-dd90-4443-9d3e-afd1d6460bb1",
     "OR pharmacy": "2634a477-c3a8-4cad-ac9a-a50ff9535a21",
     "OR UNIT": "2634a477-c3a8-4cad-ac9a-a50ff9535a21",
     "Gyn & OBS Pharmacy": "00804af6-d0b3-4fa6-9c7e-a9c44a7b3051",
     "Maternal and Child Health (MCH)": "00804af6-d0b3-4fa6-9c7e-a9c44a7b3051"
   },
   "loginLocationMapping": [
-    { "keywords": ["ART"], "dispUnit": "ART Pharmacy" },
-    { "keywords": ["EMERGENCY", "ER ", "EOPD", "TRIAGE", "RESUSCITATION", "PROCEDURE ROOM"], "dispUnit": "EOPD Pharmacy" },
-    { "keywords": ["WARD", "INPATIENT", "IPD", "ICU", "NICU", "MICU"], "dispUnit": "IPD Pharmacy" },
-    { "keywords": ["ONCOLOGY"], "dispUnit": "Oncology Pharmacy" },
-    { "keywords": ["TB ", "MDR"], "dispUnit": "MDR TB Pharmacy" },
-    { "keywords": ["GNY", "GYN", "OBS", "ANC", "PNC", "MATERNITY", "LABOR", "DELIVERY", "FISTULA", "INFERTILITY", "PMTCT", "FAMILY PLANNING", "MCH"], "dispUnit": "Gyn & OBS Pharmacy" },
-    { "keywords": ["OR ", "SURGERY", "SURGICAL", "OPERATION"], "dispUnit": "OR pharmacy" },
-    { "keywords": ["EYE", "OPHTHALMOLOGY", "OPTHAMOLOGY", "OPTOMETRY", "VISION"], "dispUnit": "Ophthalmology and Fistula Pharmacy" },
-    { "keywords": ["DENTAL", "OPD", "CLINIC", "CONSULTATION"], "dispUnit": "OPD Pharmacy" }
+    {
+      "keywords": [
+        "ART"
+      ],
+      "dispUnit": "ART Pharmacy"
+    },
+    {
+      "keywords": [
+        "EMERGENCY",
+        "ER ",
+        "EOPD",
+        "TRIAGE",
+        "RESUSCITATION",
+        "PROCEDURE ROOM"
+      ],
+      "dispUnit": "EOPD Pharmacy"
+    },
+    {
+      "keywords": [
+        "WARD",
+        "INPATIENT",
+        "IPD",
+        "ICU",
+        "NICU",
+        "MICU"
+      ],
+      "dispUnit": "IPD Pharmacy"
+    },
+    {
+      "keywords": [
+        "ONCOLOGY"
+      ],
+      "dispUnit": "Oncology Pharmacy"
+    },
+    {
+      "keywords": [
+        "TB ",
+        "MDR"
+      ],
+      "dispUnit": "MDR TB Pharmacy"
+    },
+    {
+      "keywords": [
+        "GNY",
+        "GYN",
+        "OBS",
+        "ANC",
+        "PNC",
+        "MATERNITY",
+        "LABOR",
+        "DELIVERY",
+        "FISTULA",
+        "INFERTILITY",
+        "PMTCT",
+        "FAMILY PLANNING",
+        "MCH"
+      ],
+      "dispUnit": "Gyn & OBS Pharmacy"
+    },
+    {
+      "keywords": [
+        "OR ",
+        "SURGERY",
+        "SURGICAL",
+        "OPERATION"
+      ],
+      "dispUnit": "OR pharmacy"
+    },
+    {
+      "keywords": [
+        "EYE",
+        "OPHTHALMOLOGY",
+        "OPTHAMOLOGY",
+        "OPTOMETRY",
+        "VISION"
+      ],
+      "dispUnit": "Ophthalmology and Fistula Pharmacy"
+    },
+    {
+      "keywords": [
+        "DENTAL",
+        "OPD",
+        "CLINIC",
+        "CONSULTATION"
+      ],
+      "dispUnit": "OPD Pharmacy"
+    }
   ]
 }

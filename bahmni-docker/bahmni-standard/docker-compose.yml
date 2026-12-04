@@ -858,20 +858,11 @@ services:
       openmrs:
         condition: service_started
     volumes:
-      - ../../emr-eAPTs/location-mapping.json:/app/location-mapping.json
-      - ../../emr-eAPTs/services/index.js:/app/services/index.js
-      - ../../emr-eAPTs/orderNumber.json:/app/orderNumber.json
-      - ../../emr-eAPTs/selected-institution.json:/app/selected-institution.json
-      - ../../emr-eAPTs/routes/index.js:/app/routes/index.js
-      - ../../emr-eAPTs/modules/mapping.js:/app/modules/mapping.js
-      - ../../emr-eAPTs/modules/daguDb.js:/app/modules/daguDb.js
-      - ../../emr-eAPTs/modules/emr.js:/app/modules/emr.js
-      - ../../emr-eAPTs/modules/daguClient.js:/app/modules/daguClient.js
-      - ../../emr-eAPTs/services/daguIntegration.js:/app/services/daguIntegration.js
-      - ../../emr-eAPTs/routes/daguIntegration.js:/app/routes/daguIntegration.js
-      - ../../emr-eAPTs/index.js:/app/index.js
-      - ../../emr-eAPTs/.env:/app/.env
-      - ../../emr-eAPTs/eapts-ui:/app/eapts-ui
+      # Whole eAPTs folder mounted: all code, UI, config and state files (ledger, logs,
+      # mappings) live on the host, so edits apply on restart and nothing is lost on recreate.
+      - ../../emr-eAPTs:/app
+      # Keep the image's Linux node_modules (don't use the host's copy)
+      - /app/node_modules
     logging: *log-config
     restart: ${RESTART_POLICY}
 
