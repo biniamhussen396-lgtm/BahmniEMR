@@ -185,6 +185,12 @@
     patientId = patientId.trim();
     boolean confirmNow = "true".equalsIgnoreCase(request.getParameter("confirmNow"));
 
+    Session hSession = null;
+    Transaction tx = null;
+    List<String> availableNames = new ArrayList<String>();
+    List<String> availableUuids = new ArrayList<String>();
+    List<String> stockOutNames = new ArrayList<String>();
+
                                     try {
                                     hSession = HibernateUtil.getSession();
                                     tx = hSession.beginTransaction();
@@ -192,11 +198,9 @@
                                     java.math.BigDecimal sid = new java.math.BigDecimal(orderId);
                                     java.math.BigDecimal csid = sid;
                                     try {
-                                    List sCheck = hSession.createSQLQuery("SELECT id FROM sample WHERE id =
-                                    :sid").setParameter("sid", sid).list();
+                                    List sCheck = hSession.createSQLQuery("SELECT id FROM sample WHERE id = :sid").setParameter("sid", sid).list();
                                     if (sCheck == null || sCheck.isEmpty()) {
-                                    List shRows = hSession.createSQLQuery("SELECT samp_id FROM sample_human WHERE id =
-                                    :sid").setParameter("sid", sid).list();
+                                    List shRows = hSession.createSQLQuery("SELECT samp_id FROM sample_human WHERE id = :sid").setParameter("sid", sid).list();
                                     if (shRows != null && !shRows.isEmpty() && shRows.get(0) != null) {
                                     csid = new java.math.BigDecimal(shRows.get(0).toString().trim());
                                     }
@@ -204,8 +208,7 @@
                                     } catch (Exception ignore) {}
 
                                     // Mark sent_to_billing in stock_out_selection for this sample
-                                    hSession.createSQLQuery("UPDATE stock_out_selection SET sent_to_billing = TRUE,
-                                    updated_at = CURRENT_TIMESTAMP WHERE sample_id = :csid OR sample_id = :sid")
+                                    hSession.createSQLQuery("UPDATE stock_out_selection SET sent_to_billing = TRUE, updated_at = CURRENT_TIMESTAMP WHERE sample_id = :csid OR sample_id = :sid")
                                     .setParameter("csid", csid).setParameter("sid", sid).executeUpdate();
 
         // Mark sent_to_billing (and status = 'confirmed' if confirmNow)
@@ -227,11 +230,23 @@
             }
         }
 
+        // Find stock-out test names for this sample to void in OpenMRS
+        org.hibernate.Query qSo = hSession.createSQLQuery("SELECT DISTINCT CAST(test_name AS varchar), CAST(COALESCE(concept_uuid, '') AS varchar) FROM stock_out_selection WHERE (sample_id = :csid OR sample_id = :sid) AND status = 'stockout'")
+            .setParameter("csid", csid).setParameter("sid", sid);
+        List soList = qSo.list();
+        if (soList != null) {
+            for (Object obj : soList) {
+                if (obj instanceof Object[]) {
+                    Object[] r = (Object[]) obj;
+                    if (r[0] != null) stockOutNames.add(r[0].toString().trim());
+                }
+            }
+        }
+
                                     // Find sample UUID for Odoo external_id mapping
                                     String sampleUuid = "";
                                     try {
-                                    List uList = hSession.createSQLQuery("SELECT uuid FROM sample WHERE id = :csid LIMIT
-                                    1")
+                                    List uList = hSession.createSQLQuery("SELECT uuid FROM sample WHERE id = :csid LIMIT 1")
                                     .setParameter("csid", csid).list();
                                     if (uList != null && !uList.isEmpty() && uList.get(0) != null) {
                                     sampleUuid = uList.get(0).toString().trim();
@@ -244,8 +259,7 @@
                                     List pRows = hSession.createSQLQuery(
                                     "SELECT pi.identity_data FROM sample_human sh " +
                                     "JOIN patient_identity pi ON sh.patient_id = pi.patient_id " +
-                                    "WHERE (sh.samp_id = :csid OR sh.id = :csid) AND pi.identity_data IS NOT NULL AND
-                                    TRIM(pi.identity_data) != '' " +
+                                    "WHERE (sh.samp_id = :csid OR sh.id = :csid) AND pi.identity_data IS NOT NULL AND TRIM(pi.identity_data) != '' " +
                                     "ORDER BY LENGTH(pi.identity_data) ASC LIMIT 1"
                                     ).setParameter("csid", csid).list();
                                     if (pRows != null && !pRows.isEmpty() && pRows.get(0) != null) {
@@ -255,39 +269,6 @@
                                     }
 
                                     tx.commit();
-
-                                    // 1. Trigger Odoo add.available.lab.tests
-                                    if (!availableNames.isEmpty() && !patientId.isEmpty()) {
-                                    try {
-                                    StringBuilder pyCmd = new StringBuilder();
-                                    pyCmd.append("import xmlrpclib\n");
-                                    pyCmd.append("common =
-                                    xmlrpclib.ServerProxy('http://odoo:8069/xmlrpc/2/common')\n");
-                                    pyCmd.append("uid = common.authenticate('odoo', 'emrsync', 'Admin123', {})\n");
-                                    pyCmd.append("pwd = 'Admin123'\n");
-                                    pyCmd.append("if not uid:\n");
-                                    pyCmd.append(" uid = common.authenticate('odoo', 'admin', 'admin', {})\n");
-                                    pyCmd.append(" pwd = 'admin'\n");
-                                    pyCmd.append("if uid:\n");
-                                    pyCmd.append(" models =
-                                    xmlrpclib.ServerProxy('http://odoo:8069/xmlrpc/2/object')\n");
-                                    pyCmd.append(" models.execute_kw('odoo', uid, pwd, 'api.event.worker',
-                                    'process_event', [{\n");
-                                    pyCmd.append(" 'category': 'add.available.lab.tests',\n");
-                                    pyCmd.append(" 'patientId': '").append(patientId).append("',\n");
-                                    pyCmd.append(" 'orderUuid': '").append(sampleUuid).append("',\n");
-                                    pyCmd.append(" 'availableTestNames': [");
-                                    for (int k = 0; k < availableNames.size(); k++) { if (k> 0) pyCmd.append(",");
-                                        pyCmd.append("'").append(availableNames.get(k).replace("'", "\\'")).append("'");
-                                        }
-                                        pyCmd.append("],\n");
-                                        pyCmd.append(" 'availableTestUuids': [");
-                                        for (int k = 0; k < availableUuids.size(); k++) { if (k> 0) pyCmd.append(",");
-                                            pyCmd.append("'").append(availableUuids.get(k).replace("'",
-                                            "\\'")).append("'");
-                                            }
-                                            pyCmd.append("]\n");
-                                            pyCmd.append(" }])\n");
 
         final List<String> fAvailNames = new ArrayList<String>(availableNames);
         final List<String> fAvailUuids = new ArrayList<String>(availableUuids);
