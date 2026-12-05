@@ -218,8 +218,8 @@ if (typeof window.Ajax === 'undefined') {
 }
 </script>
 
-<jsp:include page="/pages/common/banner.jsp" />
-
+<%-- Banner is rendered by the tiles layout (menuTemplate.jsp -> baseMenuDefinition).
+     A page-level include here duplicated the whole header/menu (removed 2026-12-06). --%>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:auto}

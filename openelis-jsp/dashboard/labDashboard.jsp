@@ -319,8 +319,8 @@
 .chart-container canvas{width:100%!important;height:100%!important}
 </style>
 
-<jsp:include page="/pages/common/banner.jsp" />
-
+<%-- Banner is rendered by the tiles layout (menuTemplate.jsp -> baseMenuDefinition).
+     A page-level include here duplicated the whole header/menu (removed 2026-12-06). --%>
 <div class="dash">
     <div class="dash-header">
         <div style="display:flex;align-items:center;gap:16px">
