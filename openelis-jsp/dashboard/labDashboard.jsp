@@ -306,6 +306,10 @@
 .dash-table th{background:#1e293b;color:#fff;padding:10px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 .dash-table td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dash-table tr:hover{background:#f8fafc}
+/* Samples to Collect: show 6 rows, scroll the rest (keeps the dashboard from stretching down) */
+.collect-scroll{overflow-x:auto;overflow-y:visible;flex:1}
+.collect-scroll.is-scrolling{overflow-y:auto;max-height:270px;border-bottom:1px solid #e2e8f0}
+.collect-scroll.is-scrolling thead th{position:sticky;top:0;z-index:2}
 .dash-table .priority-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
 .dash-table .priority-badge.high{background:#fef2f2;color:#dc2626}
 .dash-table .priority-badge.low{background:#f0fdf4;color:#16a34a}
@@ -319,8 +323,38 @@
 .chart-container canvas{width:100%!important;height:100%!important}
 </style>
 
-<%-- Banner is rendered by the tiles layout (menuTemplate.jsp -> baseMenuDefinition).
-     A page-level include here duplicated the whole header/menu (removed 2026-12-06). --%>
+<%-- The tiles layout does not reliably show the banner on dashboard pages, so include it here.
+     common/banner.jsp renders at most once per request, so this never duplicates the header
+     (e.g. on ValidateLogin.do, where the layout banner is rendered as well). --%>
+<%-- LabDashboard.do is served without the menuTemplate layout (no jQuery / core CSS), which left
+     the banner unstyled and its menu script failing. Load them here only when they are missing,
+     so the login path (which does have the layout) does not load them twice. --%>
+<script type="text/javascript">
+// After Save/Cancel on Collect, Results or Validate screens opened from Samples to Collect /
+// Samples Collected, OpenELIS lands here. Send the user back to the page they came from,
+// unless they clicked "Lab Dashboard" on purpose. Marker expires after 2 hours.
+(function(){
+    try {
+        var explicit = sessionStorage.getItem('oeExplicitDashboard');
+        var raw = sessionStorage.getItem('oeReturnTo');
+        sessionStorage.removeItem('oeExplicitDashboard');
+        if (explicit) { sessionStorage.removeItem('oeReturnTo'); return; }
+        if (!raw) return;
+        var m = JSON.parse(raw);
+        sessionStorage.removeItem('oeReturnTo');
+        if (m && (m.page === 'SamplesToCollect.do' || m.page === 'SamplesCollected.do') && (Date.now() - m.t) < 7200000) {
+            window.location.replace('<%=request.getContextPath()%>/' + m.page);
+        }
+    } catch (e) {}
+})();
+</script>
+<script type="text/javascript">
+if (typeof window.jQuery === 'undefined') {
+    document.write('<link rel="stylesheet" type="text/css" href="<%=request.getContextPath()%>/css/openElisCore.css" />');
+    document.write('<script type="text/javascript" src="<%=request.getContextPath()%>/scripts/jquery-1.8.0.min.js"><\/script>');
+}
+</script>
+<jsp:include page="/pages/common/banner.jsp" />
 <div class="dash">
     <div class="dash-header">
         <div style="display:flex;align-items:center;gap:16px">
@@ -359,7 +393,7 @@
             <div class="dash-panel-header"><h3><span class="dot" style="background:#0f766e"></span> Samples to Collect</h3></div>
             <div class="dash-panel-body">
                 <div class="dash-tabs" id="collectTabs"></div>
-                <div style="overflow-x:auto;flex:1"><table class="dash-table" id="collectTable"><thead id="collectHead"></thead><tbody id="collectBody"></tbody></table></div>
+                <div class="collect-scroll" id="collectTableWrap"><table class="dash-table" id="collectTable"><thead id="collectHead"></thead><tbody id="collectBody"></tbody></table></div>
             </div>
         </div>
 
@@ -550,6 +584,7 @@ function renderCollectTable(idx){
     if (!data || data.length === 0) {
         html = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;font-size:12px">No samples pending collection in this view.</td></tr>';
         document.getElementById('collectBody').innerHTML = html;
+        applyCollectScroll();
         return;
     }
     
@@ -589,6 +624,26 @@ function renderCollectTable(idx){
         html += '</tr>';
     });
     document.getElementById('collectBody').innerHTML = html;
+    applyCollectScroll();
+}
+
+// Add a vertical scrollbar to the Samples to Collect list when it has more than 6 rows.
+var COLLECT_VISIBLE_ROWS = 6;
+function applyCollectScroll(){
+    var wrap = document.getElementById('collectTableWrap');
+    if (!wrap) return;
+    var rows = document.querySelectorAll('#collectBody tr');
+    if (rows.length > COLLECT_VISIBLE_ROWS) {
+        wrap.classList.add('is-scrolling');
+        var head = document.getElementById('collectHead');
+        var h = head ? head.offsetHeight : 0;
+        for (var i = 0; i < COLLECT_VISIBLE_ROWS; i++) { h += rows[i].offsetHeight; }
+        if (h > 0) wrap.style.maxHeight = (h + 2) + 'px';
+        wrap.scrollTop = 0;
+    } else {
+        wrap.classList.remove('is-scrolling');
+        wrap.style.maxHeight = '';
+    }
 }
 
 function renderWorkflowChart(){

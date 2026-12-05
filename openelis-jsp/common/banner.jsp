@@ -1,4 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
+<%
+	// Render the banner at most once per request. On login, ValidateLogin.do
+	// forwards (server-side, same request) into the dashboard, and the tiles
+	// layout ends up being rendered a second time inside the page body, which
+	// showed the header/menu twice until the next navigation. Request
+	// attributes survive forwards/includes, so the nested copy is skipped.
+	if (request.getAttribute("oe_common_banner_rendered") != null) {
+		return;
+	}
+	request.setAttribute("oe_common_banner_rendered", Boolean.TRUE);
+%>
 <%@ taglib uri="/tags/struts-bean" prefix="bean"%>
 <%@ taglib uri="/tags/struts-html" prefix="html"%>
 <%@ taglib uri="/tags/struts-logic" prefix="logic"%>
@@ -159,6 +170,37 @@ function displayHelp(){
 
 	</div>
 </div> <!-- Closes id=header -->
+<script type="text/javascript">
+// Safety net: keep only the first top banner if a second one ever reaches the page,
+// and hide our own banner when this page is shown inside a frame that already has one.
+(function(){
+	function dedupeOeHeader(){
+		try {
+			var hs = document.querySelectorAll('div#header');
+			for (var i = 1; i < hs.length; i++) { hs[i].parentNode.removeChild(hs[i]); }
+			if (window.self !== window.top && window.top.document.getElementById('header') && hs.length) {
+				hs[0].style.display = 'none';
+			}
+		} catch (e) {}
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', dedupeOeHeader, false);
+	} else { dedupeOeHeader(); }
+})();
+// A deliberate click on a "Lab Dashboard" link must open the dashboard even if a
+// "return to Samples page" marker is pending (see labDashboard.jsp).
+(function(){
+	if (window._oeDashClickHooked) return; window._oeDashClickHooked = true;
+	document.addEventListener('click', function(ev){
+		try {
+			var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+			if (a && /(Lab)?Dashboard\.do/i.test(a.getAttribute('href') || '')) {
+				sessionStorage.setItem('oeExplicitDashboard', '1');
+			}
+		} catch (e) {}
+	}, true);
+})();
+</script>
 
 <%
 

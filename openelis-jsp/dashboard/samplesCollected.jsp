@@ -168,8 +168,30 @@ if (typeof window.Ajax === 'undefined') {
 }
 </script>
 
-<%-- Banner is rendered by the tiles layout (menuTemplate.jsp -> baseMenuDefinition).
-     A page-level include here duplicated the whole header/menu (removed 2026-12-06). --%>
+<%-- The tiles layout does not reliably show the banner on dashboard pages, so include it here.
+     common/banner.jsp renders at most once per request, so this never duplicates the header
+     (e.g. on ValidateLogin.do, where the layout banner is rendered as well). --%>
+<jsp:include page="/pages/common/banner.jsp" />
+<script type="text/javascript">
+// Return-to-page support: Collect / Results / Validate screens always go back to
+// LabDashboard.do after Save or Cancel. Remember this page so the dashboard can
+// send the user straight back here (see labDashboard.jsp).
+(function(){
+    var PAGE = 'SamplesCollected.do';
+    try { sessionStorage.removeItem('oeReturnTo'); sessionStorage.removeItem('oeExplicitDashboard'); } catch (e) {}
+    document.addEventListener('click', function(ev){
+        try {
+            var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+            if (!a) return;
+            var href = a.getAttribute('href') || '';
+            if (/(SamplePatientEntry|AccessionResults|ResultValidation[A-Za-z]*)\.do/i.test(href)) {
+                sessionStorage.setItem('oeReturnTo', JSON.stringify({page: PAGE, t: Date.now()}));
+            }
+        } catch (e) {}
+    }, true);
+})();
+</script>
+
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:auto}
