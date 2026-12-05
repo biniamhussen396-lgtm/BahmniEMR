@@ -50,6 +50,34 @@ services:
       - "${CONFIG_VOLUME:?}:/etc/bahmni_config/:ro"
       - "bahmni-lab-results:/home/bahmni/uploaded_results"
       - "bahmni-uploaded-files:/home/bahmni/uploaded-files"
+      # =====================================================================
+      # Biniam custom adds and explanation (openelis custom mounts)
+      #
+      # WHY THESE EXIST: these bind-mounts overlay Biniam's custom OpenELIS
+      # files (host: ../../openelis-jsp and ../../java-custom) onto the
+      # openelis container. They are what makes the custom dashboard links
+      # and Administration menu tabs work:
+      #   - dashboard/labDashboard.jsp + struts-globalOpenELIS.xml
+      #     -> /openelis/LabDashboard.do (Lab Dashboard), SamplesToCollect.do,
+      #        SamplesCollected.do, ValidateLogin.do
+      #   - common/banner.jsp -> dashboard links in the top banner
+      #   - menu/masterListsTab/masterListsPageLeft.jsp -> custom
+      #     Administration tabs (AnalyzerConfig, LabLocationAdmin,
+      #     LabOrderSyncAdmin, PaymentGateAdmin, SampleTransfer,
+      #     TestCostAdmin, TestHarmonizationAdmin, TestMenuAdvanced)
+      #   - tiles-defs.xml, menuTemplate.jsp, MessageResources.properties,
+      #     SystemConfiguration.properties, test/location/payment/cost/admin
+      #     JSPs, dashboard JS, OrderPayment.class -> supporting custom pages.
+      #
+      # WARNING (2026-12-05): when the Machen/uog/boru integration image was
+      # deployed (OPENELIS_IMAGE_TAG=1.0.0-uog-1.0.5-boru), this mount block
+      # was accidentally dropped from the remote docker-compose.yml, which
+      # caused https://<host>/openelis/LabDashboard.do to return 404 and the
+      # custom Administration tabs to disappear. The integration itself lives
+      # ONLY in the image tag + .env - the integration image's JSP/struts
+      # files are byte-identical to the old image, so keeping these mounts
+      # does NOT affect the integration. Do not remove this block.
+      # =====================================================================
       - "../../openelis-jsp/common/menuSelectListTemplate.jsp:/run/bahmni-lab/bahmni-lab/pages/common/menuSelectListTemplate.jsp"
       - "../../openelis-jsp/analyzertestname/analyzerTestNameMenu.jsp:/run/bahmni-lab/bahmni-lab/pages/analyzertestname/analyzerTestNameMenu.jsp"
       - "../../openelis-jsp/analyzertestname/analyzerTestName.jsp:/run/bahmni-lab/bahmni-lab/pages/analyzertestname/analyzerTestName.jsp"
@@ -90,6 +118,7 @@ services:
       - "../../openelis-jsp/dashboard/getPatientTestsAndCosts.jsp:/run/bahmni-lab/bahmni-lab/pages/dashboard/getPatientTestsAndCosts.jsp"
       - "../../openelis-jsp/cost/costSyncApi.jsp:/run/bahmni-lab/bahmni-lab/pages/cost/costSyncApi.jsp"
       - "../../openelis-jsp/cost/testCostAdmin.jsp:/run/bahmni-lab/bahmni-lab/pages/cost/testCostAdmin.jsp"
+      # ==== end of Biniam custom adds (openelis custom mounts) ====
     environment:
       TZ: ${TZ}
       OPENMRS_HOST: ${OPENMRS_HOST}

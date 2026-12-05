@@ -203,6 +203,76 @@ async function applyDaguAges(sendData) {
   return sendData;
 }
 
+// Dagu payment type "Credit" (code CRD) - the only type for which Dagu reads sponsorName
+const DAGU_CREDIT_ROWGUID = 'f72199ee-509f-4087-88cd-c743052b3bae';
+
+/**
+ * Make each payload safe for Dagu's SavePrescription (no changes to Dagu itself):
+ *  - every payment/patient-type/frequency/route/diagnosis value becomes a key that has
+ *    exactly ONE row in Dagu's mapping tables (see daguKeys.js);
+ *  - Credit patients get the mapped Dagu sponsor name, or null (never "", which makes
+ *    Dagu try to create a nameless sponsor and crash).
+ * If a value can't be resolved, the item gets _meta.holdReason and is NOT sent.
+ */
+async function applyDaguKeysAndSponsor(sendData) {
+  const daguKeys = require('./daguKeys');
+  const emr = require('./emr');
+  const sponsorMapping = require('./sponsorMapping');
+  for (const item of sendData) {
+    item._meta = item._meta || {};
+    try {
+      const pt = item.patient || {};
+      const isCredit = String(pt.paymentTypeId || '').toLowerCase() === DAGU_CREDIT_ROWGUID;
+      if (isCredit) {
+        let sponsor = null;
+        try {
+          const billing = await emr.getPatientPaymentType(pt.rowGuid);
+          sponsor = sponsorMapping.lookup(billing && billing.creditCompanyUuid);
+          item._meta.creditCompanyUuid = billing && billing.creditCompanyUuid;
+        } catch (e) { /* no sponsor */ }
+        // Dagu only accepts a Credit patient whose sponsorName is an EXISTING Dagu sponsor;
+        // otherwise it tries to create a nameless sponsor and crashes. Use the mapped sponsor,
+        // else the default Credit sponsor, else hold the prescription.
+        if (!sponsor) sponsor = sponsorMapping.lookup('__default__');
+        if (!sponsor) {
+          throw new Error('Credit patient ' + pt.cardNumber + ': credit company is not mapped to a Dagu sponsor (map it on the Sponsors page, or set a default Credit sponsor)');
+        }
+        pt.sponsorName = sponsor.name;
+      } else if (pt.sponsorName === '') {
+        pt.sponsorName = null;
+      }
+      if (pt.paymentTypeId) pt.paymentTypeId = await daguKeys.resolveKey('payment', pt.paymentTypeId);
+      if (pt.patientTypeId) pt.patientTypeId = await daguKeys.resolveKey('patientType', pt.patientTypeId);
+      const itemUnitMapping = require('./itemUnitMapping');
+      const drugByUnit = item._meta.drugByItemUnit || {};
+      const unknownDrugs = [];
+      for (const d of item.prescriptionDetails || []) {
+        try {
+          d.itemUnitId = await itemUnitMapping.resolve(d.itemUnitId, drugByUnit[String(d.itemUnitId || '').toLowerCase()]);
+        } catch (e) {
+          if (!e.unmappedDrug) throw e;
+          unknownDrugs.push(e.unmappedDrug.drugName || e.unmappedDrug.openmrsId);
+        }
+      }
+      if (unknownDrugs.length) {
+        item._meta.unmappedDrugs = unknownDrugs;
+        throw new Error('drug not in this Dagu (map it in item-unit-mapping.json): ' + unknownDrugs.join(', '));
+      }
+      for (const d of item.prescriptionDetails || []) {
+        if (d.frequencyTypeId) d.frequencyTypeId = await daguKeys.resolveKey('frequency', d.frequencyTypeId);
+        if (d.administrationId) d.administrationId = await daguKeys.resolveKey('administration', d.administrationId);
+      }
+      for (const d of item.prescriptionDiagnosis || []) {
+        if (d.diagnosisTypeId) d.diagnosisTypeId = await daguKeys.resolveKey('diagnosis', d.diagnosisTypeId);
+      }
+    } catch (e) {
+      item._meta.holdReason = 'Not sent: ' + e.message;
+      winston.warn('[dagu-keys] holding prescription ' + item.rowGuid + ': ' + e.message);
+    }
+  }
+  return sendData;
+}
+
 function mappingRequest(emrData, options = {}) {
   return new Promise((resolve) => {
     const sendData = [];
@@ -320,7 +390,7 @@ function mappingRequest(emrData, options = {}) {
         },
         patient: {
           paymentTypeId,
-          sponsorName: head.sponsorName || '',
+          sponsorName: head.sponsorName || null,
           patientTypeId,
           firstName: head.firstName || 'Unknown',
           middleName: head.middleName || 'N/A',
@@ -344,12 +414,13 @@ function mappingRequest(emrData, options = {}) {
           dispensingUnitName: resolveInstitutionName(institutionId),
           patientName: [head.firstName, head.middleName, head.lastName].filter(Boolean).join(' '),
           cardNumber: head.cardNumber || '',
-          drugNames: rows.map(r => r.drug_name).filter(Boolean)
+          drugNames: rows.map(r => r.drug_name).filter(Boolean),
+          drugByItemUnit: rows.reduce((m, r) => { if (r.itemUnitId) m[String(r.itemUnitId).trim().toLowerCase()] = r.drug_name || ''; return m; }, {})
         }
       });
     }
 
-    return resolve(applyDaguAges(sendData));
+    return resolve(applyDaguAges(sendData).then(applyDaguKeysAndSponsor));
   });
 }
 

@@ -70,35 +70,18 @@ async function findPatientByCardNumber(cardNumber) {
   }
 }
 
-let sponsorTableReady = null;
-function ensureSponsorMappingTable() {
-  if (!sponsorTableReady) {
-    sponsorTableReady = pool.query(`
-      CREATE TABLE IF NOT EXISTS common.sponsor_mapping (
-        openmrs_concept_uuid  varchar(64) PRIMARY KEY,
-        openmrs_name          varchar(255),
-        dagu_sponsor_id       integer NOT NULL,
-        dagu_sponsor_name     varchar(255),
-        is_manual             boolean NOT NULL DEFAULT false,
-        updated_at            timestamptz NOT NULL DEFAULT now()
-      )`).catch(err => { sponsorTableReady = null; throw err; });
-  }
-  return sponsorTableReady;
-}
+// Sponsor mappings live in eAPTs (sponsor-mapping.json); nothing is created in Dagu.
+function ensureSponsorMappingTable() { return Promise.resolve(); }
 
 async function resolveSponsorId(creditCompanyUuid) {
   if (!creditCompanyUuid) return null;
   try {
-    await ensureSponsorMappingTable();
-    const result = await pool.query(
-      'SELECT dagu_sponsor_id FROM common.sponsor_mapping WHERE openmrs_concept_uuid = $1',
-      [creditCompanyUuid]
-    );
-    if (result.rows.length > 0) return result.rows[0].dagu_sponsor_id;
+    const s = require('./sponsorMapping').lookup(creditCompanyUuid);
+    return s ? s.id : null;
   } catch (err) {
     winston.error('Sponsor mapping lookup failed: ' + err.message);
+    return null;
   }
-  return null;
 }
 
 async function updatePatientBillingInfo(patientId, paymentTypeUuid, sponsorId, insuranceNumber) {

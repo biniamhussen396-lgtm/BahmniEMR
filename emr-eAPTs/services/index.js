@@ -14,6 +14,17 @@ const { getPatientPaymentType } = require('../modules/emr');
 const LEDGER_FILE = path.resolve(__dirname, '../sent-prescriptions.json');
 const MAX_LEDGER = 150;
 let batchSyncInProgress = false;
+// A prescription Dagu rejected (or that was held) is not re-sent automatically before this delay
+const RETRY_AFTER_MS = (Number(process.env.EAPTS_RETRY_AFTER_MIN) || 30) * 60 * 1000;
+
+function recentlyFailed(encounterUuid) {
+  const now = Date.now();
+  return loadLedger().some(x =>
+    x.encounterUuid === encounterUuid &&
+    (x.status === 'failed' || x.status === 'held') &&
+    x.sentAt && now - new Date(x.sentAt).getTime() < RETRY_AFTER_MS
+  );
+}
 let mappingsBootstrapped = false;
 
 function loadLedger() {
@@ -83,6 +94,32 @@ async function postOnePrescription(mappedItem, force = false) {
     };
   }
 
+  // Payload could not be made safe for Dagu (e.g. a mapping key could not be resolved): hold it
+  if (meta.holdReason) {
+    recordLedgerEntry({
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbersKey,
+      orderNumbers: orderNums,
+      patientName: meta.patientName || '',
+      cardNumber: meta.cardNumber || (cleanPayload.patient && cleanPayload.patient.cardNumber) || '',
+      drugNames: meta.drugNames || [],
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      status: 'held',
+      sentAt: new Date().toISOString(),
+      error: meta.holdReason
+    });
+    return {
+      encounterUuid: cleanPayload.rowGuid,
+      orderNumbers: orderNums,
+      institutionId: cleanPayload.institutionId,
+      dispensingUnit: meta.dispensingUnitName,
+      success: false,
+      held: true,
+      error: meta.holdReason
+    };
+  }
+
   // Idempotency guard via local ledger + Dagu DB (if reachable)
   if (!force) {
     const ledger = loadLedger();
@@ -121,11 +158,15 @@ async function postOnePrescription(mappedItem, force = false) {
   try {
     let eaptsResponse = await eapts.post(eaptsUrl, cleanPayload);
 
-    // If Dagu returned 500, re-push all mappings once in case Dagu DB had unpushed mappings and retry
+    // No automatic re-push/retry here: blanket re-pushing created duplicate mapping rows
+    // in Dagu. A rejected prescription waits RETRY_AFTER_MS before the next attempt.
     if (eaptsResponse.statusCode === 500) {
-      winston.warn('Dagu returned 500 on EMRPrescription, ensuring mappings synced & retrying once...');
-      await mappingSync.syncMappingsToDagu(true);
-      eaptsResponse = await eapts.post(eaptsUrl, cleanPayload);
+      winston.warn('Dagu returned 500 on EMRPrescription for ' + cleanPayload.rowGuid + ' (will retry after ' + Math.round(RETRY_AFTER_MS / 60000) + ' min)');
+      try {
+        const b = eaptsResponse.body;
+        const txt = (typeof b === 'string' ? b : JSON.stringify(b || '')).replace(/\s+/g, ' ').slice(0, 1500);
+        winston.warn('[dagu-500] ' + cleanPayload.rowGuid + ' response: ' + (txt || '(empty body)'));
+      } catch (e) { /* ignore */ }
     }
 
     const respBody = typeof eaptsResponse.body === 'string'
@@ -137,7 +178,9 @@ async function postOnePrescription(mappedItem, force = false) {
       const patientId = respBody.model && respBody.model.patientId;
       const patientRowGuid = cleanPayload.patient && cleanPayload.patient.rowGuid;
 
-      if (patientId && patientRowGuid) {
+      // Writing billing fields straight into Dagu's patient table is off by default (Dagu is not to be
+      // modified outside its API). Set EAPTS_UPDATE_DAGU_BILLING=on in .env to re-enable.
+      if (patientId && patientRowGuid && String(process.env.EAPTS_UPDATE_DAGU_BILLING || '').toLowerCase() === 'on') {
         try {
           const billingInfo = await getPatientPaymentType(patientRowGuid);
           const sponsorId = await require('../modules/daguDb').resolveSponsorId(billingInfo.creditCompanyUuid);
@@ -232,6 +275,9 @@ module.exports.eaptsService = async () => {
   if (batchSyncInProgress) {
     return { success: true, skipped: true, message: 'Prescription sync already in progress' };
   }
+  if (String(process.env.EAPTS_PRESCRIPTION_SYNC || '').toLowerCase() === 'off') {
+    return { success: true, skipped: true, message: 'Automatic prescription sync is paused (EAPTS_PRESCRIPTION_SYNC=off)' };
+  }
   batchSyncInProgress = true;
   winston.info('eAPTs service triggered');
 
@@ -250,12 +296,15 @@ module.exports.eaptsService = async () => {
 
     const emrData = typeof emrResponse.body === 'string' ? JSON.parse(emrResponse.body) : emrResponse.body;
     const filteredData = {};
+    let backedOff = 0;
     for (const row of emrData) {
       if (Number(row.orderNumber) > lastOrderNumber) {
+        if (!filteredData[row.rowGuid] && recentlyFailed(row.rowGuid)) { backedOff++; continue; }
         if (!filteredData[row.rowGuid]) filteredData[row.rowGuid] = [];
         filteredData[row.rowGuid].push(row);
       }
     }
+    if (backedOff) winston.info('eAPTs: ' + backedOff + ' order row(s) waiting for retry delay');
 
     if (Object.keys(filteredData).length === 0) {
       return { success: true, synced: 0, failed: 0, checkpoint: lastOrderNumber, message: 'No new orders since checkpoint ' + lastOrderNumber };

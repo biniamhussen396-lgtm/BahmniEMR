@@ -162,7 +162,7 @@ async function getPatientPaymentType(personUuid) {
 async function getPatientBirthdate(personUuid) {
   if (!personUuid) return null;
   const urls = [
-    `${OPENMRS_BASE}/person/${personUuid}?v=default`,
+    `${OPENMRS_BASE}/person/${personUuid}`,
     `${OPENMRS_BASE}/patient/${personUuid}?v=full`
   ];
   for (const url of urls) {

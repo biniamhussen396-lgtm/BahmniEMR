@@ -27,9 +27,11 @@ function post(url, body) {
       },
       json: true,
       body: body,
-      maxAttempts: 2,
+      // POST must not be retried: Dagu saves the patient before the prescription, so a
+      // retried request after a 500 or a timeout creates a duplicate patient.
+      maxAttempts: 1,
       retryDelay: 2000,
-      timeout: 8000,
+      timeout: 30000,
       retryStrategy: request.RetryStrategies.HTTPOrNetworkError
     }, function (err, response, body) {
       if (response) {

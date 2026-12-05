@@ -66,6 +66,20 @@ async function syncMappingsToDagu(forceAll = false) {
       stats.skipped++;
       return;
     }
+    // Never push a key Dagu already has: duplicate rows break Dagu's SingleAsync lookups
+    try {
+      const existing = await require('../modules/daguKeys').countKey(category, emrRowguid);
+      if (existing > 0) {
+        pushed[key] = daguRowguid;
+        stats.skipped++;
+        return;
+      }
+    } catch (e) {
+      // Dagu DB not reachable: do not push blindly
+      stats.failed++;
+      stats.errors.push({ category, emrRowguid, error: 'existence check failed: ' + e.message });
+      return;
+    }
     const payload = {
       [idField]: parseInt(daguId, 10),
       [uuidField]: daguRowguid,
