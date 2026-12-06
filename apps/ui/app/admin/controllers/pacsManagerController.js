@@ -1,8 +1,8 @@
 'use strict';
 
 angular.module('bahmni.admin')
-    .controller('PacsManagerController', ['$scope', '$http',
-        function ($scope, $http) {
+    .controller('PacsManagerController', ['$scope', '$http', '$window',
+        function ($scope, $http, $window) {
             var API_BASE = '/backup-api';
 
             $scope.loading = false;
@@ -12,7 +12,15 @@ angular.module('bahmni.admin')
             $scope.containers = [];
             $scope.modalities = [];
             $scope.aes = [];
+            $scope.seenMachines = [];
+            $scope.orderTypes = [];
             $scope.failedEvents = 0;
+            $scope.facilityHost = ($window.location && $window.location.hostname) || '192.168.10.5';
+            $scope.facilitySetup = {
+                pacsConfig: 'DCM4CHEE@bahmni-standard-dcm4chee-1:11112',
+                dcm4chee_host: 'dcm4chee',
+                dcm4chee_hl7_port: 2575
+            };
             $scope.openmrsConfig = {
                 pacsConfig: 'DCM4CHEE@bahmni-standard-dcm4chee-1:11112',
                 mandatory: 'false',
@@ -21,6 +29,7 @@ angular.module('bahmni.admin')
             };
             $scope.editingModality = null;
             $scope.editingAe = null;
+            $scope.newMachine = null;
 
             var applyOverview = function (data) {
                 $scope.containers = (data && data.containers) || [];
@@ -33,6 +42,8 @@ angular.module('bahmni.admin')
                     a.port = parseInt(a.port, 10) || 11112;
                     return a;
                 });
+                $scope.seenMachines = (data && data.seen_machines) || [];
+                $scope.orderTypes = (data && data.order_types) || [];
                 $scope.failedEvents = (data && data.failed_events) || 0;
                 if (data && data.openmrs_config) {
                     $scope.openmrsConfig = data.openmrs_config;
@@ -48,6 +59,62 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     $scope.loading = false;
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to load PACS configuration.';
+                });
+            };
+
+            $scope.applyFacilitySetup = function () {
+                $scope.saving = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/pacs/apply-facility', $scope.facilitySetup).then(function (resp) {
+                    $scope.saving = false;
+                    if (resp.data && resp.data.overview) {
+                        applyOverview(resp.data.overview);
+                    }
+                    $scope.savedBanner = 'Initialized Facility PACS (OpenMRS pacsquery, DCM4CHEE HL7 modality, and Radiology Order routing).';
+                }, function (err) {
+                    $scope.saving = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to apply Facility PACS setup.';
+                });
+            };
+
+            $scope.startAddMachine = function (preset) {
+                $scope.newMachine = {
+                    aet: (preset && preset.src_aet) || '',
+                    hostname: '',
+                    port: 104,
+                    modality_type: (preset && preset.modality) || 'DX',
+                    ae_desc: (preset && preset.station_name) ? (preset.modality + ' - ' + preset.station_name) : ''
+                };
+            };
+
+            $scope.cancelAddMachine = function () {
+                $scope.newMachine = null;
+            };
+
+            $scope.saveNewMachine = function () {
+                if (!$scope.newMachine) {
+                    return;
+                }
+                $scope.saving = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                var desc = ($scope.newMachine.modality_type ? '[' + $scope.newMachine.modality_type + '] ' : '') + ($scope.newMachine.ae_desc || $scope.newMachine.aet);
+                $http.post(API_BASE + '/api/pacs/ae/save', {
+                    aet: $scope.newMachine.aet,
+                    hostname: $scope.newMachine.hostname,
+                    port: $scope.newMachine.port,
+                    ae_desc: desc
+                }).then(function (resp) {
+                    $scope.saving = false;
+                    if (resp.data && resp.data.overview) {
+                        applyOverview(resp.data.overview);
+                    }
+                    $scope.savedBanner = 'Registered PACS machine "' + $scope.newMachine.aet + '" in DCM4CHEE.';
+                    $scope.newMachine = null;
+                }, function (err) {
+                    $scope.saving = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to register PACS machine.';
                 });
             };
 

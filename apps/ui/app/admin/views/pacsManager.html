@@ -7,12 +7,16 @@
         <i class="fa fa-desktop"></i>
       </span>
       <div>
-        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">PACS Configuration &amp; DCM4CHEE Manager</h2>
-        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Manage DCM4CHEE, Oviyam2, PACS Integration modalities, AE Titles, and OpenMRS PACS query settings.</p>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">PACS Configuration &amp; Imaging Machines</h2>
+        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Manage DCM4CHEE, Oviyam2, X-Ray / Ultrasound / CT machines, and 1-click facility PACS deployment.</p>
       </div>
     </div>
 
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary" ng-click="startAddMachine()"
+              style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-plus"></i> Add PACS Machine
+      </button>
       <a href="/dcm4chee-web3" target="_blank" class="btn btn-default" style="border-radius: 6px; padding: 8px 14px; font-weight: 600; text-decoration: none;">
         <i class="fa fa-external-link"></i> DCM4CHEE Web3
       </a>
@@ -33,6 +37,95 @@
   <div ng-if="errorBanner" class="alert alert-danger" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
     <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
     <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+
+  <!-- Facility Deployment Quick-Setup + Machine Connection Info -->
+  <div style="background: white; border: 1px solid #cbd5e1; border-left: 4px solid #4f46e5; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Facility PACS Quick-Setup &amp; Machine Connection Settings</h3>
+        <div style="font-size: 12px; color: #64748b;">Enter these settings on any X-Ray / Ultrasound / CT console to connect it to Bahmni PACS, or click Initialize to wire a new facility DB.</div>
+      </div>
+      <button type="button" class="btn btn-primary" ng-click="applyFacilitySetup()" ng-disabled="saving"
+              style="background: #4f46e5; border-color: #4338ca; color: white; border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-magic"></i> 1-Click Initialize Facility PACS
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px;">
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">PACS Server IP</div>
+        <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;"><code>{{ facilityHost }}</code></div>
+      </div>
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">DICOM Port (MWL &amp; Store)</div>
+        <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;"><code>11112</code></div>
+      </div>
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">Called AE Title</div>
+        <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;"><code>DCM4CHEE</code></div>
+      </div>
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">HL7 Worklist Port</div>
+        <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;"><code>{{ facilitySetup.dcm4chee_host }}:{{ facilitySetup.dcm4chee_hl7_port }}</code></div>
+      </div>
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">Order Routing</div>
+        <div style="font-size: 13px; font-weight: 600; color: #0f172a; margin-top: 2px;">
+          <span ng-repeat="ot in orderTypes track by ot.id">{{ ot.name }} &rarr; {{ ot.modality_name || 'unmapped' }}</span>
+          <span ng-if="!orderTypes.length" style="color: #b45309;">Not initialized (click 1-Click Initialize)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New PACS Machine Modal/Card -->
+  <div ng-if="newMachine" style="background: white; border: 1px solid #99f6e4; border-left: 4px solid #0d9488; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Register New PACS / Imaging Machine (X-Ray, Ultrasound, CT, CR)</h3>
+      <button type="button" ng-click="cancelAddMachine()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;">&times;</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Modality Type</label>
+        <select class="form-control" ng-model="newMachine.modality_type" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option value="DX">DX - Digital X-Ray</option>
+          <option value="CR">CR - Computed Radiography</option>
+          <option value="US">US - Ultrasound</option>
+          <option value="CT">CT - CT Scanner</option>
+          <option value="MR">MR - MRI</option>
+          <option value="MG">MG - Mammography</option>
+          <option value="OTHER">Other DICOM Modality</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Calling AE Title</label>
+        <input type="text" class="form-control" ng-model="newMachine.aet" placeholder="e.g. XRAY1, local, US1"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Machine IP / Hostname</label>
+        <input type="text" class="form-control" ng-model="newMachine.hostname" placeholder="e.g. 192.168.10.20"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Machine DICOM Port</label>
+        <input type="number" class="form-control" ng-model="newMachine.port"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Machine Description / Room</label>
+        <input type="text" class="form-control" ng-model="newMachine.ae_desc" placeholder="e.g. X-Ray Room 1"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button type="button" class="btn btn-default" ng-click="cancelAddMachine()" style="border-radius: 6px; padding: 7px 14px;">Cancel</button>
+      <button type="button" class="btn btn-primary" ng-click="saveNewMachine()" ng-disabled="saving || !newMachine.aet || !newMachine.hostname"
+              style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 7px 16px; font-weight: 600;">
+        <i class="fa fa-save"></i> Register Machine
+      </button>
+    </div>
   </div>
 
   <!-- Container Status Cards -->
@@ -63,8 +156,42 @@
     </div>
   </div>
 
+  <!-- Recently Seen Imaging Machines (from DCM4CHEE studies) -->
+  <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 20px;">
+    <h3 style="margin: 0 0 10px 0; font-size: 15px; font-weight: 700; color: #0f172a;">Detected Imaging Machines (Sending Studies to DCM4CHEE)</h3>
+    <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+      <thead>
+        <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+          <th style="padding: 6px 8px;">Modality</th>
+          <th style="padding: 6px 8px;">Station Name</th>
+          <th style="padding: 6px 8px;">Source AE Title</th>
+          <th style="padding: 6px 8px;">Institution</th>
+          <th style="padding: 6px 8px;">Series Count</th>
+          <th style="padding: 6px 8px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="sm in seenMachines track by ($index)" style="border-bottom: 1px solid #f1f5f9;">
+          <td style="padding: 6px 8px; font-weight: 600;"><code>{{ sm.modality || 'N/A' }}</code></td>
+          <td style="padding: 6px 8px;">{{ sm.station_name || '-' }}</td>
+          <td style="padding: 6px 8px;"><code>{{ sm.src_aet || '-' }}</code></td>
+          <td style="padding: 6px 8px; color: #64748b;">{{ sm.institution || '-' }}</td>
+          <td style="padding: 6px 8px;">{{ sm.series_count }}</td>
+          <td style="padding: 6px 8px; text-align: right;">
+            <button type="button" class="btn btn-default btn-xs" ng-click="startAddMachine(sm)" style="border-radius: 4px; padding: 2px 8px;">
+              <i class="fa fa-plus"></i> Register AE
+            </button>
+          </td>
+        </tr>
+        <tr ng-if="!seenMachines.length">
+          <td colspan="6" style="padding: 10px; color: #94a3b8;">No studies received yet by DCM4CHEE.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
   <!-- OpenMRS PACS Query Configuration -->
-  <div style="background: white; border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;">
+  <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;">
     <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: #0f172a;">OpenMRS PACS Query Configuration (<code>pacsquery.*</code>)</h3>
     <div style="display: grid; grid-template-columns: 1.4fr 1fr 120px 120px; gap: 12px; margin-bottom: 12px;">
       <div>
@@ -104,7 +231,7 @@
     <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <div>
-          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">PACS Integration Modalities (HL7)</h3>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">PACS Integration HL7 Modalities</h3>
           <div style="font-size: 12px; color: #64748b;"><code>pacs_integration_db.modality</code></div>
         </div>
         <button type="button" class="btn btn-xs" ng-click="startAddModality()"
@@ -175,7 +302,7 @@
     <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <div>
-          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">DCM4CHEE AE Titles</h3>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">DCM4CHEE Registered AE Titles</h3>
           <div style="font-size: 12px; color: #64748b;"><code>pacs_db.ae</code></div>
         </div>
         <button type="button" class="btn btn-xs" ng-click="startAddAe()"

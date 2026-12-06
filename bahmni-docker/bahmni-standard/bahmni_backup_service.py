@@ -6180,6 +6180,36 @@ def load_pacs_overview():
     failed_rows = _pacs_psql_query("pacs_integration_db", "pacs_integration_user", "SELECT COUNT(*) FROM failed_events;")
     failed_count = int(failed_rows[0][0].strip()) if failed_rows and failed_rows[0] else 0
 
+    seen_rows = _pacs_psql_query(
+        "pacs_db", "pacs_user",
+        "SELECT COALESCE(modality, ''), COALESCE(station_name, ''), COALESCE(src_aet, ''), COALESCE(institution, ''), COUNT(*) "
+        "FROM series GROUP BY modality, station_name, src_aet, institution ORDER BY COUNT(*) DESC LIMIT 20;"
+    )
+    seen_machines = [
+        {
+            "modality": r[0].strip(),
+            "station_name": r[1].strip(),
+            "src_aet": r[2].strip(),
+            "institution": r[3].strip(),
+            "series_count": int(r[4].strip() or 0),
+        }
+        for r in seen_rows if len(r) >= 5
+    ]
+
+    ot_rows = _pacs_psql_query(
+        "pacs_integration_db", "pacs_integration_user",
+        "SELECT ot.id, ot.name, ot.modality_id, COALESCE(m.name, '') FROM order_type ot LEFT JOIN modality m ON m.id = ot.modality_id ORDER BY ot.id;"
+    )
+    order_types = [
+        {
+            "id": r[0].strip(),
+            "name": r[1].strip(),
+            "modality_id": r[2].strip(),
+            "modality_name": r[3].strip(),
+        }
+        for r in ot_rows if len(r) >= 4
+    ]
+
     omrs_props = {
         "pacsConfig": "DCM4CHEE@bahmni-standard-dcm4chee-1:11112",
         "mandatory": "false",
@@ -6205,9 +6235,42 @@ def load_pacs_overview():
         "containers": containers,
         "modalities": modalities,
         "aes": aes,
+        "seen_machines": seen_machines,
+        "order_types": order_types,
         "failed_events": failed_count,
         "openmrs_config": omrs_props,
     }
+
+
+def apply_pacs_facility_setup(payload):
+    pacs_config = str(payload.get("pacsConfig") or "DCM4CHEE@bahmni-standard-dcm4chee-1:11112").strip()
+    dcm_ip = str(payload.get("dcm4chee_host") or "dcm4chee").strip()
+    dcm_port = int(payload.get("dcm4chee_hl7_port") or 2575)
+
+    # 1. Ensure OpenMRS pacsquery.*
+    save_pacs_openmrs_config({
+        "pacsConfig": pacs_config,
+        "started": "true",
+        "mandatory": str(payload.get("mandatory") or "false"),
+        "retrieveTags": str(payload.get("retrieveTags") or "00080020,00080030,00080060,0020000D,00402016,00080050,00321060"),
+    })
+
+    # 2. Ensure DCM4CHEE modality in pacs_integration_db
+    _pacs_psql_exec(
+        "pacs_integration_db", "pacs_integration_user",
+        f"INSERT INTO modality (id, name, description, ip, port, timeout) "
+        f"VALUES (1, 'DCM4CHEE', 'DCM4CHEE PACS', {_sql_str(dcm_ip, 255)}, {dcm_port}, 3000) "
+        f"ON CONFLICT (id) DO UPDATE SET ip = EXCLUDED.ip, port = EXCLUDED.port;"
+    )
+
+    # 3. Ensure Radiology Order -> DCM4CHEE (id=1) in order_type
+    _pacs_psql_exec(
+        "pacs_integration_db", "pacs_integration_user",
+        "INSERT INTO order_type (id, name, modality_id) VALUES (1, 'Radiology Order', 1) "
+        "ON CONFLICT (id) DO UPDATE SET modality_id = 1;"
+    )
+
+    return {"overview": load_pacs_overview()}
 
 
 def save_pacs_openmrs_config(payload):
@@ -7344,6 +7407,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error restarting PACS container: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/apply-facility", "/pacs/apply-facility"):
+            try:
+                res = apply_pacs_facility_setup(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error applying PACS facility setup: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):
