@@ -323,14 +323,18 @@ def ensure_restore_privilege():
         sql = (
             "INSERT IGNORE INTO privilege (privilege, description, uuid) VALUES "
             "('app:admin:restore', 'Bahmni Admin: Privilege to restore system backups and access restore operations', UUID()), "
-            "('app:admin:deleteBackup', 'Bahmni Admin: Privilege to delete backup archives', UUID()); "
+            "('app:admin:deleteBackup', 'Bahmni Admin: Privilege to delete backup archives', UUID()), "
+            "('app:admin:analyzerManager', 'Bahmni Admin: Access Analyzer Listeners & Mapping App', UUID()); "
             "INSERT IGNORE INTO role_privilege (role, privilege) VALUES "
             "('SuperAdmin', 'app:admin:restore'), "
             "('SuperAdmin', 'app:admin:deleteBackup'), "
+            "('SuperAdmin', 'app:admin:analyzerManager'), "
             "('System Developer', 'app:admin:restore'), "
             "('System Developer', 'app:admin:deleteBackup'), "
+            "('System Developer', 'app:admin:analyzerManager'), "
             "('Privilege Level: Full', 'app:admin:restore'), "
-            "('Privilege Level: Full', 'app:admin:deleteBackup');"
+            "('Privilege Level: Full', 'app:admin:deleteBackup'), "
+            "('Privilege Level: Full', 'app:admin:analyzerManager');"
         )
         res = subprocess.run(
             f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" openmrs -e "{sql}"',

@@ -250,6 +250,6 @@
         "url": "#/analyzerManager",
         "icon": "fa-cogs",
         "order": 21,
-        "requiredPrivilege": "app:admin"
+        "requiredPrivilege": "app:admin:analyzerManager"
     }
 }
