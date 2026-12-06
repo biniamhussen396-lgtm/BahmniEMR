@@ -190,7 +190,7 @@ angular.module('admin')
                 }
             }).state('admin.analyzerManager', {
                 url: '/analyzerManager',
-                templateUrl: 'views/analyzerManager.html?v=1.0',
+                templateUrl: 'views/analyzerManager.html?v=1.1',
                 controller: 'AnalyzerManagerController',
                 data: {
                     backLinks: [{label: "Home", state: "admin.dashboard", icon: "fa-home"}]

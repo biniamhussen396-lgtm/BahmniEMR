@@ -42,7 +42,15 @@ angular.module('bahmni.admin')
             };
 
             var applyOverview = function (data) {
-                $scope.listeners = (data && data.listeners) || [];
+                $scope.listeners = ((data && data.listeners) || []).map(function (l) {
+                    if (l && l.config) {
+                        l.config.port = parseInt(l.config.port, 10) || 9090;
+                        l.config.machine_port = parseInt(l.config.machine_port, 10) || 5100;
+                        l.config.connection_retry_interval = parseInt(l.config.connection_retry_interval, 10) || 10;
+                        l.config.elis_port = parseInt(l.config.elis_port, 10) || 8052;
+                    }
+                    return l;
+                });
                 $scope.analyzers = (data && data.analyzers) || [];
                 $scope.systemdAvailable = !!(data && data.systemd_available);
                 if ($scope.listeners.length) {
