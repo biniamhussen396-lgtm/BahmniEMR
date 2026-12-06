@@ -1,0 +1,239 @@
+<div class="pacs-manager-page" style="padding: 24px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f8fafc; min-height: 100vh; color: #1e293b;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="background: #4f46e5; color: white; width: 42px; height: 42px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px;">
+        <i class="fa fa-desktop"></i>
+      </span>
+      <div>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">PACS Configuration &amp; DCM4CHEE Manager</h2>
+        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Manage DCM4CHEE, Oviyam2, PACS Integration modalities, AE Titles, and OpenMRS PACS query settings.</p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="/dcm4chee-web3" target="_blank" class="btn btn-default" style="border-radius: 6px; padding: 8px 14px; font-weight: 600; text-decoration: none;">
+        <i class="fa fa-external-link"></i> DCM4CHEE Web3
+      </a>
+      <a href="/oviyam2" target="_blank" class="btn btn-default" style="border-radius: 6px; padding: 8px 14px; font-weight: 600; text-decoration: none;">
+        <i class="fa fa-external-link"></i> Oviyam2 Viewer
+      </a>
+      <button type="button" class="btn btn-default" ng-click="loadOverview()" ng-disabled="loading" style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div ng-if="savedBanner" class="alert alert-success" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-check-circle" style="color: #059669; margin-right: 6px;"></i> {{ savedBanner }}</span>
+    <button type="button" ng-click="savedBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #065f46;">&times;</button>
+  </div>
+  <div ng-if="errorBanner" class="alert alert-danger" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
+    <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+
+  <!-- Container Status Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px;">
+    <div ng-repeat="c in containers track by c.name" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 12px; font-weight: 700; color: #0f172a;">{{ c.name }}</div>
+        <span style="display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;"
+              ng-style="c.status === 'running' ? {'background': '#dcfce7', 'color': '#166534'} : {'background': '#fee2e2', 'color': '#991b1b'}">
+          {{ c.status }}
+        </span>
+      </div>
+      <button ng-if="c.name !== 'bahmni-standard-pacsdb-1'" type="button" class="btn btn-default btn-xs" ng-click="restartContainer(c.name)" ng-disabled="saving"
+              style="border-radius: 5px; padding: 4px 10px; font-weight: 600;">
+        <i class="fa fa-refresh"></i> Restart
+      </button>
+    </div>
+
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 12px; font-weight: 700; color: #0f172a;">Failed Integration Events</div>
+        <div style="font-size: 20px; font-weight: 700; margin-top: 2px;" ng-style="failedEvents > 0 ? {'color': '#dc2626'} : {'color': '#059669'}">{{ failedEvents }}</div>
+      </div>
+      <button ng-if="failedEvents > 0" type="button" class="btn btn-default btn-xs" ng-click="clearFailedEvents()" ng-disabled="saving"
+              style="border-radius: 5px; padding: 4px 10px; font-weight: 600; color: #b91c1c;">
+        <i class="fa fa-trash"></i> Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- OpenMRS PACS Query Configuration -->
+  <div style="background: white; border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;">
+    <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: #0f172a;">OpenMRS PACS Query Configuration (<code>pacsquery.*</code>)</h3>
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr 120px 120px; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">PACS Config (<code>pacsquery.pacsConfig</code>)</label>
+        <input type="text" class="form-control" ng-model="openmrsConfig.pacsConfig" placeholder="DCM4CHEE@bahmni-standard-dcm4chee-1:11112"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Retrieve Tags (<code>pacsquery.retrieveTags</code>)</label>
+        <input type="text" class="form-control" ng-model="openmrsConfig.retrieveTags"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Started</label>
+        <select class="form-control" ng-model="openmrsConfig.started" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option value="true">true</option>
+          <option value="false">false</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Mandatory</label>
+        <select class="form-control" ng-model="openmrsConfig.mandatory" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option value="false">false</option>
+          <option value="true">true</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" ng-click="saveOpenmrsConfig()" ng-disabled="saving"
+            style="background: #4f46e5; border-color: #4338ca; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
+      <i class="fa fa-save"></i> Save OpenMRS PACS Config
+    </button>
+  </div>
+
+  <!-- Modalities & AE Titles -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- PACS Integration Modalities -->
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">PACS Integration Modalities (HL7)</h3>
+          <div style="font-size: 12px; color: #64748b;"><code>pacs_integration_db.modality</code></div>
+        </div>
+        <button type="button" class="btn btn-xs" ng-click="startAddModality()"
+                style="background: #0d9488; color: white; border: none; border-radius: 4px; padding: 5px 10px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add
+        </button>
+      </div>
+
+      <div ng-if="editingModality" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Name</label>
+            <input type="text" class="form-control" ng-model="editingModality.name" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Description</label>
+            <input type="text" class="form-control" ng-model="editingModality.description" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">IP / Hostname</label>
+            <input type="text" class="form-control" ng-model="editingModality.ip" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600;">Port</label>
+              <input type="number" class="form-control" ng-model="editingModality.port" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600;">Timeout</label>
+              <input type="number" class="form-control" ng-model="editingModality.timeout" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px; justify-content: flex-end;">
+          <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditModality()" style="padding: 4px 10px; border-radius: 4px;">Cancel</button>
+          <button type="button" class="btn btn-primary btn-xs" ng-click="saveModality()" ng-disabled="saving || !editingModality.name || !editingModality.ip"
+                  style="background: #2563eb; border-color: #1d4ed8; color: white; padding: 4px 12px; border-radius: 4px; font-weight: 600;">Save</button>
+        </div>
+      </div>
+
+      <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+            <th style="padding: 6px 8px;">Name</th>
+            <th style="padding: 6px 8px;">IP:Port</th>
+            <th style="padding: 6px 8px;">Timeout</th>
+            <th style="padding: 6px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="m in modalities track by m.id" style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 6px 8px; font-weight: 600;">{{ m.name }}</td>
+            <td style="padding: 6px 8px;"><code>{{ m.ip }}:{{ m.port }}</code></td>
+            <td style="padding: 6px 8px;">{{ m.timeout }}ms</td>
+            <td style="padding: 6px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-default btn-xs" ng-click="startEditModality(m)" style="border-radius: 4px; padding: 2px 8px;"><i class="fa fa-pencil"></i></button>
+              <button type="button" class="btn btn-default btn-xs" ng-click="deleteModality(m)" style="border-radius: 4px; padding: 2px 8px; color: #b91c1c;"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>
+          <tr ng-if="!modalities.length">
+            <td colspan="4" style="padding: 10px; color: #94a3b8;">No modalities configured.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DCM4CHEE AE Titles -->
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">DCM4CHEE AE Titles</h3>
+          <div style="font-size: 12px; color: #64748b;"><code>pacs_db.ae</code></div>
+        </div>
+        <button type="button" class="btn btn-xs" ng-click="startAddAe()"
+                style="background: #2563eb; color: white; border: none; border-radius: 4px; padding: 5px 10px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add
+        </button>
+      </div>
+
+      <div ng-if="editingAe" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">AE Title</label>
+            <input type="text" class="form-control" ng-model="editingAe.aet" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Hostname / IP</label>
+            <input type="text" class="form-control" ng-model="editingAe.hostname" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Port</label>
+            <input type="number" class="form-control" ng-model="editingAe.port" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Description</label>
+            <input type="text" class="form-control" ng-model="editingAe.ae_desc" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px; justify-content: flex-end;">
+          <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditAe()" style="padding: 4px 10px; border-radius: 4px;">Cancel</button>
+          <button type="button" class="btn btn-primary btn-xs" ng-click="saveAe()" ng-disabled="saving || !editingAe.aet || !editingAe.hostname"
+                  style="background: #2563eb; border-color: #1d4ed8; color: white; padding: 4px 12px; border-radius: 4px; font-weight: 600;">Save</button>
+        </div>
+      </div>
+
+      <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+            <th style="padding: 6px 8px;">AET</th>
+            <th style="padding: 6px 8px;">Host:Port</th>
+            <th style="padding: 6px 8px;">Description</th>
+            <th style="padding: 6px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="a in aes track by a.pk" style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 6px 8px; font-weight: 600;">{{ a.aet }}</td>
+            <td style="padding: 6px 8px;"><code>{{ a.hostname }}:{{ a.port }}</code></td>
+            <td style="padding: 6px 8px; color: #64748b;">{{ a.ae_desc }}</td>
+            <td style="padding: 6px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-default btn-xs" ng-click="startEditAe(a)" style="border-radius: 4px; padding: 2px 8px;"><i class="fa fa-pencil"></i></button>
+              <button type="button" class="btn btn-default btn-xs" ng-click="deleteAe(a)" style="border-radius: 4px; padding: 2px 8px; color: #b91c1c;"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>
+          <tr ng-if="!aes.length">
+            <td colspan="4" style="padding: 10px; color: #94a3b8;">No AE titles configured.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

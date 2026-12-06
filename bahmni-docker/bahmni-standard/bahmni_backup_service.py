@@ -324,17 +324,21 @@ def ensure_restore_privilege():
             "INSERT IGNORE INTO privilege (privilege, description, uuid) VALUES "
             "('app:admin:restore', 'Bahmni Admin: Privilege to restore system backups and access restore operations', UUID()), "
             "('app:admin:deleteBackup', 'Bahmni Admin: Privilege to delete backup archives', UUID()), "
-            "('app:admin:analyzerManager', 'Bahmni Admin: Access Analyzer Listeners & Mapping App', UUID()); "
+            "('app:admin:analyzerManager', 'Bahmni Admin: Access Analyzer Listeners & Mapping App', UUID()), "
+            "('app:admin:pacsManager', 'Bahmni Admin: Access PACS Configuration Manager', UUID()); "
             "INSERT IGNORE INTO role_privilege (role, privilege) VALUES "
             "('SuperAdmin', 'app:admin:restore'), "
             "('SuperAdmin', 'app:admin:deleteBackup'), "
             "('SuperAdmin', 'app:admin:analyzerManager'), "
+            "('SuperAdmin', 'app:admin:pacsManager'), "
             "('System Developer', 'app:admin:restore'), "
             "('System Developer', 'app:admin:deleteBackup'), "
             "('System Developer', 'app:admin:analyzerManager'), "
+            "('System Developer', 'app:admin:pacsManager'), "
             "('Privilege Level: Full', 'app:admin:restore'), "
             "('Privilege Level: Full', 'app:admin:deleteBackup'), "
-            "('Privilege Level: Full', 'app:admin:analyzerManager');"
+            "('Privilege Level: Full', 'app:admin:analyzerManager'), "
+            "('Privilege Level: Full', 'app:admin:pacsManager');"
         )
         res = subprocess.run(
             f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" openmrs -e "{sql}"',
@@ -6099,6 +6103,207 @@ def copy_analyzer_test_mappings(payload):
     return load_analyzer_test_mappings()
 
 
+def _pacs_psql_query(db_name, db_user, sql):
+    pacsdb = get_container("pacsdb") or "bahmni-standard-pacsdb-1"
+    res = subprocess.run(
+        ["docker", "exec", pacsdb, "psql", "-U", db_user, "-d", db_name, "-t", "-A", "-F", "|", "-c", sql],
+        capture_output=True, text=True, timeout=15
+    )
+    if res.returncode != 0:
+        return []
+    return [line.split("|") for line in res.stdout.splitlines() if line.strip()]
+
+
+def _pacs_psql_exec(db_name, db_user, sql):
+    pacsdb = get_container("pacsdb") or "bahmni-standard-pacsdb-1"
+    res = subprocess.run(
+        ["docker", "exec", pacsdb, "psql", "-U", db_user, "-d", db_name, "-v", "ON_ERROR_STOP=1", "-c", sql],
+        capture_output=True, text=True, timeout=15
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or res.stdout.strip() or "PACS PostgreSQL query failed")
+    return res.stdout
+
+
+def _pacs_container_status(name):
+    try:
+        res = subprocess.run(
+            ["docker", "inspect", name, "--format", "{{.State.Status}}|{{.Config.Image}}"],
+            capture_output=True, text=True, timeout=5
+        )
+        if res.returncode != 0:
+            return {"name": name, "status": "not found", "image": ""}
+        parts = res.stdout.strip().split("|", 1)
+        return {"name": name, "status": parts[0], "image": parts[1] if len(parts) > 1 else ""}
+    except Exception:
+        return {"name": name, "status": "unknown", "image": ""}
+
+
+def load_pacs_overview():
+    containers = [
+        _pacs_container_status("bahmni-standard-dcm4chee-1"),
+        _pacs_container_status("bahmni-standard-pacs-integration-1"),
+        _pacs_container_status("bahmni-standard-pacsdb-1"),
+    ]
+
+    mod_rows = _pacs_psql_query(
+        "pacs_integration_db", "pacs_integration_user",
+        "SELECT id, name, COALESCE(description, ''), ip, port, COALESCE(timeout, 3000) FROM modality ORDER BY id;"
+    )
+    modalities = [
+        {
+            "id": r[0].strip(),
+            "name": r[1].strip(),
+            "description": r[2].strip(),
+            "ip": r[3].strip(),
+            "port": int(r[4].strip() or 2575),
+            "timeout": int(r[5].strip() or 3000),
+        }
+        for r in mod_rows if len(r) >= 6
+    ]
+
+    ae_rows = _pacs_psql_query(
+        "pacs_db", "pacs_user",
+        "SELECT pk, aet, hostname, port, COALESCE(ae_desc, '') FROM ae ORDER BY pk;"
+    )
+    aes = [
+        {
+            "pk": r[0].strip(),
+            "aet": r[1].strip(),
+            "hostname": r[2].strip(),
+            "port": int(r[3].strip() or 11112),
+            "ae_desc": r[4].strip(),
+        }
+        for r in ae_rows if len(r) >= 5
+    ]
+
+    failed_rows = _pacs_psql_query("pacs_integration_db", "pacs_integration_user", "SELECT COUNT(*) FROM failed_events;")
+    failed_count = int(failed_rows[0][0].strip()) if failed_rows and failed_rows[0] else 0
+
+    omrs_props = {
+        "pacsConfig": "DCM4CHEE@bahmni-standard-dcm4chee-1:11112",
+        "mandatory": "false",
+        "started": "true",
+        "retrieveTags": "00080020,00080030,00080060,0020000D,00402016,00080050,00321060",
+    }
+    try:
+        omrs = get_container("openmrsdb") or "bahmni-standard-openmrsdb-1"
+        sql = "SELECT property, IFNULL(property_value, '') FROM global_property WHERE property LIKE 'pacsquery.%';"
+        res = subprocess.run(
+            f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" -N -B openmrs -e "{sql}"',
+            shell=True, capture_output=True, text=True, timeout=10
+        )
+        for line in res.stdout.splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2:
+                k = parts[0].strip().replace("pacsquery.", "")
+                omrs_props[k] = parts[1].strip()
+    except Exception:
+        pass
+
+    return {
+        "containers": containers,
+        "modalities": modalities,
+        "aes": aes,
+        "failed_events": failed_count,
+        "openmrs_config": omrs_props,
+    }
+
+
+def save_pacs_openmrs_config(payload):
+    omrs = get_container("openmrsdb") or "bahmni-standard-openmrsdb-1"
+    mapping = {
+        "pacsquery.pacsConfig": str(payload.get("pacsConfig") or "").strip(),
+        "pacsquery.mandatory": "true" if str(payload.get("mandatory")).lower() in ("true", "1") else "false",
+        "pacsquery.started": "true" if str(payload.get("started")).lower() in ("true", "1") else "false",
+        "pacsquery.retrieveTags": str(payload.get("retrieveTags") or "").strip(),
+    }
+    stmts = []
+    for prop, val in mapping.items():
+        val_esc = val.replace("'", "''")
+        stmts.append(f"UPDATE global_property SET property_value = '{val_esc}' WHERE property = '{prop}';")
+    sql = " ".join(stmts)
+    res = subprocess.run(
+        ["docker", "exec", omrs, "mysql", f"-uroot", f"-p{MYSQL_PASS}", "openmrs", "-e", sql],
+        capture_output=True, text=True, timeout=10
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or "Failed to update OpenMRS PACS properties")
+    return {"overview": load_pacs_overview()}
+
+
+def save_pacs_modality(payload):
+    name = str(payload.get("name") or "").strip()
+    ip = str(payload.get("ip") or "").strip()
+    port = int(payload.get("port") or 2575)
+    timeout = int(payload.get("timeout") or 3000)
+    if not name or not ip:
+        raise ValueError("Modality name and IP are required")
+    name_sql = _sql_str(name, 255)
+    desc_sql = _sql_str(payload.get("description"), 255)
+    ip_sql = _sql_str(ip, 255)
+    mid = str(payload.get("id") or "").strip()
+    if mid:
+        sql = f"UPDATE modality SET name={name_sql}, description={desc_sql}, ip={ip_sql}, port={port}, timeout={timeout} WHERE id={int(mid)};"
+    else:
+        sql = (
+            f"INSERT INTO modality (id, name, description, ip, port, timeout) "
+            f"VALUES (COALESCE((SELECT MAX(id)+1 FROM modality), 1), {name_sql}, {desc_sql}, {ip_sql}, {port}, {timeout});"
+        )
+    _pacs_psql_exec("pacs_integration_db", "pacs_integration_user", sql)
+    return {"overview": load_pacs_overview()}
+
+
+def delete_pacs_modality(payload):
+    mid = int(payload.get("id") or 0)
+    if not mid:
+        raise ValueError("Modality ID is required")
+    _pacs_psql_exec("pacs_integration_db", "pacs_integration_user", f"DELETE FROM modality WHERE id = {mid};")
+    return {"overview": load_pacs_overview()}
+
+
+def save_pacs_ae(payload):
+    aet = str(payload.get("aet") or "").strip()
+    hostname = str(payload.get("hostname") or "").strip()
+    port = int(payload.get("port") or 11112)
+    if not aet or not hostname:
+        raise ValueError("AE Title and Hostname are required")
+    aet_sql = _sql_str(aet, 64)
+    host_sql = _sql_str(hostname, 255)
+    desc_sql = _sql_str(payload.get("ae_desc"), 255)
+    pk = str(payload.get("pk") or "").strip()
+    if pk:
+        sql = f"UPDATE ae SET aet={aet_sql}, hostname={host_sql}, port={port}, ae_desc={desc_sql} WHERE pk={int(pk)};"
+    else:
+        sql = (
+            f"INSERT INTO ae (pk, aet, hostname, port, ae_desc) "
+            f"VALUES (COALESCE((SELECT MAX(pk)+1 FROM ae), 1), {aet_sql}, {host_sql}, {port}, {desc_sql});"
+        )
+    _pacs_psql_exec("pacs_db", "pacs_user", sql)
+    return {"overview": load_pacs_overview()}
+
+
+def delete_pacs_ae(payload):
+    pk = int(payload.get("pk") or 0)
+    if not pk:
+        raise ValueError("AE pk is required")
+    _pacs_psql_exec("pacs_db", "pacs_user", f"DELETE FROM ae WHERE pk = {pk};")
+    return {"overview": load_pacs_overview()}
+
+
+def clear_pacs_failed_events():
+    _pacs_psql_exec("pacs_integration_db", "pacs_integration_user", "DELETE FROM failed_events;")
+    return {"overview": load_pacs_overview()}
+
+
+def restart_pacs_container(payload):
+    cname = str(payload.get("container") or "").strip()
+    if cname not in ("bahmni-standard-dcm4chee-1", "bahmni-standard-pacs-integration-1"):
+        raise ValueError("Invalid PACS container name")
+    subprocess.run(["docker", "restart", cname], check=True, timeout=60)
+    return {"overview": load_pacs_overview()}
+
+
 def _message_resources_path():
     for candidate in (
         "/opt/emr/openelis-jsp/MessageResources.properties",
@@ -6589,6 +6794,13 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 log(f"Error loading analyzer test mappings: {e}")
                 self._send_json(500, {"error": str(e)})
 
+        elif path in ("/api/pacs/overview", "/pacs/overview"):
+            try:
+                self._send_json(200, load_pacs_overview())
+            except Exception as e:
+                log(f"Error loading PACS overview: {e}")
+                self._send_json(500, {"error": str(e)})
+
         elif path in ("/api/obs-form-config", "/obs-form-config"):
             try:
                 self._send_json(200, load_obs_form_config())
@@ -7076,6 +7288,62 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error copying analyzer test mappings: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/openmrs-config", "/pacs/openmrs-config"):
+            try:
+                res = save_pacs_openmrs_config(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving PACS OpenMRS config: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/modality/save", "/pacs/modality/save"):
+            try:
+                res = save_pacs_modality(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving PACS modality: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/modality/delete", "/pacs/modality/delete"):
+            try:
+                res = delete_pacs_modality(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error deleting PACS modality: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/ae/save", "/pacs/ae/save"):
+            try:
+                res = save_pacs_ae(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving PACS AE: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/ae/delete", "/pacs/ae/delete"):
+            try:
+                res = delete_pacs_ae(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error deleting PACS AE: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/failed-events/clear", "/pacs/failed-events/clear"):
+            try:
+                res = clear_pacs_failed_events()
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error clearing PACS failed events: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/service/restart", "/pacs/service/restart"):
+            try:
+                res = restart_pacs_container(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error restarting PACS container: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):

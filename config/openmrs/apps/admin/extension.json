@@ -251,5 +251,16 @@
         "icon": "fa-cogs",
         "order": 21,
         "requiredPrivilege": "app:admin:analyzerManager"
+    },
+    "pacsManager": {
+        "id": "bahmni.admin.pacsManager",
+        "extensionPointId": "org.bahmni.admin.dashboard",
+        "type": "link",
+        "extensionParams": {},
+        "label": "PACS Configuration",
+        "url": "#/pacsManager",
+        "icon": "fa-desktop",
+        "order": 22,
+        "requiredPrivilege": "app:admin:pacsManager"
     }
 }
