@@ -402,6 +402,7 @@ angular.module('admin')
                     allowAddMore: !!uiCfg.allowAddMore,
                     conciseText: !!uiCfg.conciseText,
                     grid: !!uiCfg.grid,
+                    hasInlineConfig: !!(uiCfg.codedConceptName || uiCfg.nonCodedConceptName || uiCfg.freeTextAutocomplete),
                     stepper: !!uiCfg.stepper,
                     answers: answers,
                     members: members,
@@ -953,6 +954,51 @@ angular.module('admin')
 
                 $scope.rebuildFilteredForms();
                 $scope.saveConfigToDisk(false, 'Saved Clinical Consultation settings for "' + formName + '".');
+            };
+
+            $scope.inlineConfigModal = null;
+            $scope.openInlineConfigModal = function (node) {
+                var cfg = angular.copy($scope.conceptSetUI[node.name] || {});
+                $scope.inlineConfigModal = {
+                    nodeName: node.name,
+                    grid: !!cfg.grid,
+                    autocomplete: !!cfg.autocomplete,
+                    freeTextAutocomplete: !!cfg.freeTextAutocomplete,
+                    codedConceptName: cfg.codedConceptName || '',
+                    nonCodedConceptName: cfg.nonCodedConceptName || '',
+                    durationRequired: !!cfg.durationRequired,
+                    allowAddMore: !!cfg.allowAddMore,
+                    required: !!cfg.required
+                };
+            };
+            $scope.cancelInlineConfigModal = function () {
+                $scope.inlineConfigModal = null;
+            };
+            $scope.saveInlineConfigModal = function () {
+                if (!$scope.inlineConfigModal) return;
+                var m = $scope.inlineConfigModal;
+                var cfg = angular.copy($scope.conceptSetUI[m.nodeName] || {});
+                if (m.grid) cfg.grid = true; else delete cfg.grid;
+                if (m.autocomplete) cfg.autocomplete = true; else delete cfg.autocomplete;
+                if (m.freeTextAutocomplete) cfg.freeTextAutocomplete = true; else delete cfg.freeTextAutocomplete;
+                if (m.codedConceptName && m.codedConceptName.trim()) cfg.codedConceptName = m.codedConceptName.trim(); else delete cfg.codedConceptName;
+                if (m.nonCodedConceptName && m.nonCodedConceptName.trim()) cfg.nonCodedConceptName = m.nonCodedConceptName.trim(); else delete cfg.nonCodedConceptName;
+                if (m.codedConceptName || m.nonCodedConceptName) {
+                    cfg.durationRequired = !!m.durationRequired;
+                } else {
+                    delete cfg.durationRequired;
+                }
+                if (m.allowAddMore) cfg.allowAddMore = true; else delete cfg.allowAddMore;
+                if (m.required) cfg.required = true; else delete cfg.required;
+
+                if (Object.keys(cfg).length === 0) {
+                    delete $scope.conceptSetUI[m.nodeName];
+                } else {
+                    $scope.conceptSetUI[m.nodeName] = cfg;
+                }
+                $scope.inlineConfigModal = null;
+                $scope.rebuildFormViews();
+                $scope.saveConfigToDisk(false, 'Saved horizontal/inline layout config for "' + m.nodeName + '".');
             };
 
             // Update UI display mode & flags for a field/node and immediately save
