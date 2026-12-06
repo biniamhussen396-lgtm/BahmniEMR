@@ -476,7 +476,7 @@ angular.module('bahmni.common.conceptSet')
                 }
 
                 var validateObservationTree = function () {
-                    if (typeof $scope.rootObservation === "undefined" || $scope.rootObservation === null) {
+                    if (typeof $scope.rootObservation === "undefined" || $scope.rootObservation === null || $scope.rootObservation.hidden) {
                         return { allow: true, errorMessage: null };
                     }
                     $scope.atLeastOneValueIsSet = $scope.rootObservation && $scope.rootObservation.atLeastOneValueSet();
@@ -488,11 +488,14 @@ angular.module('bahmni.common.conceptSet')
                 var findInvalidNodes = function (members, parentNode) {
                     var errorMessage = null;
                     var status = members.some(function (childNode) {
-                        if (childNode.voided) {
+                        if (childNode.voided || childNode.hidden) {
                             return false;
                         }
                         var groupMembers = childNode.groupMembers || [];
                         for (var index in groupMembers) {
+                            if (groupMembers[index].voided || groupMembers[index].hidden) {
+                                continue;
+                            }
                             var information = groupMembers[index].groupMembers && groupMembers[index].groupMembers.length ? findInvalidNodes(groupMembers[index].groupMembers, groupMembers[index]) : validateChildNode(groupMembers[index], childNode);
                             if (information.status) {
                                 errorMessage = information.message;

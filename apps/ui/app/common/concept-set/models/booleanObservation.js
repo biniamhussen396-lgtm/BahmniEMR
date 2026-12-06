@@ -57,6 +57,9 @@ Bahmni.ConceptSet.BooleanObservation = function (observation, conceptUIConfig) {
         return (this.value != undefined);
     };
     this.isValid = function (checkRequiredFields, conceptSetRequired) {
+        if (this.hidden) {
+            return true;
+        }
         if (this.error) {
             return false;
         }

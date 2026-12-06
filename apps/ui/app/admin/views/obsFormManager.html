@@ -150,7 +150,7 @@
                             </button>
                             <button type="button" ng-click="startNewSkipRule('')"
                                     style="background: #805ad5; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
-                                <i class="fa fa-code-fork"></i> + Add Section Display Rule
+                                <i class="fa fa-code-fork"></i> + Add Skip Logic Rule
                             </button>
                         </div>
                     </div>
@@ -266,7 +266,7 @@
                     </button>
                     <button type="button" ng-click="activeTab = 'rules'"
                             style="padding: 9px 16px; border: none; background: {{ activeTab === 'rules' ? '#805ad5' : '#edf2f7' }}; color: {{ activeTab === 'rules' ? '#fff' : '#4a5568' }}; border-radius: 6px 6px 0 0; font-weight: 600; font-size: 13px; cursor: pointer;">
-                        <i class="fa fa-code-fork"></i> Conditional Section (Canvas) Rules ({{ formSkipRules.length }})
+                        <i class="fa fa-code-fork"></i> Skip Logic &amp; Conditional Rules ({{ formSkipRules.length }})
                     </button>
                     <button type="button" ng-click="activeTab = 'preview'; recomputePreview()"
                             style="padding: 9px 16px; border: none; background: {{ activeTab === 'preview' ? '#2f855a' : '#edf2f7' }}; color: {{ activeTab === 'preview' ? '#fff' : '#4a5568' }}; border-radius: 6px 6px 0 0; font-weight: 600; font-size: 13px; cursor: pointer;">
@@ -350,6 +350,10 @@
                                         style="background: #805ad5; color: #fff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer;">
                                     <i class="fa fa-code-fork"></i> Display Rule
                                 </button>
+                                <button ng-if="!node.isSection" type="button" ng-click="startNewSkipRule(node.name)"
+                                        style="background: #805ad5; color: #fff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                    <i class="fa fa-code-fork"></i> + Skip Logic
+                                </button>
 
                                 <button type="button" ng-click="moveMember(node.parentUuid, node.index, -1)" ng-disabled="node.index === 0" title="Move Up"
                                         style="background: #fff; border: 1px solid #cbd5e0; padding: 3px 7px; border-radius: 4px; cursor: pointer; font-size: 11px;">
@@ -414,6 +418,10 @@
                                         <label style="font-size: 11px; display: inline-flex; align-items: center; gap: 3px; cursor: pointer;" title="Enable allowAddMore in Bahmni Observations page">
                                             <input type="checkbox" ng-model="child.allowAddMore" ng-change="updateNodeUiMode(child)"> {{ child.isSection ? 'Add Section Button (+)' : 'Add Field Button (+)' }}
                                         </label>
+                                        <button type="button" ng-click="startNewSkipRule(child.name)" title="Add Skip Logic (Show/Hide) rule targeting this item"
+                                                style="background: #805ad5; color: #fff; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa fa-code-fork"></i> + Skip Logic
+                                        </button>
                                         <button ng-if="child.isGraph" type="button" ng-click="openGraphConfigModal(child)"
                                                 style="background: #6b46c1; color: #fff; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer;">
                                             <i class="fa fa-sliders"></i> Configure Graph

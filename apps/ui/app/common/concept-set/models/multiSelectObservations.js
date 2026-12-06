@@ -134,6 +134,9 @@ Bahmni.ConceptSet.MultiSelectObservation = function (concept, memberOfCollection
     };
 
     this.isValid = function (checkRequiredFields, conceptSetRequired) {
+        if (this.hidden) {
+            return true;
+        }
         if (this.error) {
             return false;
         }

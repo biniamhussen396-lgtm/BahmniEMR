@@ -255,6 +255,9 @@
         },
 
         isValid: function (checkRequiredFields, conceptSetRequired) {
+            if (this.hidden) {
+                return true;
+            }
             if (this.isNumeric() && (!this.isValidNumeric() || !this.isValidNumericValue())) {
                 return false;
             }
@@ -303,7 +306,7 @@
 
         isRequired: function () {
             this.disabled = this.disabled ? this.disabled : false;
-            return this.conceptUIConfig.required === true && this.disabled === false;
+            return this.conceptUIConfig.required === true && this.disabled === false && !this.hidden;
         },
 
         isDurationRequired: function () {
@@ -336,6 +339,9 @@
 
         _hasValidChildren: function (checkRequiredFields, conceptSetRequired) {
             return this.groupMembers.every(function (member) {
+                if (member.hidden) {
+                    return true;
+                }
                 return member.isValid(checkRequiredFields, conceptSetRequired);
             });
         },
