@@ -293,7 +293,7 @@ services:
 
   openmrs:
     profiles: ["emr", "bahmni-standard", "hc", "hospital", "bahmni-mart"]
-    image: bahmni/openmrs:${OPENMRS_IMAGE_TAG:?}
+    image: selamsew/openmrs:${OPENMRS_IMAGE_TAG:?}
     environment:
       TZ: ${TZ}
       OMRS_DB_NAME: ${OPENMRS_DB_NAME:?}
