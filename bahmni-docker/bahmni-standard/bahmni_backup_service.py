@@ -5978,6 +5978,123 @@ def _write_listener_ini(cfg_path, mode, data):
         cfg.write(f)
 
 
+def _psql_exec(sql):
+    res = subprocess.run(
+        [
+            "docker", "exec", "bahmni-standard-openelisdb-1",
+            "psql", "-U", "clinlims", "-d", "clinlims", "-v", "ON_ERROR_STOP=1", "-c", sql
+        ],
+        capture_output=True, text=True, timeout=15
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or res.stdout.strip() or "PostgreSQL query failed")
+    return res.stdout
+
+
+def _psql_query_rows(sql):
+    res = subprocess.run(
+        [
+            "docker", "exec", "bahmni-standard-openelisdb-1",
+            "psql", "-U", "clinlims", "-d", "clinlims", "-t", "-A", "-F", "|", "-c", sql
+        ],
+        capture_output=True, text=True, timeout=15
+    )
+    if res.returncode != 0:
+        return []
+    return [line.split("|") for line in res.stdout.splitlines() if line.strip()]
+
+
+def load_analyzer_test_mappings(analyzer_id=None):
+    where_clause = f"WHERE atm.analyzer_id = {int(analyzer_id)}" if analyzer_id else ""
+    rows = _psql_query_rows(
+        f"SELECT atm.analyzer_id, a.name, atm.analyzer_test_name, atm.test_id, COALESCE(t.name, '') "
+        f"FROM analyzer_test_map atm "
+        f"JOIN analyzer a ON a.id = atm.analyzer_id "
+        f"LEFT JOIN test t ON t.id = atm.test_id "
+        f"{where_clause} "
+        f"ORDER BY a.name, atm.analyzer_test_name;"
+    )
+    mappings = [
+        {
+            "analyzer_id": r[0].strip(),
+            "analyzer_name": r[1].strip(),
+            "analyzer_test_name": r[2].strip(),
+            "test_id": r[3].strip(),
+            "test_name": r[4].strip(),
+        }
+        for r in rows if len(r) >= 5
+    ]
+
+    test_rows = _psql_query_rows(
+        "SELECT id, name FROM test WHERE is_active = 'Y' ORDER BY name;"
+    )
+    tests = [
+        {"id": r[0].strip(), "name": r[1].strip()}
+        for r in test_rows if len(r) >= 2
+    ]
+
+    return {
+        "mappings": mappings,
+        "tests": tests,
+        "analyzers": _query_openelis_analyzers(),
+    }
+
+
+def save_analyzer_test_mapping(payload):
+    analyzer_id = int(payload.get("analyzer_id") or 0)
+    analyzer_test_name = str(payload.get("analyzer_test_name") or "").strip()
+    test_id = int(payload.get("test_id") or 0)
+    orig_name = str(payload.get("original_analyzer_test_name") or "").strip()
+    if not analyzer_id or not analyzer_test_name or not test_id:
+        raise ValueError("analyzer_id, analyzer_test_name, and test_id are required")
+    if len(analyzer_test_name) > 30:
+        raise ValueError("Analyzer test name must be 30 characters or less")
+
+    name_sql = _sql_str(analyzer_test_name, 30)
+    stmts = []
+    if orig_name and orig_name != analyzer_test_name:
+        stmts.append(
+            f"DELETE FROM analyzer_test_map WHERE analyzer_id = {analyzer_id} "
+            f"AND analyzer_test_name = {_sql_str(orig_name, 30)};"
+        )
+    stmts.append(
+        f"INSERT INTO analyzer_test_map (analyzer_id, analyzer_test_name, test_id, lastupdated) "
+        f"VALUES ({analyzer_id}, {name_sql}, {test_id}, NOW()) "
+        f"ON CONFLICT (analyzer_id, analyzer_test_name) DO UPDATE SET test_id = EXCLUDED.test_id, lastupdated = NOW();"
+    )
+    _psql_exec(" ".join(stmts))
+    return load_analyzer_test_mappings()
+
+
+def delete_analyzer_test_mapping(payload):
+    analyzer_id = int(payload.get("analyzer_id") or 0)
+    analyzer_test_name = str(payload.get("analyzer_test_name") or "").strip()
+    if not analyzer_id or not analyzer_test_name:
+        raise ValueError("analyzer_id and analyzer_test_name are required")
+    _psql_exec(
+        f"DELETE FROM analyzer_test_map WHERE analyzer_id = {analyzer_id} "
+        f"AND analyzer_test_name = {_sql_str(analyzer_test_name, 30)};"
+    )
+    return load_analyzer_test_mappings()
+
+
+def copy_analyzer_test_mappings(payload):
+    source_id = int(payload.get("source_analyzer_id") or 0)
+    target_id = int(payload.get("target_analyzer_id") or 0)
+    if not source_id or not target_id:
+        raise ValueError("source_analyzer_id and target_analyzer_id are required")
+    if source_id == target_id:
+        raise ValueError("Source and target analyzers must be different")
+    conflict_action = "DO UPDATE SET test_id = EXCLUDED.test_id, lastupdated = NOW()" if payload.get("overwrite") else "DO NOTHING"
+    _psql_exec(
+        f"INSERT INTO analyzer_test_map (analyzer_id, analyzer_test_name, test_id, lastupdated) "
+        f"SELECT {target_id}, analyzer_test_name, test_id, NOW() FROM analyzer_test_map "
+        f"WHERE analyzer_id = {source_id} "
+        f"ON CONFLICT (analyzer_id, analyzer_test_name) {conflict_action};"
+    )
+    return load_analyzer_test_mappings()
+
+
 def _message_resources_path():
     for candidate in (
         "/opt/emr/openelis-jsp/MessageResources.properties",
@@ -6460,6 +6577,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 log(f"Error loading analyzer listeners overview: {e}")
                 self._send_json(500, {"error": str(e)})
 
+        elif path in ("/api/analyzer-listeners/test-mappings", "/analyzer-listeners/test-mappings"):
+            try:
+                aid = (query_params.get("analyzer_id") or [None])[0]
+                self._send_json(200, load_analyzer_test_mappings(aid))
+            except Exception as e:
+                log(f"Error loading analyzer test mappings: {e}")
+                self._send_json(500, {"error": str(e)})
+
         elif path in ("/api/obs-form-config", "/obs-form-config"):
             try:
                 self._send_json(200, load_obs_form_config())
@@ -6923,6 +7048,30 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error saving OpenELIS dropdown item: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/test-mappings/save", "/analyzer-listeners/test-mappings/save"):
+            try:
+                res = save_analyzer_test_mapping(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving analyzer test mapping: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/test-mappings/delete", "/analyzer-listeners/test-mappings/delete"):
+            try:
+                res = delete_analyzer_test_mapping(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error deleting analyzer test mapping: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/test-mappings/copy", "/analyzer-listeners/test-mappings/copy"):
+            try:
+                res = copy_analyzer_test_mappings(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error copying analyzer test mappings: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):

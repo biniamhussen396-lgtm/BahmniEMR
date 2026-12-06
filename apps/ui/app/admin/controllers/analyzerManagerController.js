@@ -5,6 +5,7 @@ angular.module('bahmni.admin')
         function ($scope, $http) {
             var API_BASE = '/backup-api';
 
+            $scope.activeTab = 'listeners';
             $scope.loading = false;
             $scope.savingId = '';
             $scope.creating = false;
@@ -19,6 +20,14 @@ angular.module('bahmni.admin')
             $scope.savingAnalyzer = false;
             $scope.editingDropdown = null;
             $scope.savingDropdown = false;
+            $scope.testMappings = [];
+            $scope.openelisTests = [];
+            $scope.mappingFilterAnalyzerId = '';
+            $scope.mappingSearch = '';
+            $scope.editingMapping = null;
+            $scope.savingMapping = false;
+            $scope.copyMap = { source_analyzer_id: '', target_analyzer_id: '', overwrite: false };
+            $scope.copyingMappings = false;
             $scope.selectedLogId = '';
             $scope.systemdAvailable = false;
 
@@ -106,9 +115,11 @@ angular.module('bahmni.admin')
                 $scope.errorBanner = '';
                 $http.get(API_BASE + '/api/analyzer-listeners/overview').then(function (resp) {
                     applyOverview(resp.data);
-                    $scope.loading = false;
+                    $scope.activeTab = 'listeners';
+            $scope.loading = false;
                 }, function (err) {
-                    $scope.loading = false;
+                    $scope.activeTab = 'listeners';
+            $scope.loading = false;
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to load analyzer listener configuration.';
                 });
             };
@@ -295,6 +306,143 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     $scope.savingDropdown = false;
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to save OpenELIS dropdown item.';
+                });
+            };
+
+            $scope.switchTab = function (tab) {
+                $scope.activeTab = tab;
+                if (tab === 'mappings' && !$scope.testMappings.length) {
+                    $scope.loadTestMappings();
+                }
+            };
+
+            $scope.loadTestMappings = function () {
+                $scope.loading = true;
+                $http.get(API_BASE + '/api/analyzer-listeners/test-mappings').then(function (resp) {
+                    $scope.testMappings = (resp.data && resp.data.mappings) || [];
+                    $scope.openelisTests = (resp.data && resp.data.tests) || [];
+                    if (resp.data && resp.data.analyzers) {
+                        $scope.analyzers = resp.data.analyzers;
+                    }
+                    $scope.loading = false;
+                }, function (err) {
+                    $scope.loading = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to load analyzer test mappings.';
+                });
+            };
+
+            $scope.filteredMappings = function () {
+                var q = ($scope.mappingSearch || '').toLowerCase();
+                var aid = $scope.mappingFilterAnalyzerId || '';
+                return $scope.testMappings.filter(function (m) {
+                    if (aid && String(m.analyzer_id) !== String(aid)) {
+                        return false;
+                    }
+                    if (!q) {
+                        return true;
+                    }
+                    return (m.analyzer_name || '').toLowerCase().indexOf(q) !== -1 ||
+                        (m.analyzer_test_name || '').toLowerCase().indexOf(q) !== -1 ||
+                        (m.test_name || '').toLowerCase().indexOf(q) !== -1;
+                });
+            };
+
+            $scope.startAddMapping = function () {
+                var defaultAid = $scope.mappingFilterAnalyzerId || ($scope.analyzers[0] ? $scope.analyzers[0].id : '');
+                $scope.editingMapping = {
+                    analyzer_id: String(defaultAid),
+                    analyzer_test_name: '',
+                    original_analyzer_test_name: '',
+                    test_id: '',
+                    test_name: ''
+                };
+            };
+
+            $scope.startEditMapping = function (m) {
+                $scope.editingMapping = {
+                    analyzer_id: String(m.analyzer_id),
+                    analyzer_test_name: m.analyzer_test_name,
+                    original_analyzer_test_name: m.analyzer_test_name,
+                    test_id: String(m.test_id),
+                    test_name: m.test_name
+                };
+            };
+
+            $scope.cancelEditMapping = function () {
+                $scope.editingMapping = null;
+            };
+
+            $scope.syncTestIdFromName = function () {
+                if (!$scope.editingMapping) {
+                    return;
+                }
+                var typed = ($scope.editingMapping.test_name || '').trim();
+                for (var i = 0; i < $scope.openelisTests.length; i++) {
+                    if ($scope.openelisTests[i].name === typed) {
+                        $scope.editingMapping.test_id = String($scope.openelisTests[i].id);
+                        return;
+                    }
+                }
+            };
+
+            $scope.saveMapping = function () {
+                if (!$scope.editingMapping) {
+                    return;
+                }
+                $scope.syncTestIdFromName();
+                if (!$scope.editingMapping.test_id) {
+                    $scope.errorBanner = 'Please select a valid OpenELIS test from the list.';
+                    return;
+                }
+                $scope.savingMapping = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/analyzer-listeners/test-mappings/save', $scope.editingMapping).then(function (resp) {
+                    $scope.savingMapping = false;
+                    if (resp.data && resp.data.mappings) {
+                        $scope.testMappings = resp.data.mappings;
+                    }
+                    $scope.savedBanner = 'Saved test mapping "' + $scope.editingMapping.analyzer_test_name + '".';
+                    $scope.editingMapping = null;
+                }, function (err) {
+                    $scope.savingMapping = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to save test mapping.';
+                });
+            };
+
+            $scope.deleteMapping = function (m) {
+                if (!window.confirm('Delete mapping "' + m.analyzer_test_name + '" for ' + m.analyzer_name + '?')) {
+                    return;
+                }
+                $scope.savingMapping = true;
+                $http.post(API_BASE + '/api/analyzer-listeners/test-mappings/delete', {
+                    analyzer_id: m.analyzer_id,
+                    analyzer_test_name: m.analyzer_test_name
+                }).then(function (resp) {
+                    $scope.savingMapping = false;
+                    if (resp.data && resp.data.mappings) {
+                        $scope.testMappings = resp.data.mappings;
+                    }
+                    $scope.savedBanner = 'Deleted mapping "' + m.analyzer_test_name + '".';
+                }, function (err) {
+                    $scope.savingMapping = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to delete test mapping.';
+                });
+            };
+
+            $scope.copyMappings = function () {
+                $scope.copyingMappings = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/analyzer-listeners/test-mappings/copy', $scope.copyMap).then(function (resp) {
+                    $scope.copyingMappings = false;
+                    if (resp.data && resp.data.mappings) {
+                        $scope.testMappings = resp.data.mappings;
+                    }
+                    $scope.savedBanner = 'Copied test mappings to target analyzer.';
+                }, function (err) {
+                    $scope.copyingMappings = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to copy test mappings.';
                 });
             };
 

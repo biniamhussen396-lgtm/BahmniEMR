@@ -4,6 +4,9 @@
   <datalist id="openelis-analyzers-datalist">
     <option ng-repeat="a in analyzers track by a.id" value="{{ a.name }}">{{ a.description || a.name }}</option>
   </datalist>
+  <datalist id="openelis-tests-datalist">
+    <option ng-repeat="t in openelisTests track by t.id" value="{{ t.name }}">ID {{ t.id }}</option>
+  </datalist>
 
   <!-- Header -->
   <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
@@ -38,6 +41,28 @@
     <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
     <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
   </div>
+
+  <!-- Sub-Navigation Tabs -->
+  <div style="display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 8px; width: fit-content; margin-bottom: 20px; flex-wrap: wrap;">
+    <button type="button" ng-click="switchTab('listeners')"
+            ng-style="activeTab === 'listeners' ? {'background': 'white', 'color': '#0f172a', 'box-shadow': '0 1px 2px rgba(0,0,0,0.08)'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-server"></i> Listeners &amp; Facility Deploy
+    </button>
+    <button type="button" ng-click="switchTab('mappings')"
+            ng-style="activeTab === 'mappings' ? {'background': 'white', 'color': '#0f172a', 'box-shadow': '0 1px 2px rgba(0,0,0,0.08)'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-exchange"></i> Analyzer Test Mapping
+    </button>
+    <button type="button" ng-click="switchTab('openelis')"
+            ng-style="activeTab === 'openelis' ? {'background': 'white', 'color': '#0f172a', 'box-shadow': '0 1px 2px rgba(0,0,0,0.08)'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-database"></i> OpenELIS Analyzers &amp; Dropdown
+    </button>
+  </div>
+
+  <!-- TAB 1: Listeners & Facility Deploy -->
+  <div ng-show="activeTab === 'listeners'">
 
   <!-- Facility Deployment Quick-Config -->
   <div style="background: white; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
@@ -245,9 +270,141 @@
     </div>
   </div>
 
-  <!-- Registered OpenELIS Analyzers + Live Logs -->
-  <div style="display: grid; grid-template-columns: 1.15fr 1.45fr; gap: 20px;">
+  <!-- Recent Listener Logs -->
+  <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+      <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Recent Listener Logs</h3>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button ng-repeat="l in listeners track by l.id" type="button" class="btn btn-xs"
+                ng-click="$parent.selectedLogId = l.id"
+                ng-style="selectedLogId === l.id ? {'background': '#2563eb', 'color': 'white', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'} : {'background': '#e2e8f0', 'color': '#334155', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'}">
+          {{ l.id }}
+        </button>
+      </div>
+    </div>
+    <pre style="background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 300px; overflow-y: auto; margin: 0; white-space: pre-wrap;">{{ (getSelectedListener().logs || []).join('\n') || 'No log lines available.' }}</pre>
+  </div>
+  </div> <!-- end TAB 1 -->
+
+  <!-- TAB 2: Analyzer Test Mapping -->
+  <div ng-show="activeTab === 'mappings'">
+    <!-- Copy Mappings Bar -->
+    <div style="background: white; border: 1px solid #cbd5e1; border-left: 4px solid #0d9488; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+      <h3 style="margin: 0 0 8px 0; font-size: 15px; font-weight: 700; color: #0f172a;">Copy Test Mappings Between Analyzers</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 12px; align-items: end;">
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Copy From Analyzer</label>
+          <select class="form-control" ng-model="copyMap.source_analyzer_id" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <option value="">-- Select Source --</option>
+            <option ng-repeat="a in analyzers track by a.id" value="{{ a.id }}">{{ a.name }}</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Copy To Analyzer</label>
+          <select class="form-control" ng-model="copyMap.target_analyzer_id" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <option value="">-- Select Target --</option>
+            <option ng-repeat="a in analyzers track by a.id" value="{{ a.id }}">{{ a.name }}</option>
+          </select>
+        </div>
+        <label style="font-size: 12px; font-weight: 600; color: #334155; margin: 0 0 8px 0; cursor: pointer;">
+          <input type="checkbox" ng-model="copyMap.overwrite" /> Overwrite existing
+        </label>
+        <button type="button" class="btn btn-primary" ng-click="copyMappings()" ng-disabled="copyingMappings || !copyMap.source_analyzer_id || !copyMap.target_analyzer_id"
+                style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
+          <i class="fa fa-copy"></i> {{ copyingMappings ? 'Copying...' : 'Copy Mappings' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Mappings Table Card -->
     <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <select class="form-control" ng-model="mappingFilterAnalyzerId" style="width: 220px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <option value="">All Analyzers ({{ testMappings.length }})</option>
+            <option ng-repeat="a in analyzers track by a.id" value="{{ a.id }}">{{ a.name }}</option>
+          </select>
+          <input type="text" class="form-control" ng-model="mappingSearch" placeholder="Search parameter or OpenELIS test..."
+                 style="width: 260px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        </div>
+        <button type="button" class="btn btn-primary" ng-click="startAddMapping()"
+                style="background: #2563eb; border-color: #1d4ed8; color: white; border-radius: 6px; padding: 6px 14px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add Test Mapping
+        </button>
+      </div>
+
+      <!-- Inline Add / Edit Mapping Form -->
+      <div ng-if="editingMapping" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+        <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">
+          {{ editingMapping.original_analyzer_test_name ? 'Edit Test Mapping' : 'Add New Test Mapping' }}
+        </div>
+        <div style="display: grid; grid-template-columns: 200px 220px 1fr auto; gap: 10px; align-items: end;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Analyzer</label>
+            <select class="form-control" ng-model="editingMapping.analyzer_id" ng-disabled="!!editingMapping.original_analyzer_test_name"
+                    style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+              <option ng-repeat="a in analyzers track by a.id" value="{{ a.id }}">{{ a.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Analyzer Parameter (max 30)</label>
+            <input type="text" maxlength="30" class="form-control" ng-model="editingMapping.analyzer_test_name" placeholder="e.g. WBC, HGB, PLT"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">OpenELIS Test</label>
+            <input type="text" list="openelis-tests-datalist" class="form-control" ng-model="editingMapping.test_name" ng-change="syncTestIdFromName()" placeholder="Type to search OpenELIS test..."
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditMapping()" style="padding: 6px 12px; border-radius: 4px;">Cancel</button>
+            <button type="button" class="btn btn-primary btn-xs" ng-click="saveMapping()" ng-disabled="savingMapping || !editingMapping.analyzer_test_name || !editingMapping.test_name"
+                    style="background: #2563eb; border-color: #1d4ed8; color: white; padding: 6px 14px; border-radius: 4px; font-weight: 600;">
+              {{ savingMapping ? 'Saving...' : 'Save' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+            <th style="padding: 6px 8px;">Analyzer</th>
+            <th style="padding: 6px 8px;">Analyzer Parameter</th>
+            <th style="padding: 6px 8px;">OpenELIS Test</th>
+            <th style="padding: 6px 8px;">Test ID</th>
+            <th style="padding: 6px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="m in filteredMappings() track by (m.analyzer_id + ':' + m.analyzer_test_name)" style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 6px 8px; font-weight: 600;">{{ m.analyzer_name }}</td>
+            <td style="padding: 6px 8px;"><code>{{ m.analyzer_test_name }}</code></td>
+            <td style="padding: 6px 8px;">{{ m.test_name }}</td>
+            <td style="padding: 6px 8px; color: #64748b;">{{ m.test_id }}</td>
+            <td style="padding: 6px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-default btn-xs" ng-click="startEditMapping(m)"
+                      style="border-radius: 4px; padding: 2px 8px; font-size: 12px;">
+                <i class="fa fa-pencil"></i> Edit
+              </button>
+              <button type="button" class="btn btn-default btn-xs" ng-click="deleteMapping(m)"
+                      style="border-radius: 4px; padding: 2px 8px; font-size: 12px; color: #b91c1c;">
+                <i class="fa fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr ng-if="!filteredMappings().length">
+            <td colspan="5" style="padding: 12px; color: #94a3b8;">No analyzer test mappings found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div> <!-- end TAB 2 -->
+
+  <!-- TAB 3: OpenELIS Analyzers & Dropdown -->
+  <div ng-show="activeTab === 'openelis'">
+    <!-- Registered OpenELIS Analyzers -->
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 20px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">OpenELIS Registered Analyzers</h3>
         <button type="button" class="btn btn-xs" ng-click="startAddAnalyzer()"
@@ -328,21 +485,8 @@
         </tbody>
       </table>
     </div>
-
-    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Recent Listener Logs</h3>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button ng-repeat="l in listeners track by l.id" type="button" class="btn btn-xs"
-                  ng-click="$parent.selectedLogId = l.id"
-                  ng-style="selectedLogId === l.id ? {'background': '#2563eb', 'color': 'white', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'} : {'background': '#e2e8f0', 'color': '#334155', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'}">
-            {{ l.id }}
-          </button>
-        </div>
-      </div>
-      <pre style="background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 300px; overflow-y: auto; margin: 0; white-space: pre-wrap;">{{ (getSelectedListener().logs || []).join('\n') || 'No log lines available.' }}</pre>
-    </div>
-  </div>
+  </div> <!-- end TAB 3 -->
+</div>
 
   <!-- OpenELIS Results -> Analyzer Dropdown Menu -->
   <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-top: 20px;">
