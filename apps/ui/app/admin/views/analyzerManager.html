@@ -1,19 +1,29 @@
 <div class="analyzer-manager-page" style="padding: 24px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f8fafc; min-height: 100vh; color: #1e293b;">
 
+  <!-- Datalist of OpenELIS registered analyzers -->
+  <datalist id="openelis-analyzers-datalist">
+    <option ng-repeat="a in analyzers track by a.id" value="{{ a.name }}">{{ a.description || a.name }}</option>
+  </datalist>
+
   <!-- Header -->
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 12px;">
       <span style="background: #2563eb; color: white; width: 42px; height: 42px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px;">
         <i class="fa fa-cogs"></i>
       </span>
       <div>
-        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Analyzer Listeners &amp; Machen Configuration</h2>
-        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Manage Zybio / Advia 560 and Mindray BC-5150 / DxH 800 HL7 listener services, OpenELIS endpoints, and logs.</p>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Analyzer Listeners &amp; Facility Deployment</h2>
+        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Configure all analyzer listeners for a facility deployment or create new analyzer listeners from existing templates.</p>
       </div>
     </div>
 
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-      <button type="button" class="btn btn-default" ng-click="loadOverview()" ng-disabled="loading" style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+      <button type="button" class="btn btn-primary" ng-click="openCreateForm()"
+              style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-plus"></i> New Analyzer Listener
+      </button>
+      <button type="button" class="btn btn-default" ng-click="loadOverview()" ng-disabled="loading"
+              style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
         <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh
       </button>
     </div>
@@ -27,6 +37,108 @@
   <div ng-if="errorBanner" class="alert alert-danger" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
     <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
     <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+
+  <!-- Facility Deployment Quick-Config -->
+  <div style="background: white; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px;">
+      <div>
+        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Facility Deployment Quick-Config</h3>
+        <div style="font-size: 12px; color: #64748b;">Set the facility EMR server IP and OpenELIS endpoint once and apply across all listeners.</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 180px 110px 1fr auto; gap: 12px; align-items: end;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Facility Server IP</label>
+        <input type="text" class="form-control" ng-model="facility.ip" ng-change="onFacilityIpChange()" placeholder="e.g. 192.168.10.5"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">ELIS Port</label>
+        <input type="number" class="form-control" ng-model="facility.elis_port"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">OpenELIS / Machen Endpoint URL</label>
+        <input type="text" class="form-control" ng-model="facility.end_point"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <button type="button" class="btn btn-primary" ng-click="applyFacilityToAll()" ng-disabled="applyingFacility || !listeners.length"
+                style="background: #2563eb; border-color: #1d4ed8; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
+          <i class="fa fa-globe"></i> {{ applyingFacility ? 'Applying...' : 'Apply to All Listeners' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Analyzer Listener Form -->
+  <div ng-if="showCreateForm" style="background: white; border: 1px solid #99f6e4; border-left: 4px solid #0d9488; border-radius: 10px; padding: 20px; margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Create New Analyzer Listener from Existing Template</h3>
+      <button type="button" ng-click="showCreateForm=false" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b;">&times;</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Base Template</label>
+        <select class="form-control" ng-model="newListener.template_id" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option ng-repeat="l in listeners track by l.id" value="{{ l.id }}">{{ l.id }} ({{ l.mode === 'server' ? 'TCP Server' : 'TCP Client' }})</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">New Listener ID / Folder</label>
+        <input type="text" class="form-control" ng-model="newListener.id" placeholder="e.g. mindray_bc6200"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">OpenELIS Machine Name</label>
+        <input type="text" list="openelis-analyzers-datalist" class="form-control" ng-model="newListener.config.machine_name" placeholder="Select or type analyzer name"
+               style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+    </div>
+
+    <div ng-if="getTemplateMode() === 'server'" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Listen Host</label>
+        <input type="text" class="form-control" ng-model="newListener.config.host" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Listen Port</label>
+        <input type="number" class="form-control" ng-model="newListener.config.port" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Endpoint URL</label>
+        <input type="text" class="form-control" ng-model="newListener.config.end_point" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+    </div>
+
+    <div ng-if="getTemplateMode() === 'client'" style="display: grid; grid-template-columns: 1fr 120px 120px 1fr; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Machine IP</label>
+        <input type="text" class="form-control" ng-model="newListener.config.machine_ip" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Machine Port</label>
+        <input type="number" class="form-control" ng-model="newListener.config.machine_port" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Retry (sec)</label>
+        <input type="number" class="form-control" ng-model="newListener.config.connection_retry_interval" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Endpoint URL</label>
+        <input type="text" class="form-control" ng-model="newListener.config.end_point" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button type="button" class="btn btn-default" ng-click="showCreateForm=false" style="border-radius: 6px; padding: 7px 14px;">Cancel</button>
+      <button type="button" class="btn btn-primary" ng-click="createListener()" ng-disabled="creating || !newListener.id"
+              style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 7px 16px; font-weight: 600;">
+        <i class="fa fa-plus-circle"></i> {{ creating ? 'Creating...' : 'Create Listener & Service' }}
+      </button>
+    </div>
   </div>
 
   <!-- Listener Cards -->
@@ -78,7 +190,7 @@
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
         <div>
           <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">OpenELIS Machine Name</label>
-          <input type="text" class="form-control" ng-model="listener.config.machine_name" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+          <input type="text" list="openelis-analyzers-datalist" class="form-control" ng-model="listener.config.machine_name" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
         </div>
         <div>
           <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Log Level</label>
@@ -113,17 +225,21 @@
                 style="background: #2563eb; border-color: #1d4ed8; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
           <i class="fa fa-save"></i> Save &amp; Restart
         </button>
-        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'restart')" ng-disabled="savingId === listener.id"
+        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'restart')" ng-disabled="savingId === listener.id || !systemdAvailable"
                 style="border-radius: 6px; padding: 7px 12px; font-weight: 600;">
           <i class="fa fa-refresh"></i> Restart
         </button>
-        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'stop')" ng-disabled="savingId === listener.id"
+        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'stop')" ng-disabled="savingId === listener.id || !systemdAvailable"
                 style="border-radius: 6px; padding: 7px 12px; font-weight: 600; color: #b91c1c;">
           <i class="fa fa-stop"></i> Stop
         </button>
-        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'start')" ng-disabled="savingId === listener.id"
+        <button type="button" class="btn btn-default" ng-click="controlService(listener, 'start')" ng-disabled="savingId === listener.id || !systemdAvailable"
                 style="border-radius: 6px; padding: 7px 12px; font-weight: 600; color: #15803d;">
           <i class="fa fa-play"></i> Start
+        </button>
+        <button ng-if="!listener.builtin" type="button" class="btn btn-default" ng-click="deleteListener(listener)" ng-disabled="savingId === listener.id"
+                style="margin-left: auto; border-radius: 6px; padding: 7px 12px; font-weight: 600; color: #b91c1c;">
+          <i class="fa fa-trash"></i> Delete
         </button>
       </div>
     </div>
@@ -157,13 +273,13 @@
     </div>
 
     <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Recent Listener Logs</h3>
-        <div style="display: flex; gap: 6px;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button ng-repeat="l in listeners track by l.id" type="button" class="btn btn-xs"
                   ng-click="$parent.selectedLogId = l.id"
                   ng-style="selectedLogId === l.id ? {'background': '#2563eb', 'color': 'white', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'} : {'background': '#e2e8f0', 'color': '#334155', 'border-radius': '4px', 'padding': '4px 10px', 'border': 'none'}">
-            {{ l.id === 'zybio' ? 'Zybio / Advia 560' : 'Mindray / DxH 800' }}
+            {{ l.id }}
           </button>
         </div>
       </div>

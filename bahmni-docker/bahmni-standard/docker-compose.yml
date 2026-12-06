@@ -802,6 +802,7 @@ services:
       - ../../backups:/opt/emr/backups
       - ../../config:/opt/emr/config:rw
       - ../../apps/ui/app:/opt/emr/app:rw
+      - ../../analyzer-listeners:/opt/emr/analyzer-listeners:rw
     environment:
       TZ: ${TZ}
       BACKUP_DIR: /opt/emr/backups

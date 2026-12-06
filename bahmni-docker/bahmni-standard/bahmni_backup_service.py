@@ -5761,38 +5761,78 @@ def restart_odoo_connect_container():
 
 
 
-_LOCAL_LISTENERS_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "analyzer-listeners")
-)
+def _listeners_root_dir():
+    if os.name != "nt" and os.path.exists("/srv/.qzpm"):
+        return "/srv/.qzpm"
+    if os.path.exists("/opt/emr/analyzer-listeners"):
+        return "/opt/emr/analyzer-listeners"
+    return os.path.abspath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "analyzer-listeners")
+    )
 
 
-def _analyzer_listener_defs():
-    use_remote = os.name != "nt" and os.path.exists("/srv/.qzpm")
-    base_zybio = "/srv/.qzpm/Zybio" if use_remote else os.path.join(_LOCAL_LISTENERS_DIR, "Zybio")
-    base_mindray = "/srv/.qzpm/mindray_BC5150" if use_remote else os.path.join(_LOCAL_LISTENERS_DIR, "mindray_BC5150")
+def _has_systemd():
+    return os.name != "nt" and os.path.exists("/run/systemd/system")
+
+
+def _detect_listener_meta(folder_name, folder_path):
+    cfg_path = os.path.join(folder_path, "config", "config.ini")
+    cfg = configparser.ConfigParser()
+    if os.path.exists(cfg_path):
+        cfg.read(cfg_path, encoding="utf-8")
+
+    is_server = cfg.has_section("Server") or os.path.exists(os.path.join(folder_path, "app", "LabSync.py"))
+    mode = "server" if is_server else "client"
+    entrypoint = "LabSync.py" if os.path.exists(os.path.join(folder_path, "app", "LabSync.py")) else "mindray_BC_5000.py"
+
+    if folder_name == "Zybio":
+        service_name = "LabSync.service"
+        display_name = "Zybio / Advia 560 Listener"
+        log_path = "/var/log/LabSync.log" if os.path.exists("/var/log/LabSync.log") else os.path.join(folder_path, "logs", "LabSync.log")
+    elif folder_name == "mindray_BC5150":
+        service_name = "listener.service"
+        display_name = "Mindray BC-5150 / DxH 800 Listener"
+        log_path = "/var/log/listener.log" if os.path.exists("/var/log/listener.log") else os.path.join(folder_path, "logs", "mindray_BC_5000.log")
+    else:
+        service_name = f"{folder_name}.service"
+        machine_label = cfg.get("Elis", "machine_name", fallback=folder_name)
+        display_name = f"{folder_name} ({machine_label})"
+        var_log = f"/var/log/{folder_name}.log"
+        log_path = var_log if os.path.exists(var_log) else os.path.join(folder_path, "logs", f"{folder_name}.log")
+
     return {
-        "zybio": {
-            "id": "zybio",
-            "name": "Zybio / Advia 560 Listener",
-            "service": "LabSync.service",
-            "mode": "server",
-            "config_path": os.path.join(base_zybio, "config", "config.ini"),
-            "log_path": "/var/log/LabSync.log" if use_remote else os.path.join(base_zybio, "logs", "LabSync.log"),
-        },
-        "mindray": {
-            "id": "mindray",
-            "name": "Mindray BC-5150 / DxH 800 Listener",
-            "service": "listener.service",
-            "mode": "client",
-            "config_path": os.path.join(base_mindray, "config", "config.ini"),
-            "log_path": "/var/log/listener.log" if use_remote else os.path.join(base_mindray, "logs", "mindray_BC_5000.log"),
-        },
+        "id": folder_name,
+        "name": display_name,
+        "service": service_name,
+        "mode": mode,
+        "entrypoint": entrypoint,
+        "builtin": folder_name in ("Zybio", "mindray_BC5150"),
+        "base_dir": folder_path,
+        "config_path": cfg_path,
+        "log_path": log_path,
     }
 
 
+def _analyzer_listener_defs():
+    root = _listeners_root_dir()
+    defs = {}
+    if not os.path.isdir(root):
+        return defs
+    for entry in sorted(os.listdir(root)):
+        if entry.startswith(".") or entry in ("venv", "__pycache__"):
+            continue
+        folder_path = os.path.join(root, entry)
+        if not os.path.isdir(folder_path):
+            continue
+        cfg_path = os.path.join(folder_path, "config", "config.ini")
+        if os.path.exists(cfg_path) or os.path.exists(os.path.join(folder_path, "app")):
+            defs[entry] = _detect_listener_meta(entry, folder_path)
+    return defs
+
+
 def _read_service_status(service_name):
-    if os.name == "nt":
-        return {"active": "local-dev", "sub_state": "n/a", "pid": ""}
+    if not _has_systemd():
+        return {"active": "local-mode", "sub_state": "no-systemd", "pid": ""}
     try:
         res = subprocess.run(
             ["systemctl", "show", service_name, "--no-pager", "-p", "ActiveState,SubState,MainPID"],
@@ -5850,59 +5890,13 @@ def _query_openelis_analyzers():
         return []
 
 
-def load_analyzer_listeners_overview():
-    defs = _analyzer_listener_defs()
-    listeners = []
-    for lid, meta in defs.items():
-        cfg = configparser.ConfigParser()
-        if os.path.exists(meta["config_path"]):
-            cfg.read(meta["config_path"], encoding="utf-8")
-
-        item = {
-            "id": lid,
-            "name": meta["name"],
-            "service": meta["service"],
-            "mode": meta["mode"],
-            "config_path": meta["config_path"],
-            "log_path": meta["log_path"],
-            "status": _read_service_status(meta["service"]),
-            "logs": _read_tail_lines(meta["log_path"], 35),
-            "config": {
-                "host": cfg.get("Server", "host", fallback="192.168.10.5"),
-                "port": cfg.get("Server", "port", fallback="9090"),
-                "machine_ip": cfg.get("Connection", "machine_ip", fallback="192.168.10.9"),
-                "machine_port": cfg.get("Connection", "machine_port", fallback="5100"),
-                "connection_retry_interval": cfg.get("Connection", "connection_retry_interval", fallback="10"),
-                "machine_name": cfg.get("Elis", "machine_name", fallback=("Advia 560" if lid == "zybio" else "DxH 800")),
-                "elis_ip": cfg.get("Elis", "elis_ip", fallback="192.168.10.5"),
-                "elis_port": cfg.get("Elis", "elis_port", fallback="8052"),
-                "end_point": cfg.get("Elis", "end_point", fallback="https://192.168.10.5/openelis/addAnalyzerData"),
-                "log_level": cfg.get("Logging", "log_level", fallback="INFO"),
-            },
-        }
-        listeners.append(item)
-
-    return {
-        "listeners": listeners,
-        "analyzers": _query_openelis_analyzers(),
-    }
-
-
-def save_analyzer_listener_config(payload):
-    lid = (payload.get("id") or "").strip()
-    defs = _analyzer_listener_defs()
-    if lid not in defs:
-        raise ValueError(f"Unknown analyzer listener: {lid}")
-
-    meta = defs[lid]
-    cfg_path = meta["config_path"]
+def _write_listener_ini(cfg_path, mode, data):
     os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
     cfg = configparser.ConfigParser()
     if os.path.exists(cfg_path):
         cfg.read(cfg_path, encoding="utf-8")
 
-    data = payload.get("config") or {}
-    if meta["mode"] == "server":
+    if mode == "server":
         if not cfg.has_section("Server"):
             cfg.add_section("Server")
         if data.get("host"):
@@ -5934,12 +5928,181 @@ def save_analyzer_listener_config(payload):
     with open(cfg_path, "w", encoding="utf-8") as f:
         cfg.write(f)
 
+
+def load_analyzer_listeners_overview():
+    defs = _analyzer_listener_defs()
+    listeners = []
+    for lid, meta in defs.items():
+        cfg = configparser.ConfigParser()
+        if os.path.exists(meta["config_path"]):
+            cfg.read(meta["config_path"], encoding="utf-8")
+
+        default_machine = "Advia 560" if lid == "Zybio" else ("DxH 800" if lid == "mindray_BC5150" else lid)
+        item = {
+            "id": lid,
+            "name": meta["name"],
+            "service": meta["service"],
+            "mode": meta["mode"],
+            "builtin": meta["builtin"],
+            "config_path": meta["config_path"],
+            "log_path": meta["log_path"],
+            "status": _read_service_status(meta["service"]),
+            "logs": _read_tail_lines(meta["log_path"], 35),
+            "config": {
+                "host": cfg.get("Server", "host", fallback="192.168.10.5"),
+                "port": cfg.get("Server", "port", fallback="9090"),
+                "machine_ip": cfg.get("Connection", "machine_ip", fallback="192.168.10.9"),
+                "machine_port": cfg.get("Connection", "machine_port", fallback="5100"),
+                "connection_retry_interval": cfg.get("Connection", "connection_retry_interval", fallback="10"),
+                "machine_name": cfg.get("Elis", "machine_name", fallback=default_machine),
+                "elis_ip": cfg.get("Elis", "elis_ip", fallback="192.168.10.5"),
+                "elis_port": cfg.get("Elis", "elis_port", fallback="8052"),
+                "end_point": cfg.get("Elis", "end_point", fallback="https://192.168.10.5/openelis/addAnalyzerData"),
+                "log_level": cfg.get("Logging", "log_level", fallback="INFO"),
+            },
+        }
+        listeners.append(item)
+
+    return {
+        "listeners": listeners,
+        "analyzers": _query_openelis_analyzers(),
+        "root_dir": _listeners_root_dir(),
+        "systemd_available": _has_systemd(),
+    }
+
+
+def save_analyzer_listener_config(payload):
+    lid = (payload.get("id") or "").strip()
+    defs = _analyzer_listener_defs()
+    if lid not in defs:
+        raise ValueError(f"Unknown analyzer listener: {lid}")
+
+    meta = defs[lid]
+    _write_listener_ini(meta["config_path"], meta["mode"], payload.get("config") or {})
+
     restarted = False
-    if payload.get("restart", True) and os.name != "nt":
+    if payload.get("restart", True) and _has_systemd():
         subprocess.run(["systemctl", "restart", meta["service"]], check=True, timeout=15)
         restarted = True
 
     return {"restarted": restarted, "overview": load_analyzer_listeners_overview()}
+
+
+def apply_facility_to_all_listeners(payload):
+    facility_ip = (payload.get("facility_ip") or "").strip()
+    elis_port = str(int(payload.get("elis_port") or 8052))
+    end_point = (payload.get("end_point") or "").strip() or f"https://{facility_ip}/openelis/addAnalyzerData"
+    if not facility_ip:
+        raise ValueError("facility_ip is required")
+
+    defs = _analyzer_listener_defs()
+    updated = []
+    for lid, meta in defs.items():
+        data = {
+            "elis_ip": facility_ip,
+            "elis_port": elis_port,
+            "end_point": end_point,
+        }
+        if meta["mode"] == "server":
+            data["host"] = facility_ip
+        _write_listener_ini(meta["config_path"], meta["mode"], data)
+        if payload.get("restart", True) and _has_systemd():
+            subprocess.run(["systemctl", "restart", meta["service"]], check=True, timeout=15)
+        updated.append(lid)
+
+    return {"updated": updated, "overview": load_analyzer_listeners_overview()}
+
+
+def create_analyzer_listener(payload):
+    new_id = re.sub(r"[^a-zA-Z0-9_-]", "_", (payload.get("id") or "").strip()).strip("_")
+    template_id = (payload.get("template_id") or "").strip()
+    if not new_id:
+        raise ValueError("Listener ID is required (letters, numbers, _, -)")
+    defs = _analyzer_listener_defs()
+    if new_id in defs:
+        raise ValueError(f"Listener '{new_id}' already exists")
+    if template_id not in defs:
+        raise ValueError(f"Template listener '{template_id}' not found")
+
+    tpl = defs[template_id]
+    root = _listeners_root_dir()
+    dest_dir = os.path.join(root, new_id)
+
+    def _ignore_copy(dir_path, names):
+        ignored = []
+        for n in names:
+            if n in ("__pycache__", "logs", "venv", ".git", ".vscode") or n.endswith((".pyc", ".log")):
+                ignored.append(n)
+        return ignored
+
+    shutil.copytree(tpl["base_dir"], dest_dir, ignore=_ignore_copy)
+    os.makedirs(os.path.join(dest_dir, "logs"), exist_ok=True)
+    unsent_path = os.path.join(dest_dir, "app", "unsent_data.json")
+    if os.path.exists(os.path.dirname(unsent_path)):
+        with open(unsent_path, "w", encoding="utf-8") as f:
+            f.write("[]\n")
+
+    cfg_path = os.path.join(dest_dir, "config", "config.ini")
+    data = payload.get("config") or {}
+    _write_listener_ini(cfg_path, tpl["mode"], data)
+
+    # Set per-listener log_file_path in config.ini
+    cfg = configparser.ConfigParser()
+    cfg.read(cfg_path, encoding="utf-8")
+    if not cfg.has_section("Logging"):
+        cfg.add_section("Logging")
+    cfg.set("Logging", "log_file_path", os.path.join(dest_dir, "logs", f"{new_id}.log"))
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        cfg.write(f)
+
+    # Generate systemd unit file
+    unit_content = (
+        f"[Unit]\n"
+        f"Description={new_id} Analyzer Listener ({data.get('machine_name', new_id)})\n"
+        f"After=network.target\n\n"
+        f"[Service]\n"
+        f"Type=simple\n"
+        f"User=root\n"
+        f"WorkingDirectory={dest_dir}/app\n"
+        f"ExecStart=/usr/bin/python3 {dest_dir}/app/{tpl['entrypoint']}\n"
+        f"StandardOutput=append:/var/log/{new_id}.log\n"
+        f"StandardError=append:/var/log/{new_id}.log\n"
+        f"Restart=always\n\n"
+        f"[Install]\n"
+        f"WantedBy=multi-user.target\n"
+    )
+    os.makedirs(os.path.join(dest_dir, "scripts"), exist_ok=True)
+    with open(os.path.join(dest_dir, "scripts", f"{new_id}.service"), "w", encoding="utf-8") as f:
+        f.write(unit_content)
+
+    systemd_installed = False
+    if _has_systemd():
+        unit_dest = f"/etc/systemd/system/{new_id}.service"
+        with open(unit_dest, "w", encoding="utf-8") as f:
+            f.write(unit_content)
+        subprocess.run(["systemctl", "daemon-reload"], check=True, timeout=15)
+        subprocess.run(["systemctl", "enable", "--now", f"{new_id}.service"], check=True, timeout=15)
+        systemd_installed = True
+
+    return {"id": new_id, "systemd_installed": systemd_installed, "overview": load_analyzer_listeners_overview()}
+
+
+def delete_analyzer_listener(payload):
+    lid = (payload.get("id") or "").strip()
+    defs = _analyzer_listener_defs()
+    if lid not in defs:
+        raise ValueError(f"Unknown analyzer listener: {lid}")
+    meta = defs[lid]
+    if meta["builtin"]:
+        raise ValueError("Built-in listeners cannot be deleted")
+    if _has_systemd():
+        subprocess.run(["systemctl", "disable", "--now", meta["service"]], check=False, timeout=15)
+        unit_file = f"/etc/systemd/system/{meta['service']}"
+        if os.path.exists(unit_file):
+            os.remove(unit_file)
+        subprocess.run(["systemctl", "daemon-reload"], check=False, timeout=15)
+    shutil.rmtree(meta["base_dir"])
+    return {"overview": load_analyzer_listeners_overview()}
 
 
 def control_analyzer_listener_service(payload):
@@ -5951,7 +6114,7 @@ def control_analyzer_listener_service(payload):
     if action not in ("start", "stop", "restart"):
         raise ValueError(f"Invalid service action: {action}")
     meta = defs[lid]
-    if os.name != "nt":
+    if _has_systemd():
         subprocess.run(["systemctl", action, meta["service"]], check=True, timeout=15)
     return {"overview": load_analyzer_listeners_overview()}
 
@@ -6545,6 +6708,30 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error controlling analyzer listener service: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/apply-facility", "/analyzer-listeners/apply-facility"):
+            try:
+                res = apply_facility_to_all_listeners(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error applying facility config to listeners: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/create", "/analyzer-listeners/create"):
+            try:
+                res = create_analyzer_listener(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error creating analyzer listener: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/delete", "/analyzer-listeners/delete"):
+            try:
+                res = delete_analyzer_listener(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error deleting analyzer listener: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):
