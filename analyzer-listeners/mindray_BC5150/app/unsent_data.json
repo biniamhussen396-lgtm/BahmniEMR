@@ -1,0 +1,2020 @@
+[
+  [
+    {
+      "dateTime": "20240211102739",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "33",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "6.95"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "4.26"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "61.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.12"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "1.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "2.18"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "31.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "0.39"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "5.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "4.56"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "12.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "88.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "28.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "31.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "16.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "54.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "40.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "344"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "8.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "15.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "2.94"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB Interfere",
+          "value": "T"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "20240211102740",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "Background",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "0.02"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ],
+  [
+    {
+      "dateTime": "19991130084953",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "1220297",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "15.94"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.01"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "0.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "12.27"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "77.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.06"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "0.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "2.21"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "13.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "1.39"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "8.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "3.75"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "11.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "85.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "30.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "35.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "12.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "43.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "32.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "366"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "8.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "15.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "3.10"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCC",
+          "value": "63"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCR",
+          "value": "17.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Neutrophilia",
+          "value": "T"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ],
+  [
+    {
+      "dateTime": "19991130085106",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "03903117",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "8.87"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.02"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "0.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "7.27"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "82.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "1.25"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "14.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "0.33"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "3.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "3.72"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "11.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "89.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "31.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "34.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "13.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "45.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "33.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "125"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "13.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "17.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "1.68"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCC",
+          "value": "63"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCR",
+          "value": "50.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ],
+  [
+    {
+      "dateTime": "19991130090211",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "754899",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "4.97"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.01"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "0.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "2.63"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "52.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.16"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "3.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "1.76"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "35.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "0.41"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "8.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "3.52"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "9.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "79.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "28.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "35.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "13.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "41.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "27.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "222"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "9.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "15.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "2.19"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCC",
+          "value": "56"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCR",
+          "value": "25.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ],
+  [
+    {
+      "dateTime": "19991130091021",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "731852",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "5.94"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.10"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "1.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "3.95"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "66.5"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "1.14"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "19.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "0.75"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "12.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "5.72"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "20.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "97.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "35.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "36.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "19.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "72.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "56.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "42"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "8.7"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "15.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "0.36"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCC",
+          "value": "11"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCR",
+          "value": "26.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC Abnormal distribution",
+          "value": "T"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT Abnormal Distribution",
+          "value": "T"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Thrombopenia",
+          "value": "T"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ],
+  [
+    {
+      "dateTime": "19991130091634",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    },
+    {
+      "dateTime": "",
+      "sampleId": "1225433",
+      "obx": [],
+      "status": "unsent"
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Take Mode",
+          "value": "O"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Blood Mode",
+          "value": "W"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Test Mode",
+          "value": "CBC+DIFF"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "Ref Group",
+          "value": "General"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "WBC",
+          "value": "13.09"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS#",
+          "value": "0.04"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "BAS%",
+          "value": "0.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU#",
+          "value": "9.97"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "NEU%",
+          "value": "76.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS#",
+          "value": "0.02"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "EOS%",
+          "value": "0.2"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM#",
+          "value": "2.40"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "LYM%",
+          "value": "18.3"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON#",
+          "value": "0.66"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MON%",
+          "value": "5.0"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RBC",
+          "value": "4.56"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HGB",
+          "value": "14.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCV",
+          "value": "89.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCH",
+          "value": "32.1"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MCHC",
+          "value": "35.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-CV",
+          "value": "13.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "RDW-SD",
+          "value": "48.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "HCT",
+          "value": "40.8"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLT",
+          "value": "208"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "MPV",
+          "value": "10.9"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PDW",
+          "value": "16.4"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PCT",
+          "value": "2.28"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCC",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": [
+        {
+          "param": "PLCR",
+          "value": "34.6"
+        }
+      ]
+    },
+    {
+      "dateTime": "",
+      "sampleId": "",
+      "obx": []
+    }
+  ]
+]

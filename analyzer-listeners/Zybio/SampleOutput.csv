@@ -1,0 +1,78 @@
+{'machineName': 'zybio', 'parameterName': 'WBC', 'result': '10.46', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'LYM#', 'result': '1.76', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MID#', 'result': '0.71', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'GRAN#', 'result': '7.99', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'LYM%', 'result': '16.8', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MID%', 'result': '6.8', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'GRAN%', 'result': '76.4', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'RBC', 'result': '4.27', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'HGB', 'result': '136', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'HCT', 'result': '47.7', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MCV', 'result': '111.9', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MCH', 'result': '31.9', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MCHC', 'result': '285', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'RDW-CV', 'result': '13.5', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'RDW-SD', 'result': '51.0', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'PLT', 'result': '160', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'MPV', 'result': '12.2', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'PDW', 'result': '18.6', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'PCT', 'result': '0.196', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'P-LCC', 'result': '73', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+{'machineName': 'zybio', 'parameterName': 'P-LCR', 'result': '45.3', 'sampleId': '355774', 'dateTime': '25-09-09T18:12'}
+
+
+2026-07-27 14:03:33,542 - INFO - Server listening on 192.168.0.201:9090
+2026-07-27 14:05:10,137 - INFO - Connection established with ('192.168.0.200', 37734)
+{'machineName': 'zybio', 'parameterName': 'WBC', 'result': '4.73', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'LYM#', 'result': '2.10', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MID#', 'result': '0.27', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'GRAN#', 'result': '2.36', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'LYM%', 'result': '44.5', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MID%', 'result': '5.8', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'GRAN%', 'result': '49.7', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'RBC', 'result': '4.93', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'HGB', 'result': '14.4', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'HCT', 'result': '44.3', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MCV', 'result': '89.9', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MCH', 'result': '29.2', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MCHC', 'result': '32.5', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'RDW-CV', 'result': '13.8', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'RDW-SD', 'result': '42.0', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'PLT', 'result': '526', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'MPV', 'result': '10.5', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'PDW', 'result': '16.7', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'PCT', 'result': '0.552', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'P-LCC', 'result': '150', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'P-LCR', 'result': '28.5', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': 'Remark', 'result': '', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+{'machineName': 'zybio', 'parameterName': '', 'result': '', 'sampleId': '33599', 'dateTime': '26-07-27T14:05'}
+
+
+2026-07-27 14:49:03,954 - INFO - Server listening on 192.168.0.201:9090
+2026-07-27 14:49:37,177 - INFO - Connection established with ('192.168.0.204', 55600)
+{'machineName': 'zybio', 'parameterName': 'WBC', 'result': '9.8', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'LYM%', 'result': '24.8', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MID%', 'result': '15.7', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'GRAN%', 'result': '59.5', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'LYM#', 'result': '2.4', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MID#', 'result': '1.5', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'GRAN#', 'result': '5.9', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'RBC', 'result': '3.93', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'HGB', 'result': '9.8', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'HCT', 'result': '27.3', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MCV', 'result': '69.7', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MCH', 'result': '24.9', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MCHC', 'result': '35.8', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'RDW_CV', 'result': '19.9', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'RDW_SD', 'result': '44.9', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'PLT', 'result': '362', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MPV', 'result': '8.0', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'PDW', 'result': '10.5', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'PCT', 'result': '0.28', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'P_LCR', 'result': '18.9', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'P_LCC', 'result': '68', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'LeftLine', 'result': '19', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'RightLine', 'result': '47', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+{'machineName': 'zybio', 'parameterName': 'MiddleLine', 'result': '71', 'sampleId': '', 'dateTime': '26-07-27T14:49'}
+
+

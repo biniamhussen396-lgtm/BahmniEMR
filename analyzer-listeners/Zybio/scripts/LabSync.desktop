@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=LabSync
+Exec=/srv/.qzpm/Zybio/scripts/LabSync.sh
+Icon=/srv/.qzpm/Zybio/images/Zybio.png
+Terminal=false

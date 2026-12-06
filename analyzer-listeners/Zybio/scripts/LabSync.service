@@ -1,0 +1,15 @@
+[Unit]
+Description=LabSync
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/srv/.qzpm/Zybio/app/
+ExecStart=/usr/bin/python3 /srv/.qzpm/Zybio/app/LabSync.py
+StandardOutput=append:/var/log/LabSync.log
+StandardError=append:/var/log/LabSync.log
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

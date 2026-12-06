@@ -1,0 +1,34 @@
+
+
+sudo apt update
+sudo apt install python3.11
+sudo apt install python3-pip
+pip3 install pytz
+pip3 install requests
+sudo apt install python3-tk
+pip3 install urllib3
+sudo apt-get install zenity
+
+
+cd /srv/.qzpm/mindray_BC5150
+
+chmod +x app/elis_data_sender_ui.py
+chmod +x scripts/run_mindray_BC_5000.sh
+chmod +x scripts/app_mindray_BC_5000.sh
+chmod +x scripts/mindray_BC_5000.desktop
+
+sudo cp -r scripts/mindray_BC_5000.desktop /usr/share/applications/
+
+sudo cp -r scripts/listener.service /etc/systemd/system/
+vi /var/log/listener.log
+sudo systemctl daemon-reload
+sudo systemctl start listener
+sudo systemctl enable listener
+sudo systemctl status listener
+
+sudo chown -R selamsew:selamsew /srv/.qzpm/
+sudo chmod +x /srv/.qzpm/
+
+
+
+

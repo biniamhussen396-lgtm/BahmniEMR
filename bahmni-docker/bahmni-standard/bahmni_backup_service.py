@@ -9,6 +9,7 @@ Supports:
 """
 
 import argparse
+import configparser
 import csv
 import io
 import base64
@@ -5760,6 +5761,201 @@ def restart_odoo_connect_container():
 
 
 
+_LOCAL_LISTENERS_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "analyzer-listeners")
+)
+
+
+def _analyzer_listener_defs():
+    use_remote = os.name != "nt" and os.path.exists("/srv/.qzpm")
+    base_zybio = "/srv/.qzpm/Zybio" if use_remote else os.path.join(_LOCAL_LISTENERS_DIR, "Zybio")
+    base_mindray = "/srv/.qzpm/mindray_BC5150" if use_remote else os.path.join(_LOCAL_LISTENERS_DIR, "mindray_BC5150")
+    return {
+        "zybio": {
+            "id": "zybio",
+            "name": "Zybio / Advia 560 Listener",
+            "service": "LabSync.service",
+            "mode": "server",
+            "config_path": os.path.join(base_zybio, "config", "config.ini"),
+            "log_path": "/var/log/LabSync.log" if use_remote else os.path.join(base_zybio, "logs", "LabSync.log"),
+        },
+        "mindray": {
+            "id": "mindray",
+            "name": "Mindray BC-5150 / DxH 800 Listener",
+            "service": "listener.service",
+            "mode": "client",
+            "config_path": os.path.join(base_mindray, "config", "config.ini"),
+            "log_path": "/var/log/listener.log" if use_remote else os.path.join(base_mindray, "logs", "mindray_BC_5000.log"),
+        },
+    }
+
+
+def _read_service_status(service_name):
+    if os.name == "nt":
+        return {"active": "local-dev", "sub_state": "n/a", "pid": ""}
+    try:
+        res = subprocess.run(
+            ["systemctl", "show", service_name, "--no-pager", "-p", "ActiveState,SubState,MainPID"],
+            capture_output=True, text=True, timeout=5
+        )
+        info = {}
+        for line in res.stdout.splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                info[k.strip()] = v.strip()
+        return {
+            "active": info.get("ActiveState", "unknown"),
+            "sub_state": info.get("SubState", "unknown"),
+            "pid": info.get("MainPID", ""),
+        }
+    except Exception as e:
+        return {"active": "error", "sub_state": str(e), "pid": ""}
+
+
+def _read_tail_lines(path, max_lines=35):
+    if not path or not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            lines = f.readlines()
+        return [l.rstrip("\r\n") for l in lines[-max_lines:]]
+    except Exception as e:
+        return [f"Error reading log: {e}"]
+
+
+def _query_openelis_analyzers():
+    try:
+        res = subprocess.run(
+            [
+                "docker", "exec", "bahmni-standard-openelisdb-1",
+                "psql", "-U", "clinlims", "-d", "clinlims", "-t", "-A", "-F", "|",
+                "-c", "SELECT id, name, COALESCE(description, ''), is_active FROM analyzer ORDER BY id;"
+            ],
+            capture_output=True, text=True, timeout=10
+        )
+        if res.returncode != 0:
+            return []
+        analyzers = []
+        for line in res.stdout.splitlines():
+            parts = line.split("|")
+            if len(parts) >= 4:
+                analyzers.append({
+                    "id": parts[0].strip(),
+                    "name": parts[1].strip(),
+                    "description": parts[2].strip(),
+                    "is_active": parts[3].strip().lower() in ("t", "true", "1", "y"),
+                })
+        return analyzers
+    except Exception:
+        return []
+
+
+def load_analyzer_listeners_overview():
+    defs = _analyzer_listener_defs()
+    listeners = []
+    for lid, meta in defs.items():
+        cfg = configparser.ConfigParser()
+        if os.path.exists(meta["config_path"]):
+            cfg.read(meta["config_path"], encoding="utf-8")
+
+        item = {
+            "id": lid,
+            "name": meta["name"],
+            "service": meta["service"],
+            "mode": meta["mode"],
+            "config_path": meta["config_path"],
+            "log_path": meta["log_path"],
+            "status": _read_service_status(meta["service"]),
+            "logs": _read_tail_lines(meta["log_path"], 35),
+            "config": {
+                "host": cfg.get("Server", "host", fallback="192.168.10.5"),
+                "port": cfg.get("Server", "port", fallback="9090"),
+                "machine_ip": cfg.get("Connection", "machine_ip", fallback="192.168.10.9"),
+                "machine_port": cfg.get("Connection", "machine_port", fallback="5100"),
+                "connection_retry_interval": cfg.get("Connection", "connection_retry_interval", fallback="10"),
+                "machine_name": cfg.get("Elis", "machine_name", fallback=("Advia 560" if lid == "zybio" else "DxH 800")),
+                "elis_ip": cfg.get("Elis", "elis_ip", fallback="192.168.10.5"),
+                "elis_port": cfg.get("Elis", "elis_port", fallback="8052"),
+                "end_point": cfg.get("Elis", "end_point", fallback="https://192.168.10.5/openelis/addAnalyzerData"),
+                "log_level": cfg.get("Logging", "log_level", fallback="INFO"),
+            },
+        }
+        listeners.append(item)
+
+    return {
+        "listeners": listeners,
+        "analyzers": _query_openelis_analyzers(),
+    }
+
+
+def save_analyzer_listener_config(payload):
+    lid = (payload.get("id") or "").strip()
+    defs = _analyzer_listener_defs()
+    if lid not in defs:
+        raise ValueError(f"Unknown analyzer listener: {lid}")
+
+    meta = defs[lid]
+    cfg_path = meta["config_path"]
+    os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+    cfg = configparser.ConfigParser()
+    if os.path.exists(cfg_path):
+        cfg.read(cfg_path, encoding="utf-8")
+
+    data = payload.get("config") or {}
+    if meta["mode"] == "server":
+        if not cfg.has_section("Server"):
+            cfg.add_section("Server")
+        if data.get("host"):
+            cfg.set("Server", "host", str(data["host"]).strip())
+        if data.get("port"):
+            cfg.set("Server", "port", str(int(data["port"])))
+    else:
+        if not cfg.has_section("Connection"):
+            cfg.add_section("Connection")
+        if data.get("machine_ip"):
+            cfg.set("Connection", "machine_ip", str(data["machine_ip"]).strip())
+        if data.get("machine_port"):
+            cfg.set("Connection", "machine_port", str(int(data["machine_port"])))
+        if data.get("connection_retry_interval"):
+            cfg.set("Connection", "connection_retry_interval", str(int(data["connection_retry_interval"])))
+
+    if not cfg.has_section("Elis"):
+        cfg.add_section("Elis")
+    for key in ("machine_name", "elis_ip", "elis_port", "end_point"):
+        if data.get(key) is not None and str(data[key]).strip():
+            val = str(int(data[key])) if key == "elis_port" else str(data[key]).strip()
+            cfg.set("Elis", key, val)
+
+    if not cfg.has_section("Logging"):
+        cfg.add_section("Logging")
+    if data.get("log_level"):
+        cfg.set("Logging", "log_level", str(data["log_level"]).strip().upper())
+
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        cfg.write(f)
+
+    restarted = False
+    if payload.get("restart", True) and os.name != "nt":
+        subprocess.run(["systemctl", "restart", meta["service"]], check=True, timeout=15)
+        restarted = True
+
+    return {"restarted": restarted, "overview": load_analyzer_listeners_overview()}
+
+
+def control_analyzer_listener_service(payload):
+    lid = (payload.get("id") or "").strip()
+    action = (payload.get("action") or "").strip().lower()
+    defs = _analyzer_listener_defs()
+    if lid not in defs:
+        raise ValueError(f"Unknown analyzer listener: {lid}")
+    if action not in ("start", "stop", "restart"):
+        raise ValueError(f"Invalid service action: {action}")
+    meta = defs[lid]
+    if os.name != "nt":
+        subprocess.run(["systemctl", action, meta["service"]], check=True, timeout=15)
+    return {"overview": load_analyzer_listeners_overview()}
+
+
 class BackupAPIHandler(BaseHTTPRequestHandler):
     def _send_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -5917,6 +6113,13 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, load_auto_close_visits_overview())
             except Exception as e:
                 log(f"Error loading auto-close visits overview: {e}")
+                self._send_json(500, {"error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/overview", "/analyzer-listeners/overview"):
+            try:
+                self._send_json(200, load_analyzer_listeners_overview())
+            except Exception as e:
+                log(f"Error loading analyzer listeners overview: {e}")
                 self._send_json(500, {"error": str(e)})
 
         elif path in ("/api/obs-form-config", "/obs-form-config"):
@@ -6326,6 +6529,22 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, res)
             except Exception as e:
                 log(f"Error running auto-close visits: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/config", "/analyzer-listeners/config"):
+            try:
+                res = save_analyzer_listener_config(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving analyzer listener config: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/service", "/analyzer-listeners/service"):
+            try:
+                res = control_analyzer_listener_service(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error controlling analyzer listener service: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):

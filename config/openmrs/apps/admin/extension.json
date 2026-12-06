@@ -240,5 +240,16 @@
         "icon": "fa-clock-o",
         "order": 20,
         "requiredPrivilege": "app:admin"
+    },
+    "analyzerManager": {
+        "id": "bahmni.admin.analyzerManager",
+        "extensionPointId": "org.bahmni.admin.dashboard",
+        "type": "link",
+        "extensionParams": {},
+        "label": "Analyzer Listeners",
+        "url": "#/analyzerManager",
+        "icon": "fa-cogs",
+        "order": 21,
+        "requiredPrivilege": "app:admin"
     }
 }

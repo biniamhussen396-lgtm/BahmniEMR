@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Analyzer-Connect
+Exec=/srv/.qzpm/mindray_BC5150/scripts/app_mindray_BC_5000.sh
+Icon=/srv/.qzpm/mindray_BC5150/images/lab.png
+Terminal=false

@@ -1,0 +1,15 @@
+[Unit]
+Description=Listener Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/srv/.qzpm/mindray_BC5150/app
+ExecStart=/usr/bin/python3 /srv/.qzpm/mindray_BC5150/app/mindray_BC_5000.py
+StandardOutput=append:/var/log/listener.log
+StandardError=append:/var/log/listener.log
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

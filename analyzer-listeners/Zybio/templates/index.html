@@ -1,0 +1,79 @@
+<!-- templates/index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindray BC-5150 UI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .status-container {
+            display: flex;
+            align-items: center;
+        }
+        .status {
+            margin-right: 20px;
+        }
+        .button-container {
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px;
+            font-size: 16px;
+            margin-right: 10px;
+            cursor: pointer; /* Add this line to change cursor on hover */
+            transition: background-color 0.3s ease; /* Add this line for smooth color transition */
+        }
+        .button:hover {
+            background-color: #555; /* Change the color on hover */
+        }
+        .start-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+        }
+        .stop-button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-container">
+        <h1>Status: <span class="status">{{ status }}</span></h1>
+        <h2>Connection Status: <span class="connection-status">{{ connection_status }}</span></h2>
+    </div>
+    
+    <div class="button-container">
+        <button class="start-button button" onclick="startScript()">Start Script</button>
+        <button class="stop-button button" onclick="stopScript()">Stop Script</button>
+    </div>
+
+    <script>
+        function startScript() {
+            fetch('/start')
+                .then(response => response.json())
+                .then(data => updateStatus(data.status, data.connection_status));
+        }
+
+        function stopScript() {
+            fetch('/stop')
+                .then(response => response.json())
+                .then(data => updateStatus(data.status, data.connection_status));
+        }
+
+        function updateStatus(status, connectionStatus) {
+            document.querySelector('.status').textContent = status;
+            document.querySelector('.connection-status').textContent = connectionStatus;
+        }
+    </script>
+</body>
+</html>
