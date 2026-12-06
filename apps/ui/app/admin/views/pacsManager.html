@@ -363,4 +363,137 @@
       </table>
     </div>
   </div>
+
+  <!-- Off-Server Storage Offload (Store PACS & Uploaded Files on Another PC) -->
+  <div style="background: white; border: 1px solid #cbd5e1; border-left: 4px solid #0d9488; border-radius: 10px; padding: 18px 20px; margin-top: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Store PACS &amp; Uploaded Files on Another PC (Save Server Disk)</h3>
+        <div style="font-size: 12px; color: #64748b;">
+          Redirect <code>dcm4chee-archive</code> (PACS images) and <code>bahmni-uploaded-files</code> / <code>bahmni-lab-results</code> to a shared folder on another PC (SMB/NFS) or external drive.
+          <span ng-if="storage.disk.free_gb"> &middot; Server Disk Free: <strong>{{ storage.disk.free_gb }} GB</strong> / {{ storage.disk.total_gb }} GB</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" ng-click="applyStorageOffload()" ng-disabled="applyingStorage"
+              style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 8px 16px; font-weight: 600;">
+        <i class="fa fa-hdd-o"></i> {{ applyingStorage ? 'Applying & Migrating...' : 'Save, Migrate & Apply Storage' }}
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px;">
+      <!-- PACS Archive Offload -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong style="font-size: 14px; color: #0f172a;">1. PACS DICOM Archive (<code>dcm4chee-archive</code>)</strong>
+          <button type="button" class="btn btn-default btn-xs" ng-click="testStorage('pacs')" ng-disabled="testingStorage === 'pacs'"
+                  style="border-radius: 4px; padding: 3px 10px; font-weight: 600;">
+            {{ testingStorage === 'pacs' ? 'Testing...' : 'Test Connection' }}
+          </button>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Storage Mode</label>
+          <select class="form-control" ng-model="storage.config.pacs.mode" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+            <option value="local">Local Server Docker Volume (Default)</option>
+            <option value="smb">Another PC - Windows/SMB Share (CIFS)</option>
+            <option value="nfs">Another PC - Linux/NAS NFS Export</option>
+            <option value="custom">External Drive / Mounted Host Path</option>
+          </select>
+        </div>
+
+        <div ng-if="storage.config.pacs.mode === 'smb' || storage.config.pacs.mode === 'nfs'" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Storage PC IP</label>
+            <input type="text" class="form-control" ng-model="storage.config.pacs.remote_host" placeholder="e.g. 192.168.10.50"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">{{ storage.config.pacs.mode === 'smb' ? 'Share Name' : 'NFS Export Path' }}</label>
+            <input type="text" class="form-control" ng-model="storage.config.pacs.share_name" placeholder="pacs-archive"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+
+        <div ng-if="storage.config.pacs.mode === 'smb'" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">SMB Username</label>
+            <input type="text" class="form-control" ng-model="storage.config.pacs.username" placeholder="Optional / guest"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">SMB Password</label>
+            <input type="password" class="form-control" ng-model="storage.config.pacs.password" placeholder="{{ storage.config.pacs.has_password ? '(unchanged)' : 'Optional' }}"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+
+        <div ng-if="storage.config.pacs.mode === 'custom'" style="margin-bottom: 8px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Host / External Drive Path</label>
+          <input type="text" class="form-control" ng-model="storage.config.pacs.custom_path" placeholder="/mnt/external-hdd/pacs"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+
+        <label ng-if="storage.config.pacs.mode !== 'local'" style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;">
+          <input type="checkbox" ng-model="storage.config.pacs.migrate_existing" /> Copy existing PACS files to new location
+        </label>
+      </div>
+
+      <!-- Uploaded Files Offload -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong style="font-size: 14px; color: #0f172a;">2. Uploaded Patient &amp; Lab Files</strong>
+          <button type="button" class="btn btn-default btn-xs" ng-click="testStorage('uploads')" ng-disabled="testingStorage === 'uploads'"
+                  style="border-radius: 4px; padding: 3px 10px; font-weight: 600;">
+            {{ testingStorage === 'uploads' ? 'Testing...' : 'Test Connection' }}
+          </button>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Storage Mode</label>
+          <select class="form-control" ng-model="storage.config.uploads.mode" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+            <option value="local">Local Server Docker Volume (Default)</option>
+            <option value="smb">Another PC - Windows/SMB Share (CIFS)</option>
+            <option value="nfs">Another PC - Linux/NAS NFS Export</option>
+            <option value="custom">External Drive / Mounted Host Path</option>
+          </select>
+        </div>
+
+        <div ng-if="storage.config.uploads.mode === 'smb' || storage.config.uploads.mode === 'nfs'" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Storage PC IP</label>
+            <input type="text" class="form-control" ng-model="storage.config.uploads.remote_host" placeholder="e.g. 192.168.10.50"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">{{ storage.config.uploads.mode === 'smb' ? 'Share Name' : 'NFS Export Path' }}</label>
+            <input type="text" class="form-control" ng-model="storage.config.uploads.share_name" placeholder="emr-uploads"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+
+        <div ng-if="storage.config.uploads.mode === 'smb'" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">SMB Username</label>
+            <input type="text" class="form-control" ng-model="storage.config.uploads.username" placeholder="Optional / guest"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">SMB Password</label>
+            <input type="password" class="form-control" ng-model="storage.config.uploads.password" placeholder="{{ storage.config.uploads.has_password ? '(unchanged)' : 'Optional' }}"
+                   style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+
+        <div ng-if="storage.config.uploads.mode === 'custom'" style="margin-bottom: 8px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Host / External Drive Path</label>
+          <input type="text" class="form-control" ng-model="storage.config.uploads.custom_path" placeholder="/mnt/external-hdd/uploads"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+
+        <label ng-if="storage.config.uploads.mode !== 'local'" style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;">
+          <input type="checkbox" ng-model="storage.config.uploads.migrate_existing" /> Copy existing uploaded files to new location
+        </label>
+      </div>
+    </div>
+  </div>
 </div>

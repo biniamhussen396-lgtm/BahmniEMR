@@ -30,6 +30,17 @@ angular.module('bahmni.admin')
             $scope.editingModality = null;
             $scope.editingAe = null;
             $scope.newMachine = null;
+            $scope.storage = {
+                config: {
+                    pacs: { mode: 'local', remote_host: '', share_name: 'pacs-archive', username: '', password: '', mount_point: '/mnt/emr-storage/pacs', custom_path: '', migrate_existing: true },
+                    uploads: { mode: 'local', remote_host: '', share_name: 'emr-uploads', username: '', password: '', mount_point: '/mnt/emr-storage/uploads', custom_path: '', migrate_existing: true }
+                },
+                disk: {},
+                volumes: [],
+                is_linux_host: false
+            };
+            $scope.testingStorage = '';
+            $scope.applyingStorage = false;
 
             var applyOverview = function (data) {
                 $scope.containers = (data && data.containers) || [];
@@ -59,6 +70,47 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     $scope.loading = false;
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to load PACS configuration.';
+                });
+                $http.get(API_BASE + '/api/pacs/storage/overview').then(function (resp) {
+                    if (resp.data) {
+                        $scope.storage = resp.data;
+                    }
+                });
+            };
+
+            $scope.testStorage = function (target) {
+                $scope.testingStorage = target;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/pacs/storage/test', {
+                    target: target,
+                    config: $scope.storage.config[target]
+                }).then(function (resp) {
+                    $scope.testingStorage = '';
+                    $scope.savedBanner = (resp.data && resp.data.message) || 'Storage connection verified.';
+                }, function (err) {
+                    $scope.testingStorage = '';
+                    $scope.errorBanner = (err.data && err.data.error) || 'Storage connection test failed.';
+                });
+            };
+
+            $scope.applyStorageOffload = function () {
+                $scope.applyingStorage = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/pacs/storage/apply', {
+                    config: $scope.storage.config,
+                    apply_compose: true
+                }).then(function (resp) {
+                    $scope.applyingStorage = false;
+                    if (resp.data && resp.data.overview) {
+                        $scope.storage = resp.data.overview;
+                    }
+                    $scope.savedBanner = 'Saved storage offload settings' +
+                        (resp.data && resp.data.recreated ? ' and recreated PACS/Upload containers.' : ' (generated docker-compose.storage.yml).');
+                }, function (err) {
+                    $scope.applyingStorage = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to apply storage offload configuration.';
                 });
             };
 

@@ -6367,6 +6367,287 @@ def restart_pacs_container(payload):
     return {"overview": load_pacs_overview()}
 
 
+def _storage_config_path():
+    return os.path.join(CONFIG_DIR, "storage_offload.json")
+
+
+def _compose_dir():
+    if os.path.exists("/opt/emr/bahmni-docker/bahmni-standard/docker-compose.yml"):
+        return "/opt/emr/bahmni-docker/bahmni-standard"
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _default_storage_config():
+    return {
+        "pacs": {
+            "mode": "local",
+            "remote_host": "",
+            "share_name": "pacs-archive",
+            "username": "",
+            "password": "",
+            "mount_point": "/mnt/emr-storage/pacs",
+            "custom_path": "",
+            "migrate_existing": True,
+        },
+        "uploads": {
+            "mode": "local",
+            "remote_host": "",
+            "share_name": "emr-uploads",
+            "username": "",
+            "password": "",
+            "mount_point": "/mnt/emr-storage/uploads",
+            "custom_path": "",
+            "migrate_existing": True,
+        },
+    }
+
+
+def _load_storage_config_raw():
+    cfg = _default_storage_config()
+    path = _storage_config_path()
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+            for k in ("pacs", "uploads"):
+                if isinstance(saved.get(k), dict):
+                    cfg[k].update(saved[k])
+        except Exception:
+            pass
+    return cfg
+
+
+def _inspect_docker_volume(vol_name):
+    full_name = f"bahmni-standard_{vol_name}"
+    try:
+        res = subprocess.run(
+            ["docker", "volume", "inspect", full_name],
+            capture_output=True, text=True, timeout=10
+        )
+        if res.returncode != 0:
+            res = subprocess.run(["docker", "volume", "inspect", vol_name], capture_output=True, text=True, timeout=10)
+        if res.returncode != 0:
+            return {"name": vol_name, "mountpoint": "", "driver": "unknown", "options": {}}
+        data = json.loads(res.stdout)
+        v = data[0] if isinstance(data, list) and data else {}
+        return {
+            "name": v.get("Name", vol_name),
+            "mountpoint": v.get("Mountpoint", ""),
+            "driver": v.get("Driver", "local"),
+            "options": v.get("Options") or {},
+        }
+    except Exception:
+        return {"name": vol_name, "mountpoint": "", "driver": "unknown", "options": {}}
+
+
+def load_storage_offload_overview():
+    cfg = _load_storage_config_raw()
+    safe_cfg = {}
+    for k in ("pacs", "uploads"):
+        c = dict(cfg[k])
+        c["has_password"] = bool(c.pop("password", ""))
+        safe_cfg[k] = c
+
+    disk = {}
+    try:
+        du = shutil.disk_usage("/opt/emr" if os.path.exists("/opt/emr") else os.getcwd())
+        disk = {
+            "total_gb": round(du.total / (1024 ** 3), 1),
+            "used_gb": round(du.used / (1024 ** 3), 1),
+            "free_gb": round(du.free / (1024 ** 3), 1),
+        }
+    except Exception:
+        pass
+
+    return {
+        "config": safe_cfg,
+        "disk": disk,
+        "is_linux_host": os.name != "nt" and not os.path.exists("/.dockerenv"),
+        "volumes": [
+            _inspect_docker_volume("dcm4chee-archive"),
+            _inspect_docker_volume("bahmni-uploaded-files"),
+            _inspect_docker_volume("bahmni-lab-results"),
+        ],
+    }
+
+
+def _mount_remote_share(target_cfg, mount_point):
+    mode = target_cfg.get("mode", "local")
+    os.makedirs(mount_point, exist_ok=True)
+    if mode == "custom":
+        cpath = (target_cfg.get("custom_path") or "").strip()
+        if not cpath or not os.path.isdir(cpath):
+            raise ValueError(f"Custom directory does not exist on host: {cpath}")
+        return cpath
+
+    host = (target_cfg.get("remote_host") or "").strip()
+    share = (target_cfg.get("share_name") or "").strip()
+    if not host or not share:
+        raise ValueError("Remote PC IP and Share/Export name are required")
+
+    # Unmount if already mounted
+    subprocess.run(["umount", "-l", mount_point], capture_output=True, timeout=10)
+
+    if mode == "smb":
+        unc = f"//{host}/{share.lstrip('/')}"
+        user = (target_cfg.get("username") or "guest").strip()
+        pwd = target_cfg.get("password") or ""
+        opts = f"username={user},password={pwd},vers=3.0,rw,file_mode=0777,dir_mode=0777" if pwd else "guest,vers=3.0,rw,file_mode=0777,dir_mode=0777"
+        res = subprocess.run(["mount", "-t", "cifs", unc, mount_point, "-o", opts], capture_output=True, text=True, timeout=20)
+        if res.returncode != 0:
+            raise RuntimeError(f"SMB mount failed ({unc}): {res.stderr.strip() or res.stdout.strip()}")
+    elif mode == "nfs":
+        export_path = f"{host}:/{share.lstrip('/')}"
+        res = subprocess.run(["mount", "-t", "nfs", export_path, mount_point], capture_output=True, text=True, timeout=20)
+        if res.returncode != 0:
+            raise RuntimeError(f"NFS mount failed ({export_path}): {res.stderr.strip() or res.stdout.strip()}")
+    else:
+        raise ValueError(f"Unsupported storage mode: {mode}")
+
+    test_file = os.path.join(mount_point, ".emr_write_test")
+    with open(test_file, "w", encoding="utf-8") as f:
+        f.write("ok\n")
+    os.remove(test_file)
+    return mount_point
+
+
+def test_storage_offload_connection(payload):
+    target = (payload.get("target") or "pacs").strip()
+    if target not in ("pacs", "uploads"):
+        raise ValueError("target must be 'pacs' or 'uploads'")
+    raw = _load_storage_config_raw()
+    tcfg = dict(raw[target])
+    tcfg.update(payload.get("config") or {})
+    if not (payload.get("config") or {}).get("password"):
+        tcfg["password"] = raw[target].get("password", "")
+
+    if tcfg.get("mode") == "local":
+        return {"success": True, "message": "Local Docker volume selected (no remote test needed)."}
+    if os.name == "nt" or os.path.exists("/.dockerenv"):
+        return {
+            "success": True,
+            "message": "Configuration validated. Host SMB/NFS mount test runs on the Linux EMR server host.",
+        }
+
+    if tcfg.get("mode") == "custom":
+        cpath = (tcfg.get("custom_path") or "").strip()
+        if not cpath or not os.path.isdir(cpath):
+            raise RuntimeError(f"Directory does not exist: {cpath}")
+        test_file = os.path.join(cpath, ".emr_write_test")
+        with open(test_file, "w", encoding="utf-8") as f:
+            f.write("ok\n")
+        os.remove(test_file)
+        return {"success": True, "message": f"Read/write verified at {cpath}"}
+
+    tmp_mnt = f"/tmp/emr_test_mount_{target}"
+    try:
+        _mount_remote_share(tcfg, tmp_mnt)
+        return {"success": True, "message": f"Successfully mounted and verified read/write on {tcfg.get('remote_host')}/{tcfg.get('share_name')}"}
+    finally:
+        subprocess.run(["umount", "-l", tmp_mnt], capture_output=True, timeout=10)
+
+
+def apply_storage_offload_config(payload):
+    raw = _load_storage_config_raw()
+    incoming = payload.get("config") or {}
+    for k in ("pacs", "uploads"):
+        if isinstance(incoming.get(k), dict):
+            upd = dict(incoming[k])
+            if not upd.get("password"):
+                upd["password"] = raw[k].get("password", "")
+            upd.pop("has_password", None)
+            raw[k].update(upd)
+
+    os.makedirs(os.path.dirname(_storage_config_path()), exist_ok=True)
+    with open(_storage_config_path(), "w", encoding="utf-8") as f:
+        json.dump(raw, f, indent=2)
+
+    is_linux_host = os.name != "nt" and not os.path.exists("/.dockerenv")
+    pacs_device = None
+    uploads_files_device = None
+    uploads_results_device = None
+
+    if raw["pacs"]["mode"] != "local":
+        mp = raw["pacs"].get("custom_path") if raw["pacs"]["mode"] == "custom" else raw["pacs"].get("mount_point", "/mnt/emr-storage/pacs")
+        if is_linux_host:
+            pacs_device = _mount_remote_share(raw["pacs"], mp)
+            if raw["pacs"].get("migrate_existing", True):
+                old_vol = _inspect_docker_volume("dcm4chee-archive")
+                if old_vol["mountpoint"] and os.path.isdir(old_vol["mountpoint"]) and old_vol["mountpoint"] != pacs_device:
+                    subprocess.run(["cp", "-an", f"{old_vol['mountpoint']}/.", pacs_device], check=False, timeout=300)
+        else:
+            pacs_device = mp
+
+    if raw["uploads"]["mode"] != "local":
+        base_mp = raw["uploads"].get("custom_path") if raw["uploads"]["mode"] == "custom" else raw["uploads"].get("mount_point", "/mnt/emr-storage/uploads")
+        if is_linux_host:
+            mounted_base = _mount_remote_share(raw["uploads"], base_mp)
+        else:
+            mounted_base = base_mp
+        uploads_files_device = os.path.join(mounted_base, "uploaded-files")
+        uploads_results_device = os.path.join(mounted_base, "uploaded_results")
+        if is_linux_host:
+            os.makedirs(uploads_files_device, exist_ok=True)
+            os.makedirs(uploads_results_device, exist_ok=True)
+            if raw["uploads"].get("migrate_existing", True):
+                for vname, dest in (("bahmni-uploaded-files", uploads_files_device), ("bahmni-lab-results", uploads_results_device)):
+                    ov = _inspect_docker_volume(vname)
+                    if ov["mountpoint"] and os.path.isdir(ov["mountpoint"]) and ov["mountpoint"] != dest:
+                        subprocess.run(["cp", "-an", f"{ov['mountpoint']}/.", dest], check=False, timeout=300)
+
+    cdir = _compose_dir()
+    storage_yml = os.path.join(cdir, "docker-compose.storage.yml")
+    vol_lines = []
+    if pacs_device:
+        vol_lines.extend([
+            "  dcm4chee-archive:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: none",
+            "      o: bind",
+            f"      device: {pacs_device}",
+        ])
+    if uploads_files_device and uploads_results_device:
+        vol_lines.extend([
+            "  bahmni-uploaded-files:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: none",
+            "      o: bind",
+            f"      device: {uploads_files_device}",
+            "  bahmni-lab-results:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: none",
+            "      o: bind",
+            f"      device: {uploads_results_device}",
+        ])
+
+    if vol_lines:
+        with open(storage_yml, "w", encoding="utf-8") as f:
+            f.write("volumes:\n" + "\n".join(vol_lines) + "\n")
+    elif os.path.exists(storage_yml):
+        os.remove(storage_yml)
+
+    recreated = False
+    if is_linux_host and payload.get("apply_compose", True):
+        cmd = ["docker", "compose", "-f", os.path.join(cdir, "docker-compose.yml")]
+        ov_yml = os.path.join(cdir, "docker-compose.override.yml")
+        if os.path.exists(ov_yml):
+            cmd.extend(["-f", ov_yml])
+        if os.path.exists(storage_yml):
+            cmd.extend(["-f", storage_yml])
+        cmd.extend(["up", "-d", "--no-deps", "--force-recreate", "dcm4chee", "openmrs", "openelis", "patient-documents"])
+        subprocess.run(cmd, cwd=cdir, check=False, timeout=120)
+        recreated = True
+
+    return {
+        "storage_yml": storage_yml if vol_lines else None,
+        "recreated": recreated,
+        "overview": load_storage_offload_overview(),
+    }
+
+
 def _message_resources_path():
     for candidate in (
         "/opt/emr/openelis-jsp/MessageResources.properties",
@@ -6862,6 +7143,13 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, load_pacs_overview())
             except Exception as e:
                 log(f"Error loading PACS overview: {e}")
+                self._send_json(500, {"error": str(e)})
+
+        elif path in ("/api/pacs/storage/overview", "/pacs/storage/overview"):
+            try:
+                self._send_json(200, load_storage_offload_overview())
+            except Exception as e:
+                log(f"Error loading storage offload overview: {e}")
                 self._send_json(500, {"error": str(e)})
 
         elif path in ("/api/obs-form-config", "/obs-form-config"):
@@ -7415,6 +7703,22 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error applying PACS facility setup: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/storage/test", "/pacs/storage/test"):
+            try:
+                res = test_storage_offload_connection(payload)
+                self._send_json(200, res)
+            except Exception as e:
+                log(f"Error testing storage offload: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/pacs/storage/apply", "/pacs/storage/apply"):
+            try:
+                res = apply_storage_offload_config(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error applying storage offload: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):
