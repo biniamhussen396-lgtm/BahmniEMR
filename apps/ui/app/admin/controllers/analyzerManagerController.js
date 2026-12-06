@@ -14,6 +14,8 @@ angular.module('bahmni.admin')
             $scope.errorBanner = '';
             $scope.listeners = [];
             $scope.analyzers = [];
+            $scope.editingAnalyzer = null;
+            $scope.savingAnalyzer = false;
             $scope.selectedLogId = '';
             $scope.systemdAvailable = false;
 
@@ -208,6 +210,46 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     $scope.savingId = '';
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to delete listener.';
+                });
+            };
+
+            $scope.startAddAnalyzer = function () {
+                $scope.editingAnalyzer = {
+                    id: '',
+                    name: '',
+                    machine_id: '',
+                    description: '',
+                    analyzer_type: '',
+                    location: '',
+                    is_active: true
+                };
+            };
+
+            $scope.startEditAnalyzer = function (analyzer) {
+                $scope.editingAnalyzer = angular.copy(analyzer);
+            };
+
+            $scope.cancelEditAnalyzer = function () {
+                $scope.editingAnalyzer = null;
+            };
+
+            $scope.saveAnalyzer = function () {
+                if (!$scope.editingAnalyzer) {
+                    return;
+                }
+                $scope.savingAnalyzer = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/analyzer-listeners/analyzer/save', $scope.editingAnalyzer).then(function (resp) {
+                    $scope.savingAnalyzer = false;
+                    if (resp.data && resp.data.overview) {
+                        applyOverview(resp.data.overview);
+                    }
+                    $scope.savedBanner = 'Saved OpenELIS analyzer "' + $scope.editingAnalyzer.name + '".';
+                    $scope.editingAnalyzer = null;
+                }, function (err) {
+                    $scope.savingAnalyzer = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to save OpenELIS analyzer.';
                 });
             };
 

@@ -5869,7 +5869,7 @@ def _query_openelis_analyzers():
             [
                 "docker", "exec", "bahmni-standard-openelisdb-1",
                 "psql", "-U", "clinlims", "-d", "clinlims", "-t", "-A", "-F", "|",
-                "-c", "SELECT id, name, COALESCE(description, ''), is_active FROM analyzer ORDER BY id;"
+                "-c", "SELECT id, name, COALESCE(description, ''), is_active, COALESCE(machine_id, ''), COALESCE(analyzer_type, ''), COALESCE(location, '') FROM analyzer ORDER BY id;"
             ],
             capture_output=True, text=True, timeout=10
         )
@@ -5878,16 +5878,65 @@ def _query_openelis_analyzers():
         analyzers = []
         for line in res.stdout.splitlines():
             parts = line.split("|")
-            if len(parts) >= 4:
+            if len(parts) >= 7:
                 analyzers.append({
                     "id": parts[0].strip(),
                     "name": parts[1].strip(),
                     "description": parts[2].strip(),
                     "is_active": parts[3].strip().lower() in ("t", "true", "1", "y"),
+                    "machine_id": parts[4].strip(),
+                    "analyzer_type": parts[5].strip(),
+                    "location": parts[6].strip(),
                 })
         return analyzers
     except Exception:
         return []
+
+
+def _sql_str(val, max_len):
+    s = str(val or "").strip()[:max_len].replace("'", "''")
+    return f"'{s}'" if s else "NULL"
+
+
+def save_openelis_analyzer(payload):
+    name = str(payload.get("name") or "").strip()
+    if not name:
+        raise ValueError("Analyzer name is required")
+    if len(name) > 20:
+        raise ValueError("Analyzer name must be 20 characters or less")
+
+    name_sql = _sql_str(name, 20)
+    machine_id_sql = _sql_str(payload.get("machine_id"), 20)
+    desc_sql = _sql_str(payload.get("description"), 60)
+    type_sql = _sql_str(payload.get("analyzer_type"), 30)
+    loc_sql = _sql_str(payload.get("location"), 60)
+    is_active_sql = "TRUE" if payload.get("is_active", True) else "FALSE"
+
+    aid = str(payload.get("id") or "").strip()
+    if aid:
+        aid_int = int(aid)
+        sql = (
+            f"UPDATE analyzer SET name = {name_sql}, machine_id = {machine_id_sql}, "
+            f"description = {desc_sql}, analyzer_type = {type_sql}, location = {loc_sql}, "
+            f"is_active = {is_active_sql}, lastupdated = NOW() WHERE id = {aid_int};"
+        )
+    else:
+        sql = (
+            f"INSERT INTO analyzer (id, name, machine_id, description, analyzer_type, location, is_active, lastupdated) "
+            f"VALUES (COALESCE((SELECT MAX(id) + 1 FROM analyzer), 1), {name_sql}, {machine_id_sql}, "
+            f"{desc_sql}, {type_sql}, {loc_sql}, {is_active_sql}, NOW());"
+        )
+
+    res = subprocess.run(
+        [
+            "docker", "exec", "bahmni-standard-openelisdb-1",
+            "psql", "-U", "clinlims", "-d", "clinlims", "-v", "ON_ERROR_STOP=1", "-c", sql
+        ],
+        capture_output=True, text=True, timeout=10
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or res.stdout.strip() or "Failed to save analyzer")
+    return {"overview": load_analyzer_listeners_overview()}
 
 
 def _write_listener_ini(cfg_path, mode, data):
@@ -6732,6 +6781,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error deleting analyzer listener: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/analyzer/save", "/analyzer-listeners/analyzer/save"):
+            try:
+                res = save_openelis_analyzer(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving OpenELIS analyzer: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):
