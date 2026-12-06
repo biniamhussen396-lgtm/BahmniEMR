@@ -1,0 +1,324 @@
+<div class="registration-manager-page" style="padding: 24px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f8fafc; min-height: 100vh; color: #1e293b;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="background: #0284c7; color: white; width: 42px; height: 42px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px;">
+        <i class="fa fa-id-card"></i>
+      </span>
+      <div>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Registration Page Fields &amp; Logic Manager</h2>
+        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Manage patient attributes, mandatory/hidden fields, conditional skip logic, regex validations, and name/address rules.</p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary" ng-click="saveAll()" ng-disabled="saving || loading"
+              style="background: #0284c7; border-color: #0369a1; color: white; border-radius: 6px; padding: 8px 16px; font-weight: 600;">
+        <i class="fa fa-save"></i> {{ saving ? 'Saving...' : 'Save All Changes' }}
+      </button>
+      <button type="button" class="btn btn-default" ng-click="loadOverview()" ng-disabled="loading"
+              style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Reload
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div ng-if="savedBanner" class="alert alert-success" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-check-circle" style="color: #059669; margin-right: 6px;"></i> {{ savedBanner }}</span>
+    <button type="button" ng-click="savedBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #065f46;">&times;</button>
+  </div>
+  <div ng-if="errorBanner" class="alert alert-danger" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
+    <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+
+  <!-- Sub-Tabs -->
+  <div style="display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 8px; width: fit-content; margin-bottom: 20px; flex-wrap: wrap;">
+    <button type="button" ng-click="activeTab = 'attributes'"
+            ng-style="activeTab === 'attributes' ? {'background': 'white', 'color': '#0f172a'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-list"></i> Patient Attributes &amp; Sections ({{ attributeRows.length }})
+    </button>
+    <button type="button" ng-click="activeTab = 'rules'"
+            ng-style="activeTab === 'rules' ? {'background': 'white', 'color': '#0f172a'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-code-fork"></i> Conditional / Skip Logic ({{ (config.filterPersonAttributes.logics || []).length }})
+    </button>
+    <button type="button" ng-click="activeTab = 'validation'"
+            ng-style="activeTab === 'validation' ? {'background': 'white', 'color': '#0f172a'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-check-square-o"></i> Field Validation ({{ validationRows.length }})
+    </button>
+    <button type="button" ng-click="activeTab = 'general'"
+            ng-style="activeTab === 'general' ? {'background': 'white', 'color': '#0f172a'} : {'background': 'transparent', 'color': '#475569'}"
+            style="border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer;">
+      <i class="fa fa-sliders"></i> General, Name &amp; Address
+    </button>
+  </div>
+
+  <!-- TAB 1: Person Attributes & Sections -->
+  <div ng-show="activeTab === 'attributes'">
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <input type="text" class="form-control" ng-model="attrSearch" placeholder="Filter attributes by name or format..."
+                 style="width: 280px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+          <label style="font-size: 12px; font-weight: 600; color: #475569; margin: 0; cursor: pointer;">
+            <input type="checkbox" ng-model="showRetired" /> Show retired attributes
+          </label>
+        </div>
+        <span style="font-size: 12px; color: #64748b;">Toggle flags below and click <strong>Save All Changes</strong>.</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="table" style="width: 100%; font-size: 12px; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #475569;">
+              <th style="padding: 7px 8px;">Attribute / Field</th>
+              <th style="padding: 7px 6px; text-align: center;">Hidden</th>
+              <th style="padding: 7px 6px; text-align: center;">Mandatory</th>
+              <th style="padding: 7px 6px; text-align: center;">Cond. Mand.</th>
+              <th style="padding: 7px 6px; text-align: center;">AutoComplete</th>
+              <th style="padding: 7px 6px; text-align: center;">Hide &lt; 5y</th>
+              <th style="padding: 7px 6px; text-align: center;">Hide 5-10y</th>
+              <th style="padding: 7px 6px; text-align: center;">ANC</th>
+              <th style="padding: 7px 6px; text-align: center;">FP</th>
+              <th style="padding: 7px 8px;">Default Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="r in filteredAttributeRows() track by r.name" style="border-bottom: 1px solid #f1f5f9;">
+              <td style="padding: 6px 8px;">
+                <strong style="color: #0f172a;">{{ r.name }}</strong>
+                <div style="font-size: 11px; color: #94a3b8;">{{ r.format }} <span ng-if="r.retired" style="color: #dc2626;">(retired)</span></div>
+              </td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.hidden" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.mandatory" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.condMandatory" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.autoComplete" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.notBelow5" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.not5to10" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.ancOnly" /></td>
+              <td style="padding: 6px; text-align: center;"><input type="checkbox" ng-model="r.fpOnly" /></td>
+              <td style="padding: 6px 8px;">
+                <input type="text" ng-model="r.defaultValue" placeholder="-" style="width: 120px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Custom Patient Information Sections -->
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Patient Information Sections (<code>patientInformation</code>)</h3>
+        <button type="button" class="btn btn-xs" ng-click="showAddSection = !showAddSection"
+                style="background: #0284c7; color: white; border: none; border-radius: 4px; padding: 5px 10px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add Section
+        </button>
+      </div>
+
+      <div ng-if="showAddSection" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+        <div style="display: grid; grid-template-columns: 180px 220px 1fr auto; gap: 8px; align-items: end;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Section Key</label>
+            <input type="text" ng-model="newSection.key" placeholder="e.g. emergencyContact" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Title</label>
+            <input type="text" ng-model="newSection.title" placeholder="Emergency Contact" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Attributes (comma-separated)</label>
+            <input type="text" ng-model="newSection.attributesText" placeholder="Primary Contact person Name, Primary Contact Phone Number" style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <button type="button" ng-click="addSection()" style="background: #0284c7; color: white; border: none; border-radius: 4px; padding: 6px 12px; font-weight: 600;">Add</button>
+        </div>
+      </div>
+
+      <div ng-repeat="sk in sectionKeys track by sk" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 180px 220px 1fr auto; gap: 10px; align-items: center;">
+        <div><code>{{ sk }}</code></div>
+        <input type="text" ng-model="config.patientInformation[sk].title" placeholder="Section Title" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        <input type="text" ng-value="getSectionAttrText(sk)" ng-blur="setSectionAttrText(sk, $event.target.value)" placeholder="Comma-separated attribute names" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        <button type="button" ng-click="deleteSection(sk)" style="background: none; border: 1px solid #fecaca; color: #b91c1c; border-radius: 4px; padding: 4px 8px;"><i class="fa fa-trash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Conditional / Skip Logic Rules -->
+  <div ng-show="activeTab === 'rules'">
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Conditional Person Attribute Rules (<code>filterPersonAttributes.logics</code>)</h3>
+          <div style="font-size: 12px; color: #64748b;">Show or hide registration attributes dynamically based on another field's selection (e.g. PaymentMethod &rarr; CreditType).</div>
+        </div>
+        <button type="button" class="btn btn-primary" ng-click="startAddRule()"
+                style="background: #7c3aed; border-color: #6d28d9; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add Rule
+        </button>
+      </div>
+
+      <div ng-if="editingRule" style="background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Trigger Attribute</label>
+            <input type="text" ng-model="editingRule.trigger" placeholder="e.g. PaymentMethod" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Trigger Values (comma-separated)</label>
+            <input type="text" ng-model="editingRule.valuesText" placeholder="e.g. Credit, Free" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Action</label>
+            <select ng-model="editingRule.action" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+              <option value="show">show</option>
+              <option value="hide">hide</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Dependent Attribute</label>
+            <input type="text" ng-model="editingRule.dependent" placeholder="e.g. CreditType" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Default Trigger Values (optional)</label>
+            <input type="text" ng-model="editingRule.defaultTriggerText" placeholder="e.g. Cash, Free" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Default Value when hidden</label>
+            <input type="text" ng-model="editingRule.defaultValText" placeholder="e.g. N/A" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditRule()" style="padding: 5px 12px; border-radius: 4px;">Cancel</button>
+          <button type="button" class="btn btn-primary btn-xs" ng-click="saveRule()" style="background: #7c3aed; border-color: #6d28d9; color: white; padding: 5px 14px; border-radius: 4px; font-weight: 600;">Save Rule</button>
+        </div>
+      </div>
+
+      <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+            <th style="padding: 6px 8px;">Trigger</th>
+            <th style="padding: 6px 8px;">Values</th>
+            <th style="padding: 6px 8px;">Action</th>
+            <th style="padding: 6px 8px;">Dependent</th>
+            <th style="padding: 6px 8px;">Default Value</th>
+            <th style="padding: 6px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="rule in config.filterPersonAttributes.logics track by $index" style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 6px 8px; font-weight: 600;">{{ rule.trigger }}</td>
+            <td style="padding: 6px 8px;"><code>{{ (rule.values || []).join(', ') }}</code></td>
+            <td style="padding: 6px 8px;"><strong>{{ rule.action }}</strong></td>
+            <td style="padding: 6px 8px; font-weight: 600;">{{ rule.dependent }}</td>
+            <td style="padding: 6px 8px; color: #64748b;">{{ rule.defaultValue ? rule.defaultValue.value : '-' }}</td>
+            <td style="padding: 6px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-default btn-xs" ng-click="startEditRule(rule, $index)" style="border-radius: 4px; padding: 2px 8px;"><i class="fa fa-pencil"></i></button>
+              <button type="button" class="btn btn-default btn-xs" ng-click="deleteRule($index)" style="border-radius: 4px; padding: 2px 8px; color: #b91c1c;"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: Field Validation -->
+  <div ng-show="activeTab === 'validation'">
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Field Validation Patterns (<code>fieldValidation</code>)</h3>
+          <div style="font-size: 12px; color: #64748b;">Regex patterns and error messages enforced on Registration fields.</div>
+        </div>
+        <button type="button" class="btn btn-primary" ng-click="startAddValidation()"
+                style="background: #0284c7; border-color: #0369a1; color: white; border-radius: 6px; padding: 7px 14px; font-weight: 600;">
+          <i class="fa fa-plus"></i> Add Validation
+        </button>
+      </div>
+
+      <div ng-if="editingValidation" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+        <div style="display: grid; grid-template-columns: 200px 220px 1fr auto; gap: 10px; align-items: end;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Field Name</label>
+            <input type="text" ng-model="editingValidation.field" placeholder="e.g. PhoneNumber" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Regex Pattern</label>
+            <input type="text" ng-model="editingValidation.pattern" placeholder="[0-9]{10,10}" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600;">Error Message</label>
+            <input type="text" ng-model="editingValidation.errorMessage" placeholder="Should be 10 digits" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditValidation()" style="padding: 6px 10px; border-radius: 4px;">Cancel</button>
+            <button type="button" class="btn btn-primary btn-xs" ng-click="saveValidation()" style="background: #0284c7; border-color: #0369a1; color: white; padding: 6px 14px; border-radius: 4px; font-weight: 600;">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+            <th style="padding: 6px 8px;">Field</th>
+            <th style="padding: 6px 8px;">Pattern</th>
+            <th style="padding: 6px 8px;">Error Message</th>
+            <th style="padding: 6px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="v in validationRows track by v.field" style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 6px 8px; font-weight: 600;">{{ v.field }}</td>
+            <td style="padding: 6px 8px;"><code>{{ v.pattern }}</code></td>
+            <td style="padding: 6px 8px; color: #64748b;">{{ v.errorMessage }}</td>
+            <td style="padding: 6px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-default btn-xs" ng-click="startEditValidation(v)" style="border-radius: 4px; padding: 2px 8px;"><i class="fa fa-pencil"></i></button>
+              <button type="button" class="btn btn-default btn-xs" ng-click="deleteValidation(v.field)" style="border-radius: 4px; padding: 2px 8px; color: #b91c1c;"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: General, Name & Address -->
+  <div ng-show="activeTab === 'general'">
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px;">
+      <h3 style="margin: 0 0 14px 0; font-size: 16px; font-weight: 700; color: #0f172a;">General, Name, Visit &amp; Address Settings</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Default Visit Type</label>
+          <select class="form-control" ng-model="config.general.defaultVisitType" style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <option ng-repeat="vt in visitTypes track by vt.id" value="{{ vt.name }}">{{ vt.name }}</option>
+            <option value="OPD">OPD</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Address Strict Autocomplete Level</label>
+          <input type="text" class="form-control" ng-model="config.addressHierarchy.strictAutocompleteFromLevel" placeholder="Leave blank for any level"
+                 style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; font-size: 13px;">
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.showMiddleName" /> Show Middle Name</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.showLastName" /> Show Last Name</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.isLastNameMandatory" /> Last Name Mandatory</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.showBirthTime" /> Show Birth Time</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.showSaveConfirmDialog" /> Show Save Confirm Dialog</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.showCasteSameAsLastNameCheckbox" /> Caste Same As Last Name</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.general.searchByPatientIdentifier" /> Search By Patient Identifier</label>
+        <label style="cursor: pointer;"><input type="checkbox" ng-model="config.addressHierarchy.showAddressFieldsTopDown" /> Address Fields Top-Down</label>
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Female-Only Visit Types (comma-separated)</label>
+        <textarea rows="3" class="form-control" ng-model="femaleOnlyVisitText" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+      </div>
+    </div>
+  </div>
+</div>

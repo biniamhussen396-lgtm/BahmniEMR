@@ -262,5 +262,16 @@
         "icon": "fa-desktop",
         "order": 22,
         "requiredPrivilege": "app:admin:pacsManager"
+    },
+    "registrationManager": {
+        "id": "bahmni.admin.registrationManager",
+        "extensionPointId": "org.bahmni.admin.dashboard",
+        "type": "link",
+        "extensionParams": {},
+        "label": "Registration Page & Fields",
+        "url": "#/registrationManager",
+        "icon": "fa-id-card",
+        "order": 23,
+        "requiredPrivilege": "app:admin:registrationManager"
     }
 }

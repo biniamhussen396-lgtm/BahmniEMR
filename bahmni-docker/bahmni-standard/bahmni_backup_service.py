@@ -325,20 +325,24 @@ def ensure_restore_privilege():
             "('app:admin:restore', 'Bahmni Admin: Privilege to restore system backups and access restore operations', UUID()), "
             "('app:admin:deleteBackup', 'Bahmni Admin: Privilege to delete backup archives', UUID()), "
             "('app:admin:analyzerManager', 'Bahmni Admin: Access Analyzer Listeners & Mapping App', UUID()), "
-            "('app:admin:pacsManager', 'Bahmni Admin: Access PACS Configuration Manager', UUID()); "
+            "('app:admin:pacsManager', 'Bahmni Admin: Access PACS Configuration Manager', UUID()), "
+            "('app:admin:registrationManager', 'Bahmni Admin: Access Registration Page & Fields Manager', UUID()); "
             "INSERT IGNORE INTO role_privilege (role, privilege) VALUES "
             "('SuperAdmin', 'app:admin:restore'), "
             "('SuperAdmin', 'app:admin:deleteBackup'), "
             "('SuperAdmin', 'app:admin:analyzerManager'), "
             "('SuperAdmin', 'app:admin:pacsManager'), "
+            "('SuperAdmin', 'app:admin:registrationManager'), "
             "('System Developer', 'app:admin:restore'), "
             "('System Developer', 'app:admin:deleteBackup'), "
             "('System Developer', 'app:admin:analyzerManager'), "
             "('System Developer', 'app:admin:pacsManager'), "
+            "('System Developer', 'app:admin:registrationManager'), "
             "('Privilege Level: Full', 'app:admin:restore'), "
             "('Privilege Level: Full', 'app:admin:deleteBackup'), "
             "('Privilege Level: Full', 'app:admin:analyzerManager'), "
-            "('Privilege Level: Full', 'app:admin:pacsManager');"
+            "('Privilege Level: Full', 'app:admin:pacsManager'), "
+            "('Privilege Level: Full', 'app:admin:registrationManager');"
         )
         res = subprocess.run(
             f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" openmrs -e "{sql}"',
@@ -6711,6 +6715,123 @@ def apply_storage_offload_config(payload):
     }
 
 
+def _reg_app_json_path():
+    return os.path.join(CONFIG_DIR, "openmrs", "apps", "registration", "app.json")
+
+
+def load_registration_manager_overview():
+    path = _reg_app_json_path()
+    with open(path, "r", encoding="utf-8") as f:
+        app_json = json.load(f)
+    cfg = app_json.get("config") or {}
+
+    omrs = get_container("openmrsdb") or "bahmni-standard-openmrsdb-1"
+    attr_types = []
+    visit_types = []
+    try:
+        res_attr = subprocess.run(
+            f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" -N -B openmrs -e "SELECT person_attribute_type_id, name, IFNULL(format, \'\'), retired FROM person_attribute_type ORDER BY sort_weight, person_attribute_type_id;"',
+            shell=True, capture_output=True, text=True, timeout=10
+        )
+        for line in res_attr.stdout.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 4:
+                attr_types.append({
+                    "id": parts[0].strip(),
+                    "name": parts[1].strip(),
+                    "format": parts[2].strip(),
+                    "retired": parts[3].strip() in ("1", "true", "True"),
+                })
+        res_vt = subprocess.run(
+            f'docker exec -i {omrs} mysql -uroot -p"{MYSQL_PASS}" -N -B openmrs -e "SELECT visit_type_id, name FROM visit_type WHERE retired = 0 ORDER BY name;"',
+            shell=True, capture_output=True, text=True, timeout=10
+        )
+        for line in res_vt.stdout.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 2:
+                visit_types.append({"id": parts[0].strip(), "name": parts[1].strip()})
+    except Exception as e:
+        log(f"Warning loading OpenMRS registration metadata: {e}")
+
+    reg_data = {
+        "patientInformation": cfg.get("patientInformation") or {"hidden": {"attributes": []}, "defaults": {}},
+        "mandatoryPersonAttributes": cfg.get("mandatoryPersonAttributes") or [],
+        "ConditionallyMandatoryPersonAttributes": cfg.get("ConditionallyMandatoryPersonAttributes") or [],
+        "autoCompleteFields": cfg.get("autoCompleteFields") or [],
+        "fieldValidation": cfg.get("fieldValidation") or {},
+        "filterPersonAttributes": cfg.get("filterPersonAttributes") or {"logics": []},
+        "femaleOnlyVisitType": cfg.get("femaleOnlyVisitType") or [],
+        "ancSpecificAttributes": cfg.get("ancSpecificAttributes") or [],
+        "fpSpecificAttributes": cfg.get("fpSpecificAttributes") or [],
+        "attributesNotForAgeBetween10And5": cfg.get("attributesNotForAgeBetween10And5") or [],
+        "attributesNotForAgeBelow5": cfg.get("attributesNotForAgeBelow5") or [],
+        "addressHierarchy": cfg.get("addressHierarchy") or {"showAddressFieldsTopDown": True, "strictAutocompleteFromLevel": ""},
+        "general": {
+            "defaultVisitType": cfg.get("defaultVisitType", "OPD"),
+            "showMiddleName": bool(cfg.get("showMiddleName", True)),
+            "showLastName": bool(cfg.get("showLastName", True)),
+            "isLastNameMandatory": bool(cfg.get("isLastNameMandatory", True)),
+            "showBirthTime": bool(cfg.get("showBirthTime", True)),
+            "showSaveConfirmDialog": bool(cfg.get("showSaveConfirmDialog", False)),
+            "showCasteSameAsLastNameCheckbox": bool(cfg.get("showCasteSameAsLastNameCheckbox", False)),
+            "searchByPatientIdentifier": bool((cfg.get("patientSearch") or {}).get("searchByPatientIdentifier", True)),
+        },
+    }
+
+    return {
+        "config": reg_data,
+        "attribute_types": attr_types,
+        "visit_types": visit_types,
+    }
+
+
+def save_registration_manager_config(payload):
+    path = _reg_app_json_path()
+    with open(path, "r", encoding="utf-8") as f:
+        app_json = json.load(f)
+    cfg = app_json.setdefault("config", {})
+    incoming = payload.get("config") or {}
+
+    for key in (
+        "patientInformation",
+        "mandatoryPersonAttributes",
+        "ConditionallyMandatoryPersonAttributes",
+        "autoCompleteFields",
+        "fieldValidation",
+        "filterPersonAttributes",
+        "femaleOnlyVisitType",
+        "ancSpecificAttributes",
+        "fpSpecificAttributes",
+        "attributesNotForAgeBetween10And5",
+        "attributesNotForAgeBelow5",
+        "addressHierarchy",
+    ):
+        if key in incoming:
+            cfg[key] = incoming[key]
+
+    gen = incoming.get("general") or {}
+    for gkey in (
+        "defaultVisitType",
+        "showMiddleName",
+        "showLastName",
+        "isLastNameMandatory",
+        "showBirthTime",
+        "showSaveConfirmDialog",
+        "showCasteSameAsLastNameCheckbox",
+    ):
+        if gkey in gen:
+            cfg[gkey] = gen[gkey]
+
+    if "searchByPatientIdentifier" in gen:
+        ps = cfg.setdefault("patientSearch", {})
+        ps["searchByPatientIdentifier"] = bool(gen["searchByPatientIdentifier"])
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(app_json, f, indent=4, ensure_ascii=False)
+
+    return {"overview": load_registration_manager_overview()}
+
+
 def _message_resources_path():
     for candidate in (
         "/opt/emr/openelis-jsp/MessageResources.properties",
@@ -7213,6 +7334,13 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, load_storage_offload_overview())
             except Exception as e:
                 log(f"Error loading storage offload overview: {e}")
+                self._send_json(500, {"error": str(e)})
+
+        elif path in ("/api/registration-manager/overview", "/registration-manager/overview"):
+            try:
+                self._send_json(200, load_registration_manager_overview())
+            except Exception as e:
+                log(f"Error loading registration manager overview: {e}")
                 self._send_json(500, {"error": str(e)})
 
         elif path in ("/api/obs-form-config", "/obs-form-config"):
@@ -7782,6 +7910,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error applying storage offload: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/registration-manager/save", "/registration-manager/save"):
+            try:
+                res = save_registration_manager_config(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving registration manager config: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):
