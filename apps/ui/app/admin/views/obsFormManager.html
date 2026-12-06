@@ -288,12 +288,23 @@
                         </button>
                     </div>
 
+                    <!-- Root Drop Zone (Drag out of Section / Canvas to Form Root) -->
+                    <div ng-show="dragState.active"
+                         obs-drop-target="selectedForm.uuid"
+                         style="border: 2px dashed #3182ce; background: #ebf8ff; color: #2b6cb0; border-radius: 8px; padding: 12px; margin-bottom: 12px; text-align: center; font-size: 13px; font-weight: 700;">
+                        <i class="fa fa-level-up"></i> Drop here to move "{{ dragState.node.name }}" OUT of Section / Canvas to Form Root
+                    </div>
+
                     <div ng-repeat="node in formTreeNodes track by (node.uuid + '_' + $index)"
+                         obs-draggable="node"
+                         obs-drop-target="node.isSection ? node.uuid : node.parentUuid"
+                         obs-drop-index="node.isSection ? null : node.index"
                          style="border: 1px solid {{ node.isSection ? '#bee3f8' : '#e2e8f0' }}; border-radius: 8px; margin-bottom: 12px; background: {{ node.isSection ? '#f8fbff' : '#fff' }}; overflow: hidden;">
 
                         <!-- Level 0 Row (Section / Canvas OR Top-level Field) -->
                         <div style="padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: {{ node.isSection ? '#ebf8ff' : '#fff' }};">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <i class="fa fa-bars" title="Drag to reorder or move into/out of a Section (Canvas)" style="cursor: grab; color: #718096; font-size: 13px;"></i>
                                 <span ng-if="node.isGraph" style="background: #6b46c1; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">
                                     <i class="fa fa-line-chart"></i> Time-Series Graph
                                 </span>
@@ -393,9 +404,13 @@
                             </div>
 
                             <div ng-repeat="child in node.members track by (child.uuid + '_' + $index)"
+                                 obs-draggable="child"
+                                 obs-drop-target="child.isSection ? child.uuid : child.parentUuid"
+                                 obs-drop-index="child.isSection ? null : child.index"
                                  style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 9px 12px; margin-bottom: 8px; background: #fff;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                                     <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                        <i class="fa fa-bars" title="Drag to reorder or move out/into another Section" style="cursor: grab; color: #94a3b8; font-size: 12px;"></i>
                                         <span ng-if="child.isSection" style="background: #3182ce; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">
                                             Sub-Section
                                         </span>

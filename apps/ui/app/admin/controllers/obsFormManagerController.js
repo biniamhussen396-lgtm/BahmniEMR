@@ -1063,6 +1063,98 @@ angular.module('admin')
                 });
             };
 
+            $scope.dragState = { active: false, node: null };
+
+            function isDescendantOrSelf(candidateParentUuid, draggedUuid) {
+                if (candidateParentUuid === draggedUuid) return true;
+                var draggedConcept = findConceptInSelectedForm(draggedUuid);
+                if (!draggedConcept) return false;
+                return !!findConceptInSelectedForm(candidateParentUuid, draggedConcept);
+            }
+
+            $scope.onDragStartNode = function (node) {
+                $scope.dragState.active = true;
+                $scope.dragState.node = node;
+            };
+
+            $scope.onDragEndNode = function () {
+                $scope.dragState.active = false;
+                $scope.dragState.node = null;
+            };
+
+            $scope.handleDropNode = function (targetParentUuid, targetIndex) {
+                var dragged = $scope.dragState.node;
+                $scope.dragState.active = false;
+                $scope.dragState.node = null;
+                if (!dragged || !targetParentUuid) return;
+                if (isDescendantOrSelf(targetParentUuid, dragged.uuid)) {
+                    $scope.errorBanner = 'Cannot move a section into itself or its own child.';
+                    return;
+                }
+
+                var sourceParentUuid = dragged.parentUuid;
+                var sourceParent = findConceptInSelectedForm(sourceParentUuid);
+                var targetParent = findConceptInSelectedForm(targetParentUuid);
+                if (!sourceParent || !targetParent) return;
+
+                var srcMembers = (sourceParent.setMembers || []).slice();
+                var srcIdx = -1;
+                for (var i = 0; i < srcMembers.length; i++) {
+                    if (srcMembers[i].uuid === dragged.uuid) {
+                        srcIdx = i;
+                        break;
+                    }
+                }
+                if (srcIdx === -1) return;
+
+                if (sourceParentUuid === targetParentUuid) {
+                    var item = srcMembers.splice(srcIdx, 1)[0];
+                    var insertAt = (typeof targetIndex === 'number' && targetIndex >= 0) ? targetIndex : srcMembers.length;
+                    if (srcIdx < insertAt) insertAt--;
+                    insertAt = Math.max(0, Math.min(insertAt, srcMembers.length));
+                    if (insertAt === srcIdx) return;
+                    srcMembers.splice(insertAt, 0, item);
+                    $scope.saving = true;
+                    $http.post(OPENMRS_BASE + '/concept/' + targetParentUuid, {
+                        set: true,
+                        setMembers: srcMembers.map(function (m) { return m.uuid; })
+                    }).then(function () {
+                        $scope.saving = false;
+                        $scope.selectForm($scope.selectedFormUuid);
+                        showSaved('Reordered "' + dragged.name + '" in OpenMRS.');
+                    }, function (err) {
+                        $scope.saving = false;
+                        $scope.errorBanner = 'Failed to reorder: ' + ((err.data && err.data.error && err.data.error.message) || err.statusText);
+                    });
+                    return;
+                }
+
+                // Cross-parent move (into a Section/Canvas OR out to Form Root)
+                var movedItem = srcMembers.splice(srcIdx, 1)[0];
+                var dstMembers = (targetParent.setMembers || []).filter(function (m) { return m.uuid !== dragged.uuid; });
+                var dstInsertAt = (typeof targetIndex === 'number' && targetIndex >= 0) ? Math.min(targetIndex, dstMembers.length) : dstMembers.length;
+                dstMembers.splice(dstInsertAt, 0, movedItem);
+
+                $scope.saving = true;
+                $http.post(OPENMRS_BASE + '/concept/' + sourceParentUuid, {
+                    set: true,
+                    setMembers: srcMembers.map(function (m) { return m.uuid; })
+                }).then(function () {
+                    return $http.post(OPENMRS_BASE + '/concept/' + targetParentUuid, {
+                        set: true,
+                        setMembers: dstMembers.map(function (m) { return m.uuid; })
+                    });
+                }).then(function () {
+                    $scope.saving = false;
+                    $scope.selectForm($scope.selectedFormUuid);
+                    var targetLabel = (targetParentUuid === $scope.selectedForm.uuid) ? 'Form Root' : getConceptName(targetParent);
+                    showSaved('Moved "' + dragged.name + '" into "' + targetLabel + '".');
+                }, function (err) {
+                    $scope.saving = false;
+                    $scope.errorBanner = 'Failed to move "' + dragged.name + '": ' + ((err.data && err.data.error && err.data.error.message) || err.statusText);
+                });
+            };
+
             $scope.removeMember = function (parentUuid, memberUuid, memberName) {
                 if (!window.confirm('Remove "' + memberName + '" from this form/section? (The concept remains in OpenMRS dictionary.)')) {
                     return;
@@ -2110,4 +2202,58 @@ angular.module('admin')
 
             $scope.loadAll();
         }
-    ]);
+    ])
+    .directive('obsDraggable', function () {
+        return {
+            restrict: 'A',
+            link: function (scope, element, attrs) {
+                element.attr('draggable', 'true');
+                element.on('dragstart', function (e) {
+                    e.stopPropagation();
+                    var node = scope.$eval(attrs.obsDraggable);
+                    if (e.originalEvent && e.originalEvent.dataTransfer) {
+                        e.originalEvent.dataTransfer.effectAllowed = 'move';
+                        e.originalEvent.dataTransfer.setData('text/plain', (node && node.uuid) || '');
+                    }
+                    element.css('opacity', '0.55');
+                    scope.$applyAsync(function () {
+                        scope.onDragStartNode(node);
+                    });
+                });
+                element.on('dragend', function () {
+                    element.css('opacity', '1');
+                    scope.$applyAsync(function () {
+                        scope.onDragEndNode();
+                    });
+                });
+            }
+        };
+    })
+    .directive('obsDropTarget', function () {
+        return {
+            restrict: 'A',
+            link: function (scope, element, attrs) {
+                element.on('dragover', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (e.originalEvent && e.originalEvent.dataTransfer) {
+                        e.originalEvent.dataTransfer.dropEffect = 'move';
+                    }
+                    element.css('outline', '2px dashed #3182ce');
+                });
+                element.on('dragleave', function () {
+                    element.css('outline', '');
+                });
+                element.on('drop', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    element.css('outline', '');
+                    var targetParentUuid = scope.$eval(attrs.obsDropTarget);
+                    var targetIndex = attrs.obsDropIndex ? scope.$eval(attrs.obsDropIndex) : null;
+                    scope.$applyAsync(function () {
+                        scope.handleDropNode(targetParentUuid, targetIndex);
+                    });
+                });
+            }
+        };
+    });
