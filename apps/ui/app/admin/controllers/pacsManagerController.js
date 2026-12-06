@@ -32,8 +32,8 @@ angular.module('bahmni.admin')
             $scope.newMachine = null;
             $scope.storage = {
                 config: {
-                    pacs: { mode: 'local', remote_host: '', share_name: 'pacs-archive', username: '', password: '', mount_point: '/mnt/emr-storage/pacs', custom_path: '', migrate_existing: true },
-                    uploads: { mode: 'local', remote_host: '', share_name: 'emr-uploads', username: '', password: '', mount_point: '/mnt/emr-storage/uploads', custom_path: '', migrate_existing: true }
+                    pacs: { mode: 'local', remote_host: '', share_name: 'pacs-archive', username: '', password: '', mount_point: '/mnt/emr-storage/pacs', custom_path: '', migrate_existing: true, free_server_space: false },
+                    uploads: { mode: 'local', remote_host: '', share_name: 'emr-uploads', username: '', password: '', mount_point: '/mnt/emr-storage/uploads', custom_path: '', migrate_existing: true, free_server_space: false }
                 },
                 disk: {},
                 volumes: [],

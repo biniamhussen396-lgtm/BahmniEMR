@@ -370,8 +370,14 @@
       <div>
         <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">Store PACS &amp; Uploaded Files on Another PC (Save Server Disk)</h3>
         <div style="font-size: 12px; color: #64748b;">
-          Redirect <code>dcm4chee-archive</code> (PACS images) and <code>bahmni-uploaded-files</code> / <code>bahmni-lab-results</code> to a shared folder on another PC (SMB/NFS) or external drive.
+          Optional: mount <code>dcm4chee-archive</code> (PACS images) and <code>bahmni-uploaded-files</code> / <code>bahmni-lab-results</code> directly from another PC (SMB/NFS) so the server reads/writes over the network without storing files locally.
           <span ng-if="storage.disk.free_gb"> &middot; Server Disk Free: <strong>{{ storage.disk.free_gb }} GB</strong> / {{ storage.disk.total_gb }} GB</span>
+        </div>
+        <div ng-if="storage.volumes.length" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 11px;">
+          <span ng-repeat="v in storage.volumes track by v.name" style="background: #f1f5f9; padding: 2px 8px; border-radius: 4px; color: #334155;">
+            <code>{{ v.name }}</code>: <strong>{{ v.size_human || 'n/a' }}</strong>
+            <span ng-if="v.options && v.options.type"> ({{ v.options.type }})</span>
+          </span>
         </div>
       </div>
       <button type="button" class="btn btn-primary" ng-click="applyStorageOffload()" ng-disabled="applyingStorage"
@@ -433,9 +439,14 @@
                  style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
         </div>
 
-        <label ng-if="storage.config.pacs.mode !== 'local'" style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;">
-          <input type="checkbox" ng-model="storage.config.pacs.migrate_existing" /> Copy existing PACS files to new location
-        </label>
+        <div ng-if="storage.config.pacs.mode !== 'local'" style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; margin: 0;">
+            <input type="checkbox" ng-model="storage.config.pacs.migrate_existing" /> Copy existing PACS files to remote PC
+          </label>
+          <label style="font-size: 12px; font-weight: 600; color: #b45309; cursor: pointer; margin: 0;">
+            <input type="checkbox" ng-model="storage.config.pacs.free_server_space" /> Optional: Delete local server copy after transfer (frees server disk)
+          </label>
+        </div>
       </div>
 
       <!-- Uploaded Files Offload -->
@@ -490,9 +501,14 @@
                  style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
         </div>
 
-        <label ng-if="storage.config.uploads.mode !== 'local'" style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;">
-          <input type="checkbox" ng-model="storage.config.uploads.migrate_existing" /> Copy existing uploaded files to new location
-        </label>
+        <div ng-if="storage.config.uploads.mode !== 'local'" style="display: flex; flex-direction: column; gap: 4px;">
+          <label style="font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; margin: 0;">
+            <input type="checkbox" ng-model="storage.config.uploads.migrate_existing" /> Copy existing uploaded files to remote PC
+          </label>
+          <label style="font-size: 12px; font-weight: 600; color: #b45309; cursor: pointer; margin: 0;">
+            <input type="checkbox" ng-model="storage.config.uploads.free_server_space" /> Optional: Delete local server copy after transfer (frees server disk)
+          </label>
+        </div>
       </div>
     </div>
   </div>

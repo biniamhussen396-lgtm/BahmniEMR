@@ -6388,6 +6388,7 @@ def _default_storage_config():
             "mount_point": "/mnt/emr-storage/pacs",
             "custom_path": "",
             "migrate_existing": True,
+            "free_server_space": False,
         },
         "uploads": {
             "mode": "local",
@@ -6398,6 +6399,7 @@ def _default_storage_config():
             "mount_point": "/mnt/emr-storage/uploads",
             "custom_path": "",
             "migrate_existing": True,
+            "free_server_space": False,
         },
     }
 
@@ -6430,9 +6432,16 @@ def _inspect_docker_volume(vol_name):
             return {"name": vol_name, "mountpoint": "", "driver": "unknown", "options": {}}
         data = json.loads(res.stdout)
         v = data[0] if isinstance(data, list) and data else {}
+        mp = v.get("Mountpoint", "")
+        size_human = ""
+        if mp and os.path.isdir(mp):
+            du_res = subprocess.run(["du", "-sh", mp], capture_output=True, text=True, timeout=15)
+            if du_res.returncode == 0 and du_res.stdout.strip():
+                size_human = du_res.stdout.split()[0]
         return {
             "name": v.get("Name", vol_name),
-            "mountpoint": v.get("Mountpoint", ""),
+            "mountpoint": mp,
+            "size_human": size_human,
             "driver": v.get("Driver", "local"),
             "options": v.get("Options") or {},
         }
@@ -6489,6 +6498,11 @@ def _mount_remote_share(target_cfg, mount_point):
     subprocess.run(["umount", "-l", mount_point], capture_output=True, timeout=10)
 
     if mode == "smb":
+        if not shutil.which("mount.cifs"):
+            subprocess.run(["apt-get", "update"], capture_output=True, timeout=60)
+            subprocess.run(["apt-get", "install", "-y", "cifs-utils"], capture_output=True, timeout=120)
+            if not shutil.which("mount.cifs"):
+                raise RuntimeError("cifs-utils (mount.cifs) is not installed on the server. Install it with: sudo apt-get install -y cifs-utils")
         unc = f"//{host}/{share.lstrip('/')}"
         user = (target_cfg.get("username") or "guest").strip()
         pwd = target_cfg.get("password") or ""
@@ -6497,6 +6511,11 @@ def _mount_remote_share(target_cfg, mount_point):
         if res.returncode != 0:
             raise RuntimeError(f"SMB mount failed ({unc}): {res.stderr.strip() or res.stdout.strip()}")
     elif mode == "nfs":
+        if not shutil.which("mount.nfs"):
+            subprocess.run(["apt-get", "update"], capture_output=True, timeout=60)
+            subprocess.run(["apt-get", "install", "-y", "nfs-common"], capture_output=True, timeout=120)
+            if not shutil.which("mount.nfs"):
+                raise RuntimeError("nfs-common (mount.nfs) is not installed on the server. Install it with: sudo apt-get install -y nfs-common")
         export_path = f"{host}:/{share.lstrip('/')}"
         res = subprocess.run(["mount", "-t", "nfs", export_path, mount_point], capture_output=True, text=True, timeout=20)
         if res.returncode != 0:
@@ -6547,6 +6566,48 @@ def test_storage_offload_connection(payload):
         subprocess.run(["umount", "-l", tmp_mnt], capture_output=True, timeout=10)
 
 
+def _build_remote_volume_yaml(vol_name, target_cfg, subpath=""):
+    mode = target_cfg.get("mode", "local")
+    if mode == "custom":
+        dev = target_cfg.get("custom_path", "").strip()
+        if subpath:
+            dev = os.path.join(dev, subpath)
+        return [
+            f"  {vol_name}:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: none",
+            "      o: bind",
+            f"      device: {dev}",
+        ]
+    host = (target_cfg.get("remote_host") or "").strip()
+    share = (target_cfg.get("share_name") or "").strip().lstrip("/")
+    if mode == "smb":
+        unc = f"//{host}/{share}" + (f"/{subpath}" if subpath else "")
+        user = (target_cfg.get("username") or "guest").strip()
+        pwd = target_cfg.get("password") or ""
+        opts = f"username={user},password={pwd},vers=3.0,rw,file_mode=0777,dir_mode=0777" if pwd else f"addr={host},guest,vers=3.0,rw,file_mode=0777,dir_mode=0777"
+        return [
+            f"  {vol_name}:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: cifs",
+            f'      o: "{opts}"',
+            f'      device: "{unc}"',
+        ]
+    if mode == "nfs":
+        export_path = f":/{share}" + (f"/{subpath}" if subpath else "")
+        return [
+            f"  {vol_name}:",
+            "    driver: local",
+            "    driver_opts:",
+            "      type: nfs",
+            f'      o: "addr={host},rw,nolock,soft"',
+            f'      device: "{export_path}"',
+        ]
+    return []
+
+
 def apply_storage_offload_config(payload):
     raw = _load_storage_config_raw()
     incoming = payload.get("config") or {}
@@ -6563,65 +6624,66 @@ def apply_storage_offload_config(payload):
         json.dump(raw, f, indent=2)
 
     is_linux_host = os.name != "nt" and not os.path.exists("/.dockerenv")
-    pacs_device = None
-    uploads_files_device = None
-    uploads_results_device = None
+    cdir = _compose_dir()
+    services_to_recreate = []
+
+    if is_linux_host and payload.get("apply_compose", True):
+        # Stop affected containers before migrating/switching volume drivers
+        stop_services = []
+        if raw["pacs"]["mode"] != "local":
+            stop_services.append("dcm4chee")
+        if raw["uploads"]["mode"] != "local":
+            stop_services.extend(["openmrs", "openelis", "patient-documents"])
+        if stop_services:
+            subprocess.run(["docker", "compose", "stop"] + stop_services, cwd=cdir, check=False, timeout=60)
 
     if raw["pacs"]["mode"] != "local":
-        mp = raw["pacs"].get("custom_path") if raw["pacs"]["mode"] == "custom" else raw["pacs"].get("mount_point", "/mnt/emr-storage/pacs")
+        services_to_recreate.append("dcm4chee")
         if is_linux_host:
-            pacs_device = _mount_remote_share(raw["pacs"], mp)
-            if raw["pacs"].get("migrate_existing", True):
+            tmp_mnt = "/tmp/emr_migrate_pacs"
+            try:
+                dest_dir = _mount_remote_share(raw["pacs"], tmp_mnt) if raw["pacs"]["mode"] in ("smb", "nfs") else raw["pacs"]["custom_path"].strip()
                 old_vol = _inspect_docker_volume("dcm4chee-archive")
-                if old_vol["mountpoint"] and os.path.isdir(old_vol["mountpoint"]) and old_vol["mountpoint"] != pacs_device:
-                    subprocess.run(["cp", "-an", f"{old_vol['mountpoint']}/.", pacs_device], check=False, timeout=300)
-        else:
-            pacs_device = mp
+                if raw["pacs"].get("migrate_existing", True) and old_vol["mountpoint"] and os.path.isdir(old_vol["mountpoint"]) and old_vol["mountpoint"] != dest_dir:
+                    res = subprocess.run(["cp", "-an", f"{old_vol['mountpoint']}/.", dest_dir], capture_output=True, text=True, timeout=600)
+                    if res.returncode != 0:
+                        raise RuntimeError(f"Failed copying PACS files to remote PC: {res.stderr.strip()}")
+            finally:
+                if raw["pacs"]["mode"] in ("smb", "nfs"):
+                    subprocess.run(["umount", "-l", tmp_mnt], capture_output=True, timeout=10)
+            if raw["pacs"].get("free_server_space", True):
+                subprocess.run(["docker", "volume", "rm", "bahmni-standard_dcm4chee-archive"], check=False, timeout=30)
 
     if raw["uploads"]["mode"] != "local":
-        base_mp = raw["uploads"].get("custom_path") if raw["uploads"]["mode"] == "custom" else raw["uploads"].get("mount_point", "/mnt/emr-storage/uploads")
+        services_to_recreate.extend(["openmrs", "openelis", "patient-documents"])
         if is_linux_host:
-            mounted_base = _mount_remote_share(raw["uploads"], base_mp)
-        else:
-            mounted_base = base_mp
-        uploads_files_device = os.path.join(mounted_base, "uploaded-files")
-        uploads_results_device = os.path.join(mounted_base, "uploaded_results")
-        if is_linux_host:
-            os.makedirs(uploads_files_device, exist_ok=True)
-            os.makedirs(uploads_results_device, exist_ok=True)
-            if raw["uploads"].get("migrate_existing", True):
-                for vname, dest in (("bahmni-uploaded-files", uploads_files_device), ("bahmni-lab-results", uploads_results_device)):
-                    ov = _inspect_docker_volume(vname)
-                    if ov["mountpoint"] and os.path.isdir(ov["mountpoint"]) and ov["mountpoint"] != dest:
-                        subprocess.run(["cp", "-an", f"{ov['mountpoint']}/.", dest], check=False, timeout=300)
+            tmp_mnt = "/tmp/emr_migrate_uploads"
+            try:
+                base_dir = _mount_remote_share(raw["uploads"], tmp_mnt) if raw["uploads"]["mode"] in ("smb", "nfs") else raw["uploads"]["custom_path"].strip()
+                uf_dest = os.path.join(base_dir, "uploaded-files")
+                ur_dest = os.path.join(base_dir, "uploaded_results")
+                os.makedirs(uf_dest, exist_ok=True)
+                os.makedirs(ur_dest, exist_ok=True)
+                if raw["uploads"].get("migrate_existing", True):
+                    for vname, dest in (("bahmni-uploaded-files", uf_dest), ("bahmni-lab-results", ur_dest)):
+                        ov = _inspect_docker_volume(vname)
+                        if ov["mountpoint"] and os.path.isdir(ov["mountpoint"]) and ov["mountpoint"] != dest:
+                            res = subprocess.run(["cp", "-an", f"{ov['mountpoint']}/.", dest], capture_output=True, text=True, timeout=600)
+                            if res.returncode != 0:
+                                raise RuntimeError(f"Failed copying {vname} to remote PC: {res.stderr.strip()}")
+            finally:
+                if raw["uploads"]["mode"] in ("smb", "nfs"):
+                    subprocess.run(["umount", "-l", tmp_mnt], capture_output=True, timeout=10)
+            if raw["uploads"].get("free_server_space", True):
+                subprocess.run(["docker", "volume", "rm", "bahmni-standard_bahmni-uploaded-files", "bahmni-standard_bahmni-lab-results"], check=False, timeout=30)
 
-    cdir = _compose_dir()
     storage_yml = os.path.join(cdir, "docker-compose.storage.yml")
     vol_lines = []
-    if pacs_device:
-        vol_lines.extend([
-            "  dcm4chee-archive:",
-            "    driver: local",
-            "    driver_opts:",
-            "      type: none",
-            "      o: bind",
-            f"      device: {pacs_device}",
-        ])
-    if uploads_files_device and uploads_results_device:
-        vol_lines.extend([
-            "  bahmni-uploaded-files:",
-            "    driver: local",
-            "    driver_opts:",
-            "      type: none",
-            "      o: bind",
-            f"      device: {uploads_files_device}",
-            "  bahmni-lab-results:",
-            "    driver: local",
-            "    driver_opts:",
-            "      type: none",
-            "      o: bind",
-            f"      device: {uploads_results_device}",
-        ])
+    if raw["pacs"]["mode"] != "local":
+        vol_lines.extend(_build_remote_volume_yaml("dcm4chee-archive", raw["pacs"]))
+    if raw["uploads"]["mode"] != "local":
+        vol_lines.extend(_build_remote_volume_yaml("bahmni-uploaded-files", raw["uploads"], "uploaded-files"))
+        vol_lines.extend(_build_remote_volume_yaml("bahmni-lab-results", raw["uploads"], "uploaded_results"))
 
     if vol_lines:
         with open(storage_yml, "w", encoding="utf-8") as f:
@@ -6637,8 +6699,9 @@ def apply_storage_offload_config(payload):
             cmd.extend(["-f", ov_yml])
         if os.path.exists(storage_yml):
             cmd.extend(["-f", storage_yml])
-        cmd.extend(["up", "-d", "--no-deps", "--force-recreate", "dcm4chee", "openmrs", "openelis", "patient-documents"])
-        subprocess.run(cmd, cwd=cdir, check=False, timeout=120)
+        targets = services_to_recreate or ["dcm4chee", "openmrs", "openelis", "patient-documents"]
+        cmd.extend(["up", "-d", "--no-deps", "--force-recreate"] + targets)
+        subprocess.run(cmd, cwd=cdir, check=False, timeout=180)
         recreated = True
 
     return {

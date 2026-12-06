@@ -197,7 +197,7 @@ angular.module('admin')
                 }
             }).state('admin.pacsManager', {
                 url: '/pacsManager',
-                templateUrl: 'views/pacsManager.html?v=1.2',
+                templateUrl: 'views/pacsManager.html?v=1.3',
                 controller: 'PacsManagerController',
                 data: {
                     backLinks: [{label: "Home", state: "admin.dashboard", icon: "fa-home"}]
