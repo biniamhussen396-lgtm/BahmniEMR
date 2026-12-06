@@ -14,8 +14,11 @@ angular.module('bahmni.admin')
             $scope.errorBanner = '';
             $scope.listeners = [];
             $scope.analyzers = [];
+            $scope.dropdownItems = [];
             $scope.editingAnalyzer = null;
             $scope.savingAnalyzer = false;
+            $scope.editingDropdown = null;
+            $scope.savingDropdown = false;
             $scope.selectedLogId = '';
             $scope.systemdAvailable = false;
 
@@ -54,6 +57,7 @@ angular.module('bahmni.admin')
                     return l;
                 });
                 $scope.analyzers = (data && data.analyzers) || [];
+                $scope.dropdownItems = (data && data.dropdown_items) || [];
                 $scope.systemdAvailable = !!(data && data.systemd_available);
                 if ($scope.listeners.length) {
                     var exists = $scope.listeners.some(function (l) { return l.id === $scope.selectedLogId; });
@@ -250,6 +254,47 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     $scope.savingAnalyzer = false;
                     $scope.errorBanner = (err.data && err.data.error) || 'Failed to save OpenELIS analyzer.';
+                });
+            };
+
+            $scope.startAddDropdown = function () {
+                $scope.editingDropdown = {
+                    id: '',
+                    label: '',
+                    element_id: '',
+                    action_url: '/AnalyzerResults.do?type=',
+                    display_key: 'banner.menu.results.',
+                    presentation_order: 10,
+                    restart_openelis: false
+                };
+            };
+
+            $scope.startEditDropdown = function (item) {
+                $scope.editingDropdown = angular.extend({ restart_openelis: false }, angular.copy(item));
+            };
+
+            $scope.cancelEditDropdown = function () {
+                $scope.editingDropdown = null;
+            };
+
+            $scope.saveDropdown = function () {
+                if (!$scope.editingDropdown) {
+                    return;
+                }
+                $scope.savingDropdown = true;
+                $scope.savedBanner = '';
+                $scope.errorBanner = '';
+                $http.post(API_BASE + '/api/analyzer-listeners/dropdown/save', $scope.editingDropdown).then(function (resp) {
+                    $scope.savingDropdown = false;
+                    if (resp.data && resp.data.overview) {
+                        applyOverview(resp.data.overview);
+                    }
+                    $scope.savedBanner = 'Saved OpenELIS dropdown "' + $scope.editingDropdown.label + '"' +
+                        (resp.data && resp.data.restarted_openelis ? ' and restarted OpenELIS.' : '.');
+                    $scope.editingDropdown = null;
+                }, function (err) {
+                    $scope.savingDropdown = false;
+                    $scope.errorBanner = (err.data && err.data.error) || 'Failed to save OpenELIS dropdown item.';
                 });
             };
 

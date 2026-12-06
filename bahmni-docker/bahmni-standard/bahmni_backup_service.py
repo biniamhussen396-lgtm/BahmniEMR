@@ -5978,6 +5978,131 @@ def _write_listener_ini(cfg_path, mode, data):
         cfg.write(f)
 
 
+def _message_resources_path():
+    for candidate in (
+        "/opt/emr/openelis-jsp/MessageResources.properties",
+        os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "openelis-jsp", "MessageResources.properties")),
+    ):
+        if os.path.exists(candidate):
+            return candidate
+    return "/opt/emr/openelis-jsp/MessageResources.properties"
+
+
+def _read_message_resources_map():
+    path = _message_resources_path()
+    props = {}
+    if not os.path.exists(path):
+        return props
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            s = line.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            props[k.strip()] = v.replace("\\:", ":").strip()
+    return props
+
+
+def _set_message_resource_key(key, value):
+    path = _message_resources_path()
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"MessageResources.properties not found at {path}")
+    escaped_val = str(value).strip().replace(":", "\\:")
+    new_line = f"{key}={escaped_val}\n"
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        lines = f.readlines()
+    replaced = False
+    out = []
+    for line in lines:
+        if line.lstrip().startswith(f"{key}="):
+            out.append(new_line)
+            replaced = True
+        else:
+            out.append(line)
+    if not replaced:
+        if out and not out[-1].endswith("\n"):
+            out[-1] += "\n"
+        out.append(new_line)
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(out)
+
+
+def _query_openelis_dropdown_items():
+    props = _read_message_resources_map()
+    try:
+        res = subprocess.run(
+            [
+                "docker", "exec", "bahmni-standard-openelisdb-1",
+                "psql", "-U", "clinlims", "-d", "clinlims", "-t", "-A", "-F", "|",
+                "-c", "SELECT id, COALESCE(presentation_order, 0), element_id, COALESCE(action_url, ''), COALESCE(display_key, '') FROM menu WHERE parent_id = 300 ORDER BY presentation_order, id;"
+            ],
+            capture_output=True, text=True, timeout=10
+        )
+        if res.returncode != 0:
+            return []
+        items = []
+        for line in res.stdout.splitlines():
+            parts = line.split("|")
+            if len(parts) >= 5:
+                dkey = parts[4].strip()
+                items.append({
+                    "id": parts[0].strip(),
+                    "presentation_order": int(float(parts[1].strip() or 0)),
+                    "element_id": parts[2].strip(),
+                    "action_url": parts[3].strip(),
+                    "display_key": dkey,
+                    "label": props.get(dkey, dkey),
+                })
+        return items
+    except Exception:
+        return []
+
+
+def save_openelis_dropdown_item(payload):
+    label = str(payload.get("label") or "").strip()
+    element_id = str(payload.get("element_id") or "").strip()
+    action_url = str(payload.get("action_url") or "").strip()
+    display_key = str(payload.get("display_key") or "").strip()
+    order = int(payload.get("presentation_order") or 10)
+    if not label or not element_id or not action_url or not display_key:
+        raise ValueError("label, element_id, action_url, and display_key are required")
+
+    _set_message_resource_key(display_key, label)
+
+    el_sql = _sql_str(element_id, 40)
+    url_sql = _sql_str(action_url, 120)
+    dkey_sql = _sql_str(display_key, 60)
+    mid = str(payload.get("id") or "").strip()
+    if mid:
+        mid_int = int(mid)
+        sql = (
+            f"UPDATE menu SET presentation_order = {order}, element_id = {el_sql}, "
+            f"action_url = {url_sql}, display_key = {dkey_sql} WHERE id = {mid_int};"
+        )
+    else:
+        sql = (
+            f"INSERT INTO menu (id, parent_id, presentation_order, element_id, action_url, display_key, new_window) "
+            f"VALUES (COALESCE((SELECT MAX(id) + 1 FROM menu), 310), 300, {order}, {el_sql}, {url_sql}, {dkey_sql}, FALSE);"
+        )
+
+    res = subprocess.run(
+        [
+            "docker", "exec", "bahmni-standard-openelisdb-1",
+            "psql", "-U", "clinlims", "-d", "clinlims", "-v", "ON_ERROR_STOP=1", "-c", sql
+        ],
+        capture_output=True, text=True, timeout=10
+    )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or res.stdout.strip() or "Failed to save OpenELIS menu item")
+
+    restarted_openelis = False
+    if payload.get("restart_openelis"):
+        subprocess.run(["docker", "restart", "bahmni-standard-openelis-1"], check=False, timeout=30)
+        restarted_openelis = True
+
+    return {"restarted_openelis": restarted_openelis, "overview": load_analyzer_listeners_overview()}
+
+
 def load_analyzer_listeners_overview():
     defs = _analyzer_listener_defs()
     listeners = []
@@ -6015,6 +6140,7 @@ def load_analyzer_listeners_overview():
     return {
         "listeners": listeners,
         "analyzers": _query_openelis_analyzers(),
+        "dropdown_items": _query_openelis_dropdown_items(),
         "root_dir": _listeners_root_dir(),
         "systemd_available": _has_systemd(),
     }
@@ -6789,6 +6915,14 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, **res})
             except Exception as e:
                 log(f"Error saving OpenELIS analyzer: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/analyzer-listeners/dropdown/save", "/analyzer-listeners/dropdown/save"):
+            try:
+                res = save_openelis_dropdown_item(payload)
+                self._send_json(200, {"success": True, **res})
+            except Exception as e:
+                log(f"Error saving OpenELIS dropdown item: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/location-visit-mappings", "/location-visit-mappings"):

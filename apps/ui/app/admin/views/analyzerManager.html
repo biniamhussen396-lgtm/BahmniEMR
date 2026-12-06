@@ -343,4 +343,94 @@
       <pre style="background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 300px; overflow-y: auto; margin: 0; white-space: pre-wrap;">{{ (getSelectedListener().logs || []).join('\n') || 'No log lines available.' }}</pre>
     </div>
   </div>
+
+  <!-- OpenELIS Results -> Analyzer Dropdown Menu -->
+  <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-top: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <div>
+        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">OpenELIS Results &rarr; Analyzer Dropdown</h3>
+        <div style="font-size: 12px; color: #64748b;">Manages <code>clinlims.menu</code> (parent 300) and labels in <code>MessageResources.properties</code>.</div>
+      </div>
+      <button type="button" class="btn btn-xs" ng-click="startAddDropdown()"
+              style="background: #2563eb; color: white; border: none; border-radius: 4px; padding: 5px 12px; font-weight: 600;">
+        <i class="fa fa-plus"></i> Add Dropdown Item
+      </button>
+    </div>
+
+    <div ng-if="editingDropdown" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+      <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">
+        {{ editingDropdown.id ? 'Edit Dropdown Item #' + editingDropdown.id : 'Add Results -> Analyzer Dropdown Item' }}
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Dropdown Label</label>
+          <input type="text" class="form-control" ng-model="editingDropdown.label" placeholder="e.g. Hematology: ZyBio"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Action URL</label>
+          <input type="text" class="form-control" ng-model="editingDropdown.action_url" placeholder="/AnalyzerResults.do?type=advia"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Element ID</label>
+          <input type="text" class="form-control" ng-model="editingDropdown.element_id" placeholder="advia_analyzer_plugin"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Display Key</label>
+          <input type="text" class="form-control" ng-model="editingDropdown.display_key" placeholder="banner.menu.results.advia"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #475569;">Order</label>
+          <input type="number" class="form-control" ng-model="editingDropdown.presentation_order"
+                 style="width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <label style="font-size: 12px; font-weight: 600; color: #334155; margin: 0; cursor: pointer;">
+          <input type="checkbox" ng-model="editingDropdown.restart_openelis" /> Restart OpenELIS container after save (applies label immediately)
+        </label>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn btn-default btn-xs" ng-click="cancelEditDropdown()" style="padding: 5px 12px; border-radius: 4px;">Cancel</button>
+          <button type="button" class="btn btn-primary btn-xs" ng-click="saveDropdown()" ng-disabled="savingDropdown || !editingDropdown.label || !editingDropdown.action_url"
+                  style="background: #2563eb; border-color: #1d4ed8; color: white; padding: 5px 14px; border-radius: 4px; font-weight: 600;">
+            {{ savingDropdown ? 'Saving...' : 'Save Dropdown Item' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <table class="table" style="width: 100%; font-size: 13px; border-collapse: collapse;">
+      <thead>
+        <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+          <th style="padding: 6px 8px;">Order</th>
+          <th style="padding: 6px 8px;">Dropdown Label</th>
+          <th style="padding: 6px 8px;">Action URL</th>
+          <th style="padding: 6px 8px;">Element ID</th>
+          <th style="padding: 6px 8px;">Display Key</th>
+          <th style="padding: 6px 8px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="d in dropdownItems track by d.id" style="border-bottom: 1px solid #f1f5f9;">
+          <td style="padding: 6px 8px;">{{ d.presentation_order }}</td>
+          <td style="padding: 6px 8px; font-weight: 600;">{{ d.label }}</td>
+          <td style="padding: 6px 8px;"><code>{{ d.action_url }}</code></td>
+          <td style="padding: 6px 8px; color: #64748b;">{{ d.element_id }}</td>
+          <td style="padding: 6px 8px; color: #64748b;">{{ d.display_key }}</td>
+          <td style="padding: 6px 8px; text-align: right;">
+            <button type="button" class="btn btn-default btn-xs" ng-click="startEditDropdown(d)"
+                    style="border-radius: 4px; padding: 2px 8px; font-size: 12px;">
+              <i class="fa fa-pencil"></i> Edit
+            </button>
+          </td>
+        </tr>
+        <tr ng-if="!dropdownItems.length">
+          <td colspan="6" style="padding: 10px; color: #94a3b8;">No dropdown items loaded.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>

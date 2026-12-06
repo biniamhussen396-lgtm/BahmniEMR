@@ -803,6 +803,7 @@ services:
       - ../../config:/opt/emr/config:rw
       - ../../apps/ui/app:/opt/emr/app:rw
       - ../../analyzer-listeners:/opt/emr/analyzer-listeners:rw
+      - ../../openelis-jsp:/opt/emr/openelis-jsp:rw
     environment:
       TZ: ${TZ}
       BACKUP_DIR: /opt/emr/backups
