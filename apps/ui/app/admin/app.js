@@ -204,7 +204,7 @@ angular.module('admin')
                 }
             }).state('admin.registrationManager', {
                 url: '/registrationManager',
-                templateUrl: 'views/registrationManager.html?v=1.0',
+                templateUrl: 'views/registrationManager.html?v=1.1',
                 controller: 'RegistrationManagerController',
                 data: {
                     backLinks: [{label: "Home", state: "admin.dashboard", icon: "fa-home"}]

@@ -142,7 +142,7 @@
       <div ng-repeat="sk in sectionKeys track by sk" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 180px 220px 1fr auto; gap: 10px; align-items: center;">
         <div><code>{{ sk }}</code></div>
         <input type="text" ng-model="config.patientInformation[sk].title" placeholder="Section Title" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
-        <input type="text" ng-value="getSectionAttrText(sk)" ng-blur="setSectionAttrText(sk, $event.target.value)" placeholder="Comma-separated attribute names" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
+        <input type="text" ng-model="sectionAttrTexts[sk]" placeholder="Comma-separated attribute names" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" />
         <button type="button" ng-click="deleteSection(sk)" style="background: none; border: 1px solid #fecaca; color: #b91c1c; border-radius: 4px; padding: 4px 8px;"><i class="fa fa-trash"></i></button>
       </div>
     </div>

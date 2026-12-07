@@ -18,6 +18,7 @@ angular.module('bahmni.admin')
             $scope.visitTypes = [];
             $scope.attributeRows = [];
             $scope.sectionKeys = [];
+            $scope.sectionAttrTexts = {};
             $scope.validationRows = [];
             $scope.editingRule = null;
             $scope.editingValidation = null;
@@ -96,6 +97,10 @@ angular.module('bahmni.admin')
                 $scope.sectionKeys = Object.keys(pi).filter(function (k) {
                     return k !== 'hidden' && k !== 'defaults' && pi[k] && typeof pi[k] === 'object';
                 });
+                $scope.sectionAttrTexts = {};
+                $scope.sectionKeys.forEach(function (k) {
+                    $scope.sectionAttrTexts[k] = (pi[k].attributes || []).join(', ');
+                });
 
                 // Field Validation rows
                 var fv = c.fieldValidation || {};
@@ -143,6 +148,11 @@ angular.module('bahmni.admin')
                 c.ancSpecificAttributes = anc;
                 c.fpSpecificAttributes = fp;
                 c.femaleOnlyVisitType = ($scope.femaleOnlyVisitText || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                $scope.sectionKeys.forEach(function (k) {
+                    if (c.patientInformation[k]) {
+                        c.patientInformation[k].attributes = ($scope.sectionAttrTexts[k] || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                    }
+                });
             };
 
             $scope.loadOverview = function () {
