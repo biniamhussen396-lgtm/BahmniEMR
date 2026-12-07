@@ -1500,9 +1500,69 @@ def load_payment_config():
         except Exception as e:
             log(f"Warning reading adt app.json: {e}")
 
-    is_bypass = config["orders"]["disable_checking"] and config["registration"]["disable_billing"]
-    config["mode"] = "emergency_bypass" if is_bypass else "enforce_odoo"
+    flags = [
+        config["registration"]["disable_billing"],
+        config["orders"]["disable_checking"],
+        config["clinical"]["disable_checking"],
+        config["admission"]["bypass_admission_fee"],
+    ]
+    if all(flags):
+        config["mode"] = "emergency_bypass"
+    elif any(flags):
+        config["mode"] = "partial_bypass"
+    else:
+        config["mode"] = "enforce_odoo"
     return config
+
+
+OPENELIS_PROPS_PATH = "/run/bahmni-lab/bahmni-lab/WEB-INF/classes/SystemConfiguration.properties"
+
+
+def sync_openelis_payment_config(is_restrictive, ensure_odoo_creds=False):
+    openelis_container = get_container("openelis") or "bahmni-standard-openelis-1"
+    target_val = "true" if is_restrictive else "false"
+    try:
+        res = subprocess.run(
+            ["docker", "exec", openelis_container, "cat", OPENELIS_PROPS_PATH],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=5
+        )
+        if res.returncode != 0:
+            return False
+        new_lines = []
+        found_restrictive = False
+        found_user = False
+        found_pass = False
+        for line in res.stdout.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("payment.isRestrictive"):
+                new_lines.append(f"payment.isRestrictive={target_val}")
+                found_restrictive = True
+            elif ensure_odoo_creds and stripped.startswith("payment.odoo.username"):
+                new_lines.append("payment.odoo.username=emrsync")
+                found_user = True
+            elif ensure_odoo_creds and stripped.startswith("payment.odoo.password"):
+                new_lines.append("payment.odoo.password=Admin123")
+                found_pass = True
+            else:
+                new_lines.append(line)
+        if not found_restrictive:
+            new_lines.append(f"payment.isRestrictive={target_val}")
+        if ensure_odoo_creds:
+            if not found_user:
+                new_lines.append("payment.odoo.username=emrsync")
+            if not found_pass:
+                new_lines.append("payment.odoo.password=Admin123")
+        updated_props = "\n".join(new_lines) + "\n"
+        w_res = subprocess.run(
+            ["docker", "exec", "-i", openelis_container, "sh", "-c", f"cat > {OPENELIS_PROPS_PATH}"],
+            input=updated_props, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5
+        )
+        if w_res.returncode == 0:
+            log(f"OpenELIS SystemConfiguration.properties payment.isRestrictive={target_val} updated.")
+            return True
+    except Exception as e:
+        log(f"Warning updating OpenELIS configuration: {e}")
+    return False
 
 def save_payment_config(payload):
     reg_file = os.path.join(CONFIG_DIR, "openmrs", "apps", "registration", "app.json")
@@ -1628,49 +1688,14 @@ def restore_payment_enforcement():
         },
         "clinical": {
             "disable_checking": False
+        },
+        "admission": {
+            "bypass_admission_fee": False
         }
     })
 
     # 2. Check and enforce OpenELIS SystemConfiguration.properties
-    openelis_updated = False
-    openelis_container = get_container("openelis") or "bahmni-standard-openelis-1"
-    try:
-        props_path = "/run/bahmni-lab/bahmni-lab/WEB-INF/classes/SystemConfiguration.properties"
-        read_cmd = ["docker", "exec", openelis_container, "cat", props_path]
-        res = subprocess.run(read_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=5)
-        if res.returncode == 0:
-            lines = res.stdout.splitlines()
-            new_lines = []
-            found_restrictive = False
-            found_user = False
-            found_pass = False
-            for line in lines:
-                if line.strip().startswith("payment.isRestrictive"):
-                    new_lines.append("payment.isRestrictive=true")
-                    found_restrictive = True
-                elif line.strip().startswith("payment.odoo.username"):
-                    new_lines.append("payment.odoo.username=emrsync")
-                    found_user = True
-                elif line.strip().startswith("payment.odoo.password"):
-                    new_lines.append("payment.odoo.password=Admin123")
-                    found_pass = True
-                else:
-                    new_lines.append(line)
-            if not found_restrictive:
-                new_lines.append("payment.isRestrictive=true")
-            if not found_user:
-                new_lines.append("payment.odoo.username=emrsync")
-            if not found_pass:
-                new_lines.append("payment.odoo.password=Admin123")
-
-            updated_props = "\n".join(new_lines) + "\n"
-            write_cmd = ["docker", "exec", "-i", openelis_container, "sh", "-c", f"cat > {props_path}"]
-            w_res = subprocess.run(write_cmd, input=updated_props, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5)
-            if w_res.returncode == 0:
-                openelis_updated = True
-                log("OpenELIS SystemConfiguration.properties payment.isRestrictive=true verified.")
-    except Exception as e:
-        log(f"Warning verifying OpenELIS configuration: {e}")
+    openelis_updated = sync_openelis_payment_config(True, ensure_odoo_creds=True)
 
     # 3. Test Odoo XML-RPC connection
     odoo_test = {"online": False, "message": "Unknown"}
@@ -1705,7 +1730,8 @@ def restore_payment_enforcement():
             "registration_billing_enforced": True,
             "orders_checking_enforced": True,
             "clinical_checking_enforced": True,
-            "openelis_is_restrictive": True
+            "admission_fee_enforced": True,
+            "openelis_is_restrictive": openelis_updated
         },
         "odoo": odoo_test,
         "restored_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")

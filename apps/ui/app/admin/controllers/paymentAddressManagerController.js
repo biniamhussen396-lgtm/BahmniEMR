@@ -462,6 +462,8 @@ angular.module('admin')
             // TAB 3: ODOO & BILLING RULES (EMERGENCY BYPASS)
             // ─────────────────────────────────────────────────────────────────
             $scope.odooStatus = { online: false, message: 'Checking Odoo...' };
+            $scope.billingMode = 'enforce_odoo';
+            $scope.openelisStatus = { is_restrictive: null };
             $scope.billingConfig = {
                 registration: { disable_billing: false, payment_window: 30 },
                 orders: { disable_checking: false },
@@ -469,26 +471,67 @@ angular.module('admin')
                 admission: { bypass_admission_fee: false, bypass_locations: [] }
             };
 
+            function applyBillingResponse(data) {
+                if (!data) return;
+                if (data.odoo) $scope.odooStatus = data.odoo;
+                if (data.mode) $scope.billingMode = data.mode;
+                if (data.openelis) $scope.openelisStatus = data.openelis;
+                if (data.registration) {
+                    $scope.billingConfig.registration = angular.extend({}, $scope.billingConfig.registration, data.registration);
+                    $scope.billingConfig.registration.disable_billing = !!$scope.billingConfig.registration.disable_billing;
+                }
+                if (data.orders) {
+                    $scope.billingConfig.orders = angular.extend({}, $scope.billingConfig.orders, data.orders);
+                    $scope.billingConfig.orders.disable_checking = !!$scope.billingConfig.orders.disable_checking;
+                }
+                if (data.clinical) {
+                    $scope.billingConfig.clinical = angular.extend({}, $scope.billingConfig.clinical, data.clinical);
+                    $scope.billingConfig.clinical.disable_checking = !!$scope.billingConfig.clinical.disable_checking;
+                }
+                if (data.admission) {
+                    $scope.billingConfig.admission = angular.extend({}, $scope.billingConfig.admission, data.admission);
+                    $scope.billingConfig.admission.bypass_admission_fee = !!$scope.billingConfig.admission.bypass_admission_fee;
+                }
+            }
+
             $scope.loadBillingConfig = function () {
                 return $http.get(API_BASE + '/payment-config').then(function (res) {
-                    if (res.data) {
-                        if (res.data.odoo) $scope.odooStatus = res.data.odoo;
-                        if (res.data.registration) $scope.billingConfig.registration = res.data.registration;
-                        if (res.data.orders) $scope.billingConfig.orders = res.data.orders;
-                        if (res.data.clinical) $scope.billingConfig.clinical = res.data.clinical;
-                        if (res.data.admission) $scope.billingConfig.admission = res.data.admission;
-                    }
+                    applyBillingResponse(res.data);
                 });
             };
 
-            $scope.saveBillingConfig = function () {
+            $scope.saveBillingConfig = function (customMessage) {
                 $scope.saving = true;
-                $http.post(API_BASE + '/payment-config', $scope.billingConfig).then(function (res) {
+                var ordersBypass = !!($scope.billingConfig.orders && $scope.billingConfig.orders.disable_checking);
+                $scope.billingConfig.clinical.disable_checking = ordersBypass;
+                var payload = {
+                    registration: {
+                        disable_billing: !!($scope.billingConfig.registration && $scope.billingConfig.registration.disable_billing),
+                        payment_window: ($scope.billingConfig.registration && $scope.billingConfig.registration.payment_window) || 30
+                    },
+                    orders: {
+                        disable_checking: ordersBypass
+                    },
+                    clinical: {
+                        disable_checking: ordersBypass
+                    },
+                    admission: {
+                        bypass_admission_fee: !!($scope.billingConfig.admission && $scope.billingConfig.admission.bypass_admission_fee),
+                        bypass_locations: ($scope.billingConfig.admission && $scope.billingConfig.admission.bypass_locations) || []
+                    }
+                };
+                return $http.post(API_BASE + '/payment-config', payload).then(function (res) {
                     $scope.saving = false;
-                    $scope.showBanner('Odoo billing configuration saved successfully.');
+                    if (res.data && res.data.config) {
+                        applyBillingResponse(res.data.config);
+                    }
+                    var msg = customMessage || 'Odoo billing rule settings saved and applied.';
+                    $scope.showBanner(msg);
+                    messagingService.showMessage('info', msg);
                 }, function (err) {
                     $scope.saving = false;
-                    messagingService.showMessage('error', 'Failed to save billing configuration.');
+                    var msg = (err.data && err.data.error) || 'Failed to save billing configuration.';
+                    messagingService.showMessage('error', msg);
                 });
             };
 
@@ -497,6 +540,7 @@ angular.module('admin')
                 $scope.billingConfig.orders.disable_checking = true;
                 $scope.billingConfig.clinical.disable_checking = true;
                 $scope.billingConfig.admission.bypass_admission_fee = true;
+                $scope.saveBillingConfig('Emergency Bypass (Pass All) activated and saved across all rules.');
             };
 
             $scope.setModeNormal = function () {
@@ -504,6 +548,7 @@ angular.module('admin')
                 $scope.billingConfig.orders.disable_checking = false;
                 $scope.billingConfig.clinical.disable_checking = false;
                 $scope.billingConfig.admission.bypass_admission_fee = false;
+                $scope.saveBillingConfig('Normal Odoo Billing enforcement activated and saved across all rules.');
             };
 
             // Interruption Recovery & Restoration

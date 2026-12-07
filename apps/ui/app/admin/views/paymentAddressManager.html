@@ -367,11 +367,14 @@
                         Configure whether Bahmni registration and order fulfilment stops for unbilled patients or passes smoothly during emergencies.
                     </p>
                 </div>
-                <div style="display: flex; gap: 10px;">
-                    <button type="button" ng-click="setModeEmergencyBypass()" style="background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <span style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: {{ billingMode === 'emergency_bypass' ? '#fed7d7' : (billingMode === 'partial_bypass' ? '#feebc8' : '#c6f6d5') }}; color: {{ billingMode === 'emergency_bypass' ? '#9b2c2c' : (billingMode === 'partial_bypass' ? '#9c4221' : '#22543d') }};">
+                        {{ billingMode === 'emergency_bypass' ? 'ALL BYPASSED' : (billingMode === 'partial_bypass' ? 'PARTIAL BYPASS' : 'ALL ENFORCED') }}
+                    </span>
+                    <button type="button" ng-click="setModeEmergencyBypass()" ng-disabled="saving" style="background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
                         <i class="fa fa-ambulance"></i> Emergency Bypass (Pass All)
                     </button>
-                    <button type="button" ng-click="setModeNormal()" style="background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button type="button" ng-click="setModeNormal()" ng-disabled="saving" style="background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
                         <i class="fa fa-shield"></i> Enforce Odoo Billing (Normal)
                     </button>
                     <button type="button" ng-click="saveBillingConfig()" ng-disabled="saving" style="background: #2b6cb0; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">
@@ -395,24 +398,39 @@
 
             <!-- Toggles -->
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
-                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
-                    <div style="font-weight: 700; color: #2d3748; margin-bottom: 6px;">Registration Billing Rule</div>
+                <div style="border: 1px solid {{ billingConfig.registration.disable_billing ? '#fbd38d' : '#e2e8f0' }}; border-radius: 8px; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <div style="font-weight: 700; color: #2d3748;">Registration Billing Rule</div>
+                        <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: {{ billingConfig.registration.disable_billing ? '#feebc8' : '#c6f6d5' }}; color: {{ billingConfig.registration.disable_billing ? '#c05621' : '#22543d' }};">
+                            {{ billingConfig.registration.disable_billing ? 'BYPASSED' : 'ENFORCED' }}
+                        </span>
+                    </div>
                     <p style="font-size: 12px; color: #718096; margin: 0 0 12px 0;">Disable registration billing requirement if Odoo is down or payment should not block registration.</p>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
                         <input type="checkbox" ng-model="billingConfig.registration.disable_billing">
                         <span>Bypass Billing on Patient Registration</span>
                     </label>
                 </div>
-                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
-                    <div style="font-weight: 700; color: #2d3748; margin-bottom: 6px;">Orders &amp; Lab Fulfillment Rule</div>
-                    <p style="font-size: 12px; color: #718096; margin: 0 0 12px 0;">Allow lab orders to be fulfilled without verifying Odoo payment receipt during emergencies.</p>
+                <div style="border: 1px solid {{ billingConfig.orders.disable_checking ? '#fbd38d' : '#e2e8f0' }}; border-radius: 8px; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <div style="font-weight: 700; color: #2d3748;">Orders &amp; Clinical Payment Rule</div>
+                        <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: {{ billingConfig.orders.disable_checking ? '#feebc8' : '#c6f6d5' }}; color: {{ billingConfig.orders.disable_checking ? '#c05621' : '#22543d' }};">
+                            {{ billingConfig.orders.disable_checking ? 'BYPASSED' : 'ENFORCED' }}
+                        </span>
+                    </div>
+                    <p style="font-size: 12px; color: #718096; margin: 0 0 12px 0;">Allow clinical &amp; order fulfillment in Bahmni without verifying Odoo payment receipt during emergencies (lab orders are managed in OpenELIS).</p>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
                         <input type="checkbox" ng-model="billingConfig.orders.disable_checking">
                         <span>Bypass Payment Check on Orders</span>
                     </label>
                 </div>
-                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
-                    <div style="font-weight: 700; color: #2d3748; margin-bottom: 6px;">Admission Deposit Rule</div>
+                <div style="border: 1px solid {{ billingConfig.admission.bypass_admission_fee ? '#fbd38d' : '#e2e8f0' }}; border-radius: 8px; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <div style="font-weight: 700; color: #2d3748;">Admission Deposit Rule</div>
+                        <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: {{ billingConfig.admission.bypass_admission_fee ? '#feebc8' : '#c6f6d5' }}; color: {{ billingConfig.admission.bypass_admission_fee ? '#c05621' : '#22543d' }};">
+                            {{ billingConfig.admission.bypass_admission_fee ? 'BYPASSED' : 'ENFORCED' }}
+                        </span>
+                    </div>
                     <p style="font-size: 12px; color: #718096; margin: 0 0 12px 0;">Allow inpatient admissions in Bed Management without requiring an Odoo advance deposit.</p>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
                         <input type="checkbox" ng-model="billingConfig.admission.bypass_admission_fee">
