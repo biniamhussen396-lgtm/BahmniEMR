@@ -244,17 +244,29 @@ angular.module('bahmni.clinical')
                     visitLocationUuid = response.data[0].uuid;
                     getLinkageUuid().then(function (r) {
                         getAllActiveVisits($scope.patient.uuid).then(function (visits) {
-                            var closePromises = [];
+                            var visitUuids = [];
                             if (visits && visits.length > 0) {
                                 visits.forEach(function (visit) {
-                                    if (visit && visit.uuid) {
-                                        closePromises.push(visitService.endVisit(visit.uuid).catch(function () { return null; }));
+                                    if (visit && visit.uuid && visitUuids.indexOf(visit.uuid) === -1) {
+                                        visitUuids.push(visit.uuid);
                                     }
                                 });
                             }
-                            if ($scope.$parent.activeVisit && $scope.$parent.activeVisit.uuid) {
-                                closePromises.push(visitService.endVisit($scope.$parent.activeVisit.uuid).catch(function () { return null; }));
+                            if ($scope.$parent.activeVisit && $scope.$parent.activeVisit.uuid && visitUuids.indexOf($scope.$parent.activeVisit.uuid) === -1) {
+                                visitUuids.push($scope.$parent.activeVisit.uuid);
                             }
+                            // Preserve active inpatient visits so bed-assigned patients are not stranded as non-admitted.
+                            var closePromises = visitUuids.map(function (vUuid) {
+                                return visitService.getVisitSummary(vUuid).then(function (vResp) {
+                                    var s = vResp && vResp.data;
+                                    if (s && s.admissionDetails && !s.dischargeDetails) {
+                                        return null;
+                                    }
+                                    return visitService.endVisit(vUuid).catch(function () { return null; });
+                                }).catch(function () {
+                                    return visitService.endVisit(vUuid).catch(function () { return null; });
+                                });
+                            });
                             $q.all(closePromises).finally(function () {
                                 var intendedVisitDetail = { patient: $scope.patient.uuid, visitType: selectedVisit[0].uuid, location: visitLocationUuid, attributes: [{ value: selectedVisit[0].uuid, attributeType: r.data[0].uuid }] };
                                 visitService.createVisit(intendedVisitDetail).then(function () {

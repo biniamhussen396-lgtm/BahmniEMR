@@ -120,7 +120,7 @@ angular.module('bahmni.ipd')
             var defaultVisitTypeUuid = getVisitTypeUuid($scope.defaultVisitTypeName);
 
             var getCurrentVisitTypeUuid = function () {
-                if ($scope.visitSummary && $scope.visitSummary.dateCompleted === null) {
+                if ($scope.visitSummary && !$scope.visitSummary.stopDateTime) {
                     return getVisitTypeUuid($scope.visitSummary.visitType);
                 }
                 return defaultVisitTypeUuid;
@@ -183,6 +183,19 @@ angular.module('bahmni.ipd')
                 };
                 if ($scope.patient) {
                     return visitService.search({patient: $scope.patient.uuid, v: customVisitParams, includeInactive: false}).then(function (visitsResponse) {
+                        var results = (visitsResponse.data && visitsResponse.data.results) || [];
+                        if (results.length > 1) {
+                            return $q.all(results.map(function (v) {
+                                return visitService.getVisitSummary(v.uuid).then(function (r) {
+                                    return new Bahmni.Common.VisitSummary(r.data);
+                                }).catch(function () { return null; });
+                            })).then(function (summaries) {
+                                var admitted = _.find(summaries, function (s) {
+                                    return s && s.isAdmitted() && !s.isDischarged();
+                                });
+                                $scope.visitSummary = admitted || _.last(_.compact(summaries)) || null;
+                            });
+                        }
                         var visitUuid = getPatientSpecificActiveVisits(visitsResponse);
                         if (visitUuid) {
                             return visitService.getVisitSummary(visitUuid).then(function (response) {
@@ -439,7 +452,7 @@ angular.module('bahmni.ipd')
             };
 
             $scope.dischargeConfirmation = function () {
-                var encounterData = getEncounterData($scope.encounterConfig.getDischargeEncounterTypeUuid());
+                var encounterData = getEncounterData($scope.encounterConfig.getDischargeEncounterTypeUuid(), getCurrentVisitTypeUuid());
                 return spinner.forPromise(encounterService.discharge(encounterData).then(function (response) {
                     ngDialog.close();
                     forwardUrl(response.data, "onDischargeForwardTo");
