@@ -4,8 +4,29 @@ angular.module('bahmni.clinical')
     .controller('DispositionController', ['$scope', '$state', '$q', '$http', '$location', 'providerService', 'patientService', 'visitService', 'dispositionService', 'appService', 'messagingService', 'retrospectiveEntryService', 'spinner', '$rootScope', '$translate', async function ($scope, $state, $q, $http, $location, providerService, patientService, visitService, dispositionService, appService, messagingService, retrospectiveEntryService, spinner, $rootScope, $translate) {
         var consultation = $scope.consultation;
         var allDispositions = [];
-        var wards = $http.get(Bahmni.Common.Constants.admissionLocationUrl);
-        var visitTypes = $http.get(Bahmni.Common.Constants.visitTypeUrl);
+        var wards = null;
+        var visitTypes = null;
+        var patientPromise = null;
+        var initSecondaryData = _.once(function () {
+            wards = $http.get(Bahmni.Common.Constants.admissionLocationUrl);
+            visitTypes = $http.get(Bahmni.Common.Constants.visitTypeUrl, { cache: true });
+            patientPromise = patientService.getPatient($scope.patientUuid);
+            Promise.all([
+                getFemaleOnlyVisitTypes().then(response => {
+                    femaleOnlyVisitTypes = response.data.results[0].value.split(',');
+                }),
+                getPediOnlyVisitTypes().then(response => {
+                    pediOnlyVisitTypes = response.data.results[0].value.split(',');
+                }),
+                patientPromise.then(response => {
+                    $scope.patient = response.data;
+                }),
+                visitTypes,
+            ]).then(() => {
+                loadAllWards();
+            });
+            $scope.provider();
+        });
 
         $scope.patient = {};
         $scope.wards = [];
@@ -76,24 +97,6 @@ angular.module('bahmni.clinical')
             });
         };
 
-        Promise.all([
-            getFemaleOnlyVisitTypes().then(response => {
-                $scope.femaleOnlyVisitTypes = response.data;
-                $scope.femaleVisitTypeNames = $scope.femaleOnlyVisitTypes.map(type => type.name);
-            }),
-            getPediOnlyVisitTypes().then(response => {
-                $scope.pediOnlyVisitTypes = response.data;
-                $scope.pediVisitTypeNames = $scope.pediOnlyVisitTypes.map(type => type.name);
-            }),
-            patientService.getPatient($scope.patientUuid).then(response => {
-                $scope.patient = response.data;
-            }),
-            visitTypes, // If needed, you can process visitTypes after
-        ]).then(() => {
-            loadAllWards(); // Load wards only after all above are resolved
-        });
-
-
         $scope.specialities = [];
         $scope.allDoctors = [];
         $scope.specialistProviders = [];
@@ -101,16 +104,25 @@ angular.module('bahmni.clinical')
         $scope.currentDoctors = [];
 
         $scope.provider = function () {
-            var specPromise = $http.get('/openmrs/ws/rest/v1/speciality/all', { withCredentials: true }).then(function (resp) {
+            if ($rootScope._cachedDispSpecialities && $rootScope._cachedDispProviders) {
+                $scope.specialities = $rootScope._cachedDispSpecialities;
+                $scope.allDoctors = $rootScope._cachedDispProviders.allDoctors;
+                $scope.specialistProviders = $rootScope._cachedDispProviders.specialistProviders;
+                $scope.residentProviders = $rootScope._cachedDispProviders.residentProviders;
+                $scope.currentDoctors = $scope.allDoctors;
+                return;
+            }
+            var specPromise = $http.get('/openmrs/ws/rest/v1/speciality/all', { cache: true, withCredentials: true }).then(function (resp) {
                 var list = Array.isArray(resp.data) ? resp.data : (resp.data && resp.data.results) || [];
                 var names = list.map(function (s) { return s.name; }).filter(Boolean);
                 if (names.length > 0) {
                     $scope.specialities = names;
+                    $rootScope._cachedDispSpecialities = names;
                 }
             }).catch(function () {});
 
             var params = { limit: 1000, v: "custom:(display,person:(uuid,display),uuid,retired,attributes:(attributeType:(display),value,voided))" };
-            var provPromise = $http.get('/openmrs/ws/rest/v1/provider', { params: params, withCredentials: true }).then(function (response) {
+            var provPromise = $http.get('/openmrs/ws/rest/v1/provider', { cache: true, params: params, withCredentials: true }).then(function (response) {
                 var results = (response.data && response.data.results) || [];
                 var configured = results.filter(function (p) {
                     if (p.retired) return false;
@@ -147,6 +159,11 @@ angular.module('bahmni.clinical')
                     return !d.practitionerType || d.practitionerType.toLowerCase().indexOf('resident') !== -1;
                 });
                 $scope.currentDoctors = $scope.allDoctors;
+                $rootScope._cachedDispProviders = {
+                    allDoctors: $scope.allDoctors,
+                    specialistProviders: $scope.specialistProviders,
+                    residentProviders: $scope.residentProviders
+                };
                 if (typeof buildSeniorPhysiciansList === 'function') {
                     buildSeniorPhysiciansList();
                 }
@@ -154,7 +171,6 @@ angular.module('bahmni.clinical')
 
             return Promise.all([specPromise, provPromise]);
         };
-        await $scope.provider();
 
         $scope.selectedProvider = function (selectedSpecialty) {
             $scope.selectedSpecialty = selectedSpecialty;
@@ -1057,10 +1073,19 @@ angular.module('bahmni.clinical')
 
         }
         var getDispositionActionsPromise = function () {
-            return dispositionService.getDispositionActions().then(function (response) {
-                allDispositions = new Bahmni.Clinical.DispostionActionMapper().map(response.data.results[0].answers);
+            var applyAnswers = function (answers) {
+                allDispositions = new Bahmni.Clinical.DispostionActionMapper().map(answers);
                 $scope.dispositionActions = filterDispositionActions(allDispositions, $scope.$parent.visitSummary);
                 $scope.dispositionCode = consultation.disposition && (!consultation.disposition.voided) ? consultation.disposition.code : null;
+            };
+            if ($rootScope._cachedDispositionAnswers && $rootScope._cachedDispositionAnswers.length) {
+                applyAnswers($rootScope._cachedDispositionAnswers);
+                return $q.when(true);
+            }
+            return dispositionService.getDispositionActions().then(function (response) {
+                var answers = (response && response.data && response.data.results && response.data.results[0] && response.data.results[0].answers) || [];
+                $rootScope._cachedDispositionAnswers = answers;
+                applyAnswers(answers);
             });
         };
 
@@ -1281,7 +1306,10 @@ angular.module('bahmni.clinical')
 
         var loadDispositionActions = function () {
             var actionsPromise = getDispositionActionsPromise();
-            $q.all([actionsPromise, getDispositionNotePromise()]).then(hydrateDispositionDetails);
+            actionsPromise.then(function () {
+                initSecondaryData();
+                getDispositionNotePromise().then(hydrateDispositionDetails);
+            });
             return actionsPromise;
         };
 
@@ -1515,16 +1543,18 @@ angular.module('bahmni.clinical')
             comments: ''
         };
 
+        var appointmentMetaLoaded = false;
         var loadAppointmentMeta = function () {
-            $http.get('/openmrs/ws/rest/v1/appointmentService/all/default', { withCredentials: true }).then(function (r) {
+            if (appointmentMetaLoaded) return;
+            appointmentMetaLoaded = true;
+            $http.get('/openmrs/ws/rest/v1/appointmentService/all/default', { cache: true, withCredentials: true }).then(function (r) {
                 $scope.apptServices = Array.isArray(r.data) ? r.data : [];
                 $scope.apptFilteredServices = $scope.apptServices;
             }).catch(function () {});
-            $http.get('/openmrs/ws/rest/v1/location', { params: { tag: 'Appointment Location', v: 'default' }, withCredentials: true }).then(function (r) {
+            $http.get('/openmrs/ws/rest/v1/location', { cache: true, params: { tag: 'Appointment Location', v: 'default' }, withCredentials: true }).then(function (r) {
                 $scope.apptLocations = (r.data && r.data.results) || [];
             }).catch(function () {});
         };
-        loadAppointmentMeta();
 
         var formatEthFromDate = function (jsDate) {
             try {
@@ -1823,21 +1853,132 @@ angular.module('bahmni.clinical')
             });
         };
 
+        var DISCHARGE_SUMMARY_CONCEPT_UUID = 'd5c4a700-2026-4d15-8b10-000000000001';
         $scope.dischargeSummary = null;
+        $scope.clinicalDischargeSaving = false;
+        $scope.clinicalDischargeSaved = false;
+        $scope.clinicalDischargeSaveMsg = '';
+        $scope.clinicalDischargeSaveErr = '';
+        $scope.clinicalDischargeObsUuid = null;
+        $scope.clinicalDischargeVisitUuid = null;
+        $scope.dischargeSummaryForm = {
+            admissionDate: '',
+            dischargeDate: new Date().toISOString().slice(0, 10),
+            admissionDiagnosis: '',
+            dischargeDiagnosis: '',
+            hospitalCourse: '',
+            proceduresAndTreatment: '',
+            investigationsSummary: '',
+            conditionAtDischarge: 'Improved',
+            dischargeMedications: '',
+            followUpPlan: '',
+            followUpDate: ''
+        };
+
+        $scope.markDischargeSummaryDirty = function () {
+            $scope.clinicalDischargeSaved = false;
+            $scope.clinicalDischargeSaveMsg = '';
+            $scope.clinicalDischargeSaveErr = '';
+        };
+
+        $scope.saveDischargeSummary = function (silent) {
+            $scope.clinicalDischargeSaveMsg = '';
+            $scope.clinicalDischargeSaveErr = '';
+            var f = $scope.dischargeSummaryForm || {};
+            var hasContent = !!(f.dischargeDiagnosis || f.admissionDiagnosis || f.hospitalCourse || f.proceduresAndTreatment || f.investigationsSummary || f.dischargeMedications || f.followUpPlan);
+            if (!hasContent) {
+                if (!silent) {
+                    $scope.clinicalDischargeSaveErr = 'Please enter at least a Discharge Diagnosis or Hospital Course before saving.';
+                }
+                return $q.when(false);
+            }
+            var ptUuid = $scope.patientUuid || ($scope.patient && $scope.patient.uuid);
+            if (!ptUuid) {
+                if (!silent) $scope.clinicalDischargeSaveErr = 'Patient UUID not available.';
+                return $q.when(false);
+            }
+            var vs = $scope.$parent && $scope.$parent.visitSummary;
+            var wardName = (vs && vs.admissionDetails && vs.admissionDetails.currentWard) || '';
+            var visitUuid = $scope.clinicalDischargeVisitUuid || (vs && vs.uuid) || '';
+            var userDisplay = ($rootScope.currentUser && (($rootScope.currentUser.person && $rootScope.currentUser.person.display) || $rootScope.currentUser.username)) || '';
+            var payload = {
+                version: 1,
+                visitUuid: visitUuid,
+                wardName: wardName,
+                admissionDate: f.admissionDate || '',
+                dischargeDate: f.dischargeDate || new Date().toISOString().slice(0, 10),
+                admissionDiagnosis: f.admissionDiagnosis || '',
+                dischargeDiagnosis: f.dischargeDiagnosis || '',
+                hospitalCourse: f.hospitalCourse || '',
+                proceduresAndTreatment: f.proceduresAndTreatment || '',
+                investigationsSummary: f.investigationsSummary || '',
+                conditionAtDischarge: f.conditionAtDischarge || 'Improved',
+                dischargeMedications: f.dischargeMedications || '',
+                followUpPlan: f.followUpPlan || '',
+                followUpDate: f.followUpDate || '',
+                savedBy: userDisplay,
+                savedAt: new Date().toISOString()
+            };
+            $scope.clinicalDischargeSaving = true;
+            var req;
+            if ($scope.clinicalDischargeObsUuid) {
+                req = $http.post('/openmrs/ws/rest/v1/obs/' + encodeURIComponent($scope.clinicalDischargeObsUuid), {
+                    obsDatetime: new Date().toISOString(),
+                    value: JSON.stringify(payload)
+                }, { withCredentials: true });
+            } else {
+                var obsBody = {
+                    person: ptUuid,
+                    concept: DISCHARGE_SUMMARY_CONCEPT_UUID,
+                    obsDatetime: new Date().toISOString(),
+                    value: JSON.stringify(payload)
+                };
+                if (consultation && consultation.encounterUuid) {
+                    obsBody.encounter = consultation.encounterUuid;
+                }
+                req = $http.post('/openmrs/ws/rest/v1/obs', obsBody, { withCredentials: true });
+            }
+            return req.then(function (resp) {
+                if (resp && resp.data && resp.data.uuid) {
+                    $scope.clinicalDischargeObsUuid = resp.data.uuid;
+                }
+                $scope.clinicalDischargeSaving = false;
+                $scope.clinicalDischargeSaved = true;
+                $scope.clinicalDischargeSaveMsg = 'Discharge Summary saved and added to Patient Dashboard!';
+                $rootScope.$broadcast('bahmni:dischargeSummaryUpdated', { patientUuid: ptUuid });
+                return true;
+            }).catch(function (err) {
+                $scope.clinicalDischargeSaving = false;
+                $scope.clinicalDischargeSaveErr = (err && err.data && err.data.error && err.data.error.message) || 'Failed to save Discharge Summary.';
+                return false;
+            });
+        };
+
         $scope.$watch('dispositionCode', function (newCode) {
             $scope.dischargeSummary = null;
+            if (newCode === 'APPOINTMENT') {
+                loadAppointmentMeta();
+            }
             if (!newCode || !$scope.patient || !$scope.patient.uuid) {
                 return;
             }
             var dispObj = _.find($scope.dispositionActions || [], function (d) { return d.code === newCode; });
             var dispName = (dispObj && (dispObj.name || dispObj.code)) || newCode;
             if (dispName && dispName.toUpperCase().indexOf('DISCHARGE') !== -1) {
+                var vs = $scope.$parent && $scope.$parent.visitSummary;
+                if (!$scope.dischargeSummaryForm.admissionDate && vs) {
+                    var admDt = (vs.admissionDetails && vs.admissionDetails.startDateTime) || vs.startDateTime;
+                    if (admDt) {
+                        $scope.dischargeSummaryForm.admissionDate = new Date(admDt).toISOString().slice(0, 10);
+                    }
+                }
                 $http.get('/openmrs/ws/rest/v1/visit', {
                     params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' },
                     headers: { 'Disable-Error-Interceptor': 'true' }
                 }).then(function (vResp) {
                     var visits = (vResp.data && vResp.data.results) || [];
                     if (visits.length) {
+                        $scope.clinicalDischargeVisitUuid = visits[0].uuid;
                         return $http.post('/billing-bridge/api/admission-deposit/discharge-summary', {
                             visit_uuid: visits[0].uuid,
                             patient_uuid: $scope.patient.uuid
@@ -1846,6 +1987,34 @@ angular.module('bahmni.clinical')
                 }).then(function (sumResp) {
                     if (sumResp && sumResp.data) {
                         $scope.dischargeSummary = sumResp.data;
+                    }
+                }).catch(function () {});
+
+                $http.get('/openmrs/ws/rest/v1/obs', {
+                    params: {
+                        patient: $scope.patient.uuid,
+                        concept: DISCHARGE_SUMMARY_CONCEPT_UUID,
+                        v: 'custom:(uuid,obsDatetime,value,encounter:(uuid,visit:(uuid)))',
+                        limit: 5
+                    },
+                    headers: { 'Disable-Error-Interceptor': 'true' }
+                }).then(function (obsResp) {
+                    var results = (obsResp.data && obsResp.data.results) || [];
+                    var activeVisitUuid = $scope.clinicalDischargeVisitUuid || (vs && vs.uuid) || '';
+                    var match = _.find(results, function (o) {
+                        if (!o || o.voided || !o.value) return false;
+                        try {
+                            var p = JSON.parse(o.value);
+                            if (activeVisitUuid && p.visitUuid === activeVisitUuid) return true;
+                            var encVisit = o.encounter && o.encounter.visit && o.encounter.visit.uuid;
+                            return !!(activeVisitUuid && encVisit === activeVisitUuid);
+                        } catch (e) { return false; }
+                    });
+                    if (match) {
+                        var parsed = JSON.parse(match.value);
+                        $scope.clinicalDischargeObsUuid = match.uuid;
+                        $scope.dischargeSummaryForm = angular.extend({}, $scope.dischargeSummaryForm, parsed);
+                        $scope.clinicalDischargeSaved = true;
                     }
                 }).catch(function () {});
             }
@@ -1857,6 +2026,9 @@ angular.module('bahmni.clinical')
             }
             if ($scope.dispositionCode === 'LEAVING_AGAINST' && !$scope.lamaSaved) {
                 $scope.saveLamaForm();
+            }
+            if ($scope.dispositionCode && $scope.dispositionCode.toUpperCase().indexOf('DISCHARGE') !== -1 && !$scope.clinicalDischargeSaved) {
+                $scope.saveDischargeSummary(true);
             }
             var selectedDisposition = getSelectedDisposition();
             if (selectedDisposition) {

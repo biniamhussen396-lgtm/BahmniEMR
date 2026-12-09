@@ -18,6 +18,14 @@
                     "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
                 }
             },
+            "dischargeSummaries": {
+                "type": "custom",
+                "displayOrder": 16,
+                "config": {
+                    "title": "Discharge Summaries",
+                    "template": "<discharge-summary-list patient='patient' config='config'></discharge-summary-list>"
+                }
+            },
             "patientInformation": {
                 "translationKey": "DASHBOARD_TITLE_PATIENT_INFORMATION_KEY",
                 "type": "patientInformation",
@@ -943,6 +951,14 @@
                 "config": {
                     "title": "Admission Deposit & Balance",
                     "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
+                }
+            },
+            "dischargeSummaries": {
+                "type": "custom",
+                "displayOrder": 16,
+                "config": {
+                    "title": "Discharge Summaries",
+                    "template": "<discharge-summary-list patient='patient' config='config'></discharge-summary-list>"
                 }
             },
             "patientInformation": {

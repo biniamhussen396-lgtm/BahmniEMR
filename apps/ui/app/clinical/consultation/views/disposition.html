@@ -711,6 +711,81 @@
                     </div>
                 </div>
             </div>
+            <div class="disp-card" ng-if="dispositionCode && dispositionCode.toUpperCase().indexOf('DISCHARGE') !== -1" style="border-color:#00796B !important;">
+                <div class="disp-card-header" style="background:#00796B !important;">
+                    <span><i class="fa fa-file-text-o"></i> CLINICAL DISCHARGE SUMMARY FORM</span>
+                    <span ng-if="clinicalDischargeSaved" style="font-size:12px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:4px;">Saved</span>
+                </div>
+                <div class="disp-card-body">
+                    <div class="disp-grid">
+                        <div class="disp-field">
+                            <label for="dsAdmDate">Admission Date</label>
+                            <input type="text" id="dsAdmDate" ng-model="dischargeSummaryForm.admissionDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                        </div>
+                        <div class="disp-field">
+                            <label for="dsDisDate">Discharge Date</label>
+                            <input type="text" id="dsDisDate" ng-model="dischargeSummaryForm.dischargeDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                        </div>
+                        <div class="disp-field">
+                            <label for="dsCondition">Condition at Discharge</label>
+                            <select id="dsCondition" ng-model="dischargeSummaryForm.conditionAtDischarge" ng-change="markDischargeSummaryDirty()">
+                                <option value="Improved">Improved</option>
+                                <option value="Recovered / Cured">Recovered / Cured</option>
+                                <option value="Unchanged">Unchanged</option>
+                                <option value="Worsened">Worsened</option>
+                                <option value="Referred">Referred</option>
+                                <option value="Deceased">Deceased</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="disp-grid">
+                        <div class="disp-field">
+                            <label for="dsAdmDx">Admission Diagnosis</label>
+                            <input type="text" id="dsAdmDx" ng-model="dischargeSummaryForm.admissionDiagnosis" ng-change="markDischargeSummaryDirty()" placeholder="Initial / admission diagnosis..." />
+                        </div>
+                        <div class="disp-field">
+                            <label for="dsDisDx">Final / Discharge Diagnosis <span style="color:#c0392b;">*</span></label>
+                            <input type="text" id="dsDisDx" ng-model="dischargeSummaryForm.dischargeDiagnosis" ng-change="markDischargeSummaryDirty()" placeholder="Confirmed discharge diagnosis..." />
+                        </div>
+                    </div>
+                    <div class="disp-field" style="margin-bottom:12px;">
+                        <label for="dsCourse">Hospital Course / Clinical Summary <span style="color:#c0392b;">*</span></label>
+                        <textarea id="dsCourse" ng-model="dischargeSummaryForm.hospitalCourse" ng-change="markDischargeSummaryDirty()" rows="3" placeholder="Brief summary of presentation, hospital stay, clinical progress..."></textarea>
+                    </div>
+                    <div class="disp-grid">
+                        <div class="disp-field">
+                            <label for="dsProc">Procedures &amp; Treatment Given</label>
+                            <textarea id="dsProc" ng-model="dischargeSummaryForm.proceduresAndTreatment" ng-change="markDischargeSummaryDirty()" rows="2" placeholder="Surgeries, inpatient medications, interventions..."></textarea>
+                        </div>
+                        <div class="disp-field">
+                            <label for="dsInv">Key Investigations / Lab &amp; Imaging</label>
+                            <textarea id="dsInv" ng-model="dischargeSummaryForm.investigationsSummary" ng-change="markDischargeSummaryDirty()" rows="2" placeholder="Significant lab, radiology, or pathology findings..."></textarea>
+                        </div>
+                    </div>
+                    <div class="disp-grid">
+                        <div class="disp-field">
+                            <label for="dsMeds">Discharge Medications</label>
+                            <textarea id="dsMeds" ng-model="dischargeSummaryForm.dischargeMedications" ng-change="markDischargeSummaryDirty()" rows="2" placeholder="Medications prescribed on discharge..."></textarea>
+                        </div>
+                        <div class="disp-field">
+                            <label for="dsFollowUp">Follow-up Plan &amp; Instructions</label>
+                            <textarea id="dsFollowUp" ng-model="dischargeSummaryForm.followUpPlan" ng-change="markDischargeSummaryDirty()" rows="2" placeholder="Follow-up clinic, warning signs, home care advice..."></textarea>
+                        </div>
+                    </div>
+                    <div class="disp-field" style="max-width:260px;margin-bottom:12px;">
+                        <label for="dsFollowUpDate">Follow-up Date</label>
+                        <input type="text" id="dsFollowUpDate" ng-model="dischargeSummaryForm.followUpDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <button type="button" id="dsSaveBtn" ng-click="saveDischargeSummary(false)" ng-disabled="clinicalDischargeSaving"
+                            style="background:#00796B;color:#fff;border:none;padding:9px 18px;border-radius:5px;font-weight:600;cursor:pointer;">
+                            {{ clinicalDischargeSaving ? 'Saving...' : (clinicalDischargeObsUuid ? 'Update Discharge Summary' : 'Save Discharge Summary') }}
+                        </button>
+                        <span ng-if="clinicalDischargeSaveMsg" style="color:#27ae60;font-weight:600;font-size:13px;">{{clinicalDischargeSaveMsg}}</span>
+                        <span ng-if="clinicalDischargeSaveErr" style="color:#c0392b;font-weight:600;font-size:13px;">{{clinicalDischargeSaveErr}}</span>
+                    </div>
+                </div>
+            </div>
 
             <br><br><br><br>
             <div class="dispositionNotesWrap">

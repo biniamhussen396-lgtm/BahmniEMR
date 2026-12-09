@@ -4054,4 +4054,104 @@ angular.module('bahmni.common.displaycontrol.custom')
                     fetchCertificates();
                 }
             };
-        }]);
+        }])
+    .directive('dischargeSummaryList', ['$http', '$rootScope', function ($http, $rootScope) {
+        var CONCEPT_UUID = 'd5c4a700-2026-4d15-8b10-000000000001';
+        return {
+            restrict: 'E',
+            scope: {
+                patient: '=',
+                config: '=?'
+            },
+            templateUrl: '/bahmni_config/openmrs/apps/customDisplayControl/views/dischargeSummaryList.html',
+            link: function ($scope) {
+                $scope.summaries = [];
+                $scope.loading = false;
+                $scope.expandedUuid = null;
+
+                var loadSummaries = function () {
+                    if (!$scope.patient || !$scope.patient.uuid) return;
+                    $scope.loading = true;
+                    $http.get('/openmrs/ws/rest/v1/obs', {
+                        params: {
+                            patient: $scope.patient.uuid,
+                            concept: CONCEPT_UUID,
+                            v: 'custom:(uuid,obsDatetime,value,voided,creator:(display,person:(display)),encounter:(uuid,encounterDatetime,visit:(uuid)))',
+                            limit: 20
+                        },
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    }).then(function (resp) {
+                        $scope.loading = false;
+                        var rows = (resp.data && resp.data.results) || [];
+                        var parsed = [];
+                        rows.forEach(function (obs) {
+                            if (!obs || obs.voided || !obs.value) return;
+                            try {
+                                var data = typeof obs.value === 'string' ? JSON.parse(obs.value) : obs.value;
+                                var creator = data.savedBy || (obs.creator && ((obs.creator.person && obs.creator.person.display) || obs.creator.display)) || 'Clinician';
+                                parsed.push({
+                                    uuid: obs.uuid,
+                                    obsDatetime: obs.obsDatetime,
+                                    savedBy: creator,
+                                    data: data
+                                });
+                            } catch (e) {}
+                        });
+                        parsed.sort(function (a, b) {
+                            return new Date(b.obsDatetime || 0) - new Date(a.obsDatetime || 0);
+                        });
+                        $scope.summaries = parsed;
+                        if (parsed.length && !$scope.expandedUuid) {
+                            $scope.expandedUuid = parsed[0].uuid;
+                        }
+                    }).catch(function () {
+                        $scope.loading = false;
+                    });
+                };
+
+                $scope.toggleExpand = function (item) {
+                    $scope.expandedUuid = ($scope.expandedUuid === item.uuid) ? null : item.uuid;
+                };
+
+                $scope.printSummary = function (item) {
+                    if (!item || !item.data) return;
+                    var d = item.data;
+                    var pt = $scope.patient || {};
+                    var esc = function (s) {
+                        return String(s || '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+                    };
+                    var html = '<!doctype html><html><head><title>Discharge Summary</title>' +
+                        '<style>body{font-family:Arial,sans-serif;padding:24px;color:#222;max-width:800px;margin:0 auto;}' +
+                        'h2{margin:0 0 4px 0;color:#00796B;} .meta{font-size:13px;color:#555;margin-bottom:16px;border-bottom:2px solid #00796B;padding-bottom:8px;}' +
+                        '.row{display:flex;gap:20px;margin-bottom:10px;font-size:13px;} .sec{margin:12px 0;} .lbl{font-weight:bold;color:#2c3e50;font-size:13px;margin-bottom:3px;}' +
+                        '.val{border:1px solid #ddd;padding:8px;border-radius:4px;font-size:13px;background:#fafafa;}</style></head><body>' +
+                        '<h2>BORU MEDA GENERAL HOSPITAL — DISCHARGE SUMMARY</h2>' +
+                        '<div class="meta"><strong>Patient:</strong> ' + esc(pt.name) + ' &nbsp;|&nbsp; <strong>ID:</strong> ' + esc(pt.identifier) + ' &nbsp;|&nbsp; <strong>Ward:</strong> ' + esc(d.wardName) + '</div>' +
+                        '<div class="row"><div><strong>Admission Date:</strong> ' + esc(d.admissionDate) + '</div><div><strong>Discharge Date:</strong> ' + esc(d.dischargeDate) + '</div><div><strong>Condition:</strong> ' + esc(d.conditionAtDischarge) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Admission Diagnosis</div><div class="val">' + esc(d.admissionDiagnosis) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Final / Discharge Diagnosis</div><div class="val">' + esc(d.dischargeDiagnosis) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Hospital Course / Clinical Summary</div><div class="val">' + esc(d.hospitalCourse) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Procedures &amp; Treatment Given</div><div class="val">' + esc(d.proceduresAndTreatment) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Key Investigations</div><div class="val">' + esc(d.investigationsSummary) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Discharge Medications</div><div class="val">' + esc(d.dischargeMedications) + '</div></div>' +
+                        '<div class="sec"><div class="lbl">Follow-up Plan &amp; Instructions</div><div class="val">' + esc(d.followUpPlan) + (d.followUpDate ? '<br><strong>Follow-up Date:</strong> ' + esc(d.followUpDate) : '') + '</div></div>' +
+                        '<div style="margin-top:24px;font-size:12px;color:#555;">Prepared by: ' + esc(item.savedBy) + '</div>' +
+                        '</body></html>';
+                    var w = window.open('', '_blank', 'width=850,height=700');
+                    if (w) {
+                        w.document.open();
+                        w.document.write(html);
+                        w.document.close();
+                        w.focus();
+                        w.print();
+                    }
+                };
+
+                $scope.$watch('patient.uuid', function (val) {
+                    if (val) loadSummaries();
+                });
+                $rootScope.$on('bahmni:dischargeSummaryUpdated', loadSummaries);
+                loadSummaries();
+            }
+        };
+    }]);

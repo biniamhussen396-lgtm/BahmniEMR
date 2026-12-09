@@ -1,0 +1,60 @@
+<div class="dashboard-section" style="padding: 10px 12px;">
+    <div ng-if="loading" style="color:#666; font-size:12.5px; padding:6px 0;">
+        <i class="fa fa-spinner fa-spin"></i> Loading discharge summaries...
+    </div>
+    <div ng-if="!loading && (!summaries || summaries.length === 0)" style="color:#7f8c8d; font-size:12.5px; padding:6px 0;">
+        No discharge summaries recorded for this patient.
+    </div>
+    <div ng-repeat="item in summaries track by item.uuid"
+         style="border:1px solid #d5e0df; border-radius:6px; margin-bottom:10px; background:#fff; overflow:hidden;">
+        <div ng-click="toggleExpand(item)"
+             style="padding:9px 12px; background:#f4f8f7; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+                <strong style="color:#00796B; font-size:13px;">
+                    <i class="fa fa-file-text-o"></i>
+                    {{ item.data.dischargeDiagnosis || item.data.admissionDiagnosis || 'Discharge Summary' }}
+                </strong>
+                <div style="font-size:11.5px; color:#555; margin-top:2px;">
+                    <span>Discharged: <strong>{{ item.data.dischargeDate || (item.obsDatetime | date:'yyyy-MM-dd') }}</strong></span>
+                    <span ng-if="item.data.wardName"> &middot; Ward: <strong>{{ item.data.wardName }}</strong></span>
+                    <span ng-if="item.data.conditionAtDischarge"> &middot; Condition: <strong>{{ item.data.conditionAtDischarge }}</strong></span>
+                    <span> &middot; By: {{ item.savedBy }}</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" ng-click="printSummary(item); $event.stopPropagation();"
+                        style="background:#fff; border:1px solid #00796B; color:#00796B; border-radius:4px; padding:3px 8px; font-size:11.5px; cursor:pointer;">
+                    <i class="fa fa-print"></i> Print
+                </button>
+                <i class="fa" ng-class="expandedUuid === item.uuid ? 'fa-chevron-up' : 'fa-chevron-down'" style="color:#00796B;"></i>
+            </div>
+        </div>
+        <div ng-if="expandedUuid === item.uuid" style="padding:10px 12px; font-size:12.5px; line-height:1.5; border-top:1px solid #e6eceb;">
+            <div ng-if="item.data.admissionDate || item.data.admissionDiagnosis" style="margin-bottom:6px;">
+                <span ng-if="item.data.admissionDate"><strong>Admission Date:</strong> {{ item.data.admissionDate }} &nbsp;|&nbsp; </span>
+                <span ng-if="item.data.admissionDiagnosis"><strong>Admission Diagnosis:</strong> {{ item.data.admissionDiagnosis }}</span>
+            </div>
+            <div ng-if="item.data.hospitalCourse" style="margin-bottom:6px;">
+                <strong>Hospital Course:</strong>
+                <div style="white-space:pre-line; color:#333;">{{ item.data.hospitalCourse }}</div>
+            </div>
+            <div ng-if="item.data.proceduresAndTreatment" style="margin-bottom:6px;">
+                <strong>Procedures &amp; Treatment:</strong>
+                <div style="white-space:pre-line; color:#333;">{{ item.data.proceduresAndTreatment }}</div>
+            </div>
+            <div ng-if="item.data.investigationsSummary" style="margin-bottom:6px;">
+                <strong>Key Investigations:</strong>
+                <div style="white-space:pre-line; color:#333;">{{ item.data.investigationsSummary }}</div>
+            </div>
+            <div ng-if="item.data.dischargeMedications" style="margin-bottom:6px;">
+                <strong>Discharge Medications:</strong>
+                <div style="white-space:pre-line; color:#333;">{{ item.data.dischargeMedications }}</div>
+            </div>
+            <div ng-if="item.data.followUpPlan || item.data.followUpDate">
+                <strong>Follow-up Plan:</strong>
+                <span ng-if="item.data.followUpDate" style="color:#00796B; font-weight:600;">({{ item.data.followUpDate }}) </span>
+                <span style="white-space:pre-line; color:#333;">{{ item.data.followUpPlan }}</span>
+            </div>
+        </div>
+    </div>
+</div>
