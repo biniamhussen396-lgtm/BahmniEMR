@@ -1885,6 +1885,21 @@ angular.module('bahmni.clinical')
             }
         };
 
+        $scope.consultation.validateDisposition = function () {
+            var code = ($scope.dispositionCode || '').toUpperCase();
+            if (!code) { return null; }
+            if (code === 'ADMIT' && !($scope.admissionWard && $scope.admissionWard.value)) {
+                return 'Incomplete Disposition: Please select an Admission Ward before saving.';
+            }
+            if (code === 'REFER' && (!($scope.refers && $scope.refers.value) || !($scope.reasonForReferral && $scope.reasonForReferral.value))) {
+                return 'Incomplete Disposition: Please select a Referral Facility and enter a Reason for Referral before saving.';
+            }
+            if (code === 'LINK' && !($scope.linkageVisitType && $scope.linkageVisitType.value) && !($scope.suggestedProvider && $scope.suggestedProvider.value)) {
+                return 'Incomplete Disposition: Please select an OPD or Physician for Patient Linkage before saving.';
+            }
+            return null;
+        };
+
         $scope.consultation.preSaveHandler.register("dispositionSaveHandlerKey", onPreSaveDisposition);
         $scope.$on('$destroy', saveDispositions);
     }]);

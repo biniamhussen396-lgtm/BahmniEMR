@@ -341,9 +341,16 @@ angular.module('bahmni.ipd')
             $scope.closeCurrentVisitAndStartNewVisit = function (targetVisitTypeUuid) {
                 var visitTypeToStart = targetVisitTypeUuid || getTargetWardVisitTypeUuid();
                 if (visitTypeToStart !== null) {
+                    var oldVisitUuid = $scope.visitSummary && $scope.visitSummary.uuid;
                     var encounter = getEncounterData($scope.encounterConfig.getAdmissionEncounterTypeUuid(), visitTypeToStart);
-                    return spinner.forPromise(visitService.endVisitAndCreateEncounter($scope.visitSummary.uuid, encounterService.buildEncounter(encounter)).then(function (response) {
+                    return spinner.forPromise(visitService.endVisitAndCreateEncounter(oldVisitUuid, encounterService.buildEncounter(encounter)).then(function (response) {
                         ngDialog.close();
+                        if (oldVisitUuid && response.data && response.data.visitUuid && oldVisitUuid !== response.data.visitUuid) {
+                            $http.post('/billing-bridge/api/admission-deposit/transfer-visit', {
+                                from_visit_uuid: oldVisitUuid,
+                                to_visit_uuid: response.data.visitUuid
+                            }, { headers: { 'Disable-Error-Interceptor': 'true' } }).catch(function () {});
+                        }
                         spinner.forPromise(visitService.getVisitSummary(response.data.visitUuid).then(function (response) {
                             $scope.visitSummary = new Bahmni.Common.VisitSummary(response.data);
                         }));

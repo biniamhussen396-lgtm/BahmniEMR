@@ -47,6 +47,11 @@ class InitiateDepositRequest(BaseModel):
 class SyncVisitStatusRequest(BaseModel):
     visit_uuid: str
     status: str
+
+
+class TransferVisitDepositRequest(BaseModel):
+    from_visit_uuid: str
+    to_visit_uuid: str
     deposit_paid: float = 0.0
     total_consumed: float = 0.0
     remaining_deposit: float = 0.0
@@ -344,6 +349,31 @@ async def sync_visit_status(req: SyncVisitStatusRequest):
         raise HTTPException(status_code=400, detail=f"Invalid status {req.status}")
     await _set_openmrs_visit_status(req.visit_uuid, req.status)
     return {"success": True, "visit_uuid": req.visit_uuid, "status": req.status}
+
+
+@app.post("/api/admission-deposit/transfer-visit")
+async def transfer_admission_deposit_visit(req: TransferVisitDepositRequest):
+    if not req.from_visit_uuid or not req.to_visit_uuid or req.from_visit_uuid == req.to_visit_uuid:
+        return {"success": True, "transferred": 0}
+    uid, models = _odoo_rpc()
+    orders = models.execute_kw(
+        ODOO_DB, uid, ODOO_PASS, "sale.order", "search_read",
+        [[("visit_uuid", "=", req.from_visit_uuid), ("is_admission_deposit_order", "=", True), ("state", "!=", "cancel")]],
+        {"fields": ["id", "name", "admission_payment_status"]},
+    )
+    if orders:
+        order_ids = [o["id"] for o in orders]
+        models.execute_kw(
+            ODOO_DB, uid, ODOO_PASS, "sale.order", "write",
+            [order_ids, {"visit_uuid": req.to_visit_uuid}],
+        )
+        status = orders[0].get("admission_payment_status") or "PENDING"
+        await _set_openmrs_visit_status(req.to_visit_uuid, status)
+        return {"success": True, "transferred": len(order_ids), "status": status}
+    from_status = await _get_openmrs_visit_status(req.from_visit_uuid)
+    if from_status in {"APPROVED", "DISCHARGE_CLEARED", "PENDING", "EXHAUSTED"}:
+        await _set_openmrs_visit_status(req.to_visit_uuid, from_status)
+    return {"success": True, "transferred": 0, "status": from_status}
 
 
 @app.get("/api/admission-balance/{visit_uuid}")

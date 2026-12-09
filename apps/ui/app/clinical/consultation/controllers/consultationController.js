@@ -733,6 +733,13 @@ angular.module('bahmni.clinical').controller('ConsultationController',
                     messagingService.showMessage("error", "Please select a Lab Location before saving orders.");
                     return $q.when({});
                 }
+                if ($scope.consultation && typeof $scope.consultation.validateDisposition === 'function') {
+                    var dispErr = $scope.consultation.validateDisposition();
+                    if (dispErr) {
+                        messagingService.showMessage("error", dispErr);
+                        return $q.when({});
+                    }
+                }
                 try {
                     var alerts = angular.copy($rootScope.cdssAlerts) || [];
                     var activeAlerts = alerts.filter(function (alert) {
