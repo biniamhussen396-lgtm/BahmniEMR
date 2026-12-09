@@ -255,15 +255,31 @@ angular.module('bahmni.clinical')
                             if ($scope.$parent.activeVisit && $scope.$parent.activeVisit.uuid && visitUuids.indexOf($scope.$parent.activeVisit.uuid) === -1) {
                                 visitUuids.push($scope.$parent.activeVisit.uuid);
                             }
-                            // Preserve active inpatient visits so bed-assigned patients are not stranded as non-admitted.
-                            var closePromises = visitUuids.map(function (vUuid) {
+                            // Preserve active or pending admission visits so patients are not stranded before bed admission completes.
+                            var isVisitLockedForAdmission = function (vUuid) {
                                 return visitService.getVisitSummary(vUuid).then(function (vResp) {
                                     var s = vResp && vResp.data;
-                                    if (s && s.admissionDetails && !s.dischargeDetails) {
+                                    if (!s || s.dischargeDetails) {
+                                        return false;
+                                    }
+                                    if (s.admissionDetails) {
+                                        return true;
+                                    }
+                                    return dispositionService.getDispositionByVisit(vUuid).then(function (dResp) {
+                                        var disps = (dResp && dResp.data) || [];
+                                        return _.some(disps, function (d) {
+                                            return d.code === 'ADMIT' || d.code === 'EMERGENCY_KEEP' ||
+                                                d.conceptName === 'Admit Patient' || d.preferredName === 'Admit Patient' ||
+                                                d.conceptName === 'Emergency keep' || d.preferredName === 'Emergency keep';
+                                        });
+                                    }).catch(function () { return false; });
+                                }).catch(function () { return false; });
+                            };
+                            var closePromises = visitUuids.map(function (vUuid) {
+                                return isVisitLockedForAdmission(vUuid).then(function (locked) {
+                                    if (locked) {
                                         return null;
                                     }
-                                    return visitService.endVisit(vUuid).catch(function () { return null; });
-                                }).catch(function () {
                                     return visitService.endVisit(vUuid).catch(function () { return null; });
                                 });
                             });
@@ -309,9 +325,28 @@ angular.module('bahmni.clinical')
         $scope.closeVisit = function () {
             getAllActiveVisits($scope.patient.uuid).then(function(visits) {
                 if (visits && visits.length > 0) {
-                    visits.forEach(visit => {
-                        visitService.endVisit(visit.uuid);
-                        messagingService.showMessage('info', 'Patient current visit is closed successfully.');      
+                    visits.forEach(function (visit) {
+                        $q.all([
+                            visitService.getVisitSummary(visit.uuid).catch(function () { return null; }),
+                            dispositionService.getDispositionByVisit(visit.uuid).catch(function () { return null; })
+                        ]).then(function (res) {
+                            var s = res[0] && res[0].data;
+                            var disps = (res[1] && res[1].data) || [];
+                            var hasPendingOrActiveAdmission = s && !s.dischargeDetails && (
+                                s.admissionDetails ||
+                                _.some(disps, function (d) {
+                                    return d.code === 'ADMIT' || d.code === 'EMERGENCY_KEEP' ||
+                                        d.conceptName === 'Admit Patient' || d.preferredName === 'Admit Patient' ||
+                                        d.conceptName === 'Emergency keep' || d.preferredName === 'Emergency keep';
+                                })
+                            );
+                            if (hasPendingOrActiveAdmission) {
+                                messagingService.showMessage('error', 'Cannot close visit while patient has a pending or active admission.');
+                                return;
+                            }
+                            visitService.endVisit(visit.uuid);
+                            messagingService.showMessage('info', 'Patient current visit is closed successfully.');
+                        });
                     });
                 }
             });
@@ -1026,7 +1061,11 @@ angular.module('bahmni.clinical')
                 allDispositions = new Bahmni.Clinical.DispostionActionMapper().map(response.data.results[0].answers);
                 $scope.dispositionActions = filterDispositionActions(allDispositions, $scope.$parent.visitSummary);
                 $scope.dispositionCode = consultation.disposition && (!consultation.disposition.voided) ? consultation.disposition.code : null;
-                $scope.dispositionNote = getDispositionNotes();
+            });
+        };
+
+        var hydrateDispositionDetails = function () {
+            $scope.dispositionNote = getDispositionNotes();
                 $scope.refers = getRefers();
                 $scope.durationOfStay = getDurationOfStay();
                 $scope.durationOfStayUnite = getDurationOfStayUnite();
@@ -1066,9 +1105,8 @@ angular.module('bahmni.clinical')
                     $scope.referralApprovalDateTimeRaw = new Date();
                     $scope.updateApprovalDateTimeString();
                 }
-                buildSeniorPhysiciansList();
-                suggestedProviders();
-            });
+            buildSeniorPhysiciansList();
+            suggestedProviders();
         };
 
         var getDispositionActions = function (finalDispositionActions, dispositions, action) {
@@ -1169,62 +1207,62 @@ angular.module('bahmni.clinical')
                 dispositionService.getSuggestedProviderConcept().then(function (response) {
                     $scope.suggestedProviderConceptUuid = (response.data.results && response.data.results[0]) ? response.data.results[0].uuid : $scope.suggestedProviderConceptUuid;
                 }).catch(function (err) { console.warn("Error loading suggested provider concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Reason for referral (text)&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Reason for referral (text)&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.reasonForReferralConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Reason for referral concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Relevant clinical history&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Relevant clinical history&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.clinicalHistoryConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Relevant clinical history concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Treatment provided&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Treatment provided&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.treatmentProvidedConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Treatment provided concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral department&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral department&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralDepartmentConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Referral department concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Patient condition at referral&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Patient condition at referral&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.patientConditionConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Patient condition at referral concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Need ambulance&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Need ambulance&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.needAmbulanceConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Need ambulance concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Need escorting professionals&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Need escorting professionals&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.needEscortingConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Need escorting professionals concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approved By&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approved By&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralApprovedByConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Referral Approved By concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Senior Physician Specialty&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Senior Physician Specialty&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralSeniorPhysicianSpecialtyConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Referral Senior Physician Specialty concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval Method&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval Method&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralApprovalMethodConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Referral Approval Method concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval DateTime&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval DateTime&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralApprovalDateTimeConceptUuid = response.data.results[0].uuid;
                     }
                 }).catch(function (err) { console.warn("Error loading Referral Approval DateTime concept", err); }),
-                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval Notes&v=custom:(uuid)").then(function (response) {
+                $http.get(Bahmni.Common.Constants.conceptSearchByFullNameUrl + "&name=Referral Approval Notes&v=custom:(uuid)", {cache: true}).then(function (response) {
                     if (response.data.results && response.data.results[0]) {
                         $scope.referralApprovalNotesConceptUuid = response.data.results[0].uuid;
                     }
@@ -1233,7 +1271,9 @@ angular.module('bahmni.clinical')
         };
 
         var loadDispositionActions = function () {
-            return getDispositionNotePromise().then(getDispositionActionsPromise);
+            var actionsPromise = getDispositionActionsPromise();
+            $q.all([actionsPromise, getDispositionNotePromise()]).then(hydrateDispositionDetails);
+            return actionsPromise;
         };
 
         $scope.clearDispositionNote = function () {

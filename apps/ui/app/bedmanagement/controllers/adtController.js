@@ -49,11 +49,20 @@ angular.module('bahmni.ipd')
                         headers: { 'Disable-Error-Interceptor': 'true' }
                     }).then(function (r) {
                         var res = (r.data && r.data.results) || [];
-                        return res.length ? res[0].uuid : null;
+                        if (res.length) {
+                            return res[res.length - 1].uuid;
+                        }
+                        // Fallback to latest closed visit (or 'none' for global bypass) when OPD visit was already stopped before bed admission
+                        return $http.get('/openmrs/ws/rest/v1/visit', {
+                            params: { patient: pUuid, includeInactive: true, limit: 1, v: 'custom:(uuid)' },
+                            headers: { 'Disable-Error-Interceptor': 'true' }
+                        }).then(function (r2) {
+                            var res2 = (r2.data && r2.data.results) || [];
+                            return res2.length ? res2[0].uuid : 'none';
+                        }).catch(function () { return 'none'; });
                     });
                 vPromise.then(function (vUuid) {
-                    if (!vUuid) { return; }
-                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(vUuid), {
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(vUuid || 'none'), {
                         headers: { 'Disable-Error-Interceptor': 'true' }
                     });
                 }).then(function (balResp) {
@@ -265,8 +274,8 @@ angular.module('bahmni.ipd')
                 }
             };
 
-            var createEncounterAndContinue = function () {
-                var currentVisitTypeUuid = getCurrentVisitTypeUuid();
+            var createEncounterAndContinue = function (targetVisitTypeUuid) {
+                var currentVisitTypeUuid = targetVisitTypeUuid || getCurrentVisitTypeUuid();
                 if (currentVisitTypeUuid !== null) {
                     var encounterData = getEncounterData($scope.encounterConfig.getAdmissionEncounterTypeUuid(), currentVisitTypeUuid);
                     return spinner.forPromise(encounterService.create(encounterData).then(function (response) {
@@ -284,6 +293,12 @@ angular.module('bahmni.ipd')
                     messagingService.showMessage("error", "MESSAGE_DEFAULT_VISIT_TYPE_INVALID_KEY");
                 }
                 return $q.when({});
+            };
+
+            var getTargetWardVisitTypeUuid = function () {
+                var wardName = _.get($rootScope.selectedBedInfo, 'wardName');
+                var roomName = _.get($rootScope.selectedBedInfo, 'roomName');
+                return getVisitTypeUuid(wardName) || getVisitTypeUuid(roomName) || defaultVisitTypeUuid;
             };
 
             var assignBedToPatient = function (bed, patientUuid, encounterUuid) {
@@ -307,13 +322,6 @@ angular.module('bahmni.ipd')
                 if (angular.isUndefined($rootScope.selectedBedInfo.bed)) {
                     messagingService.showMessage("error", "SELECT_BED_TO_ADMIT_PATIENT_DEFAULT_MESSAGE");
                     unsetButtonClicked();
-                } else if ($scope.visitSummary && $scope.visitSummary.visitType !== $scope.defaultVisitTypeName && !hideStartNewVisitPopUp) {
-                    ngDialog.openConfirm({
-                        template: 'views/visitChangeConfirmation.html',
-                        scope: $scope,
-                        closeByEscape: true,
-                        preCloseCallback: unsetButtonClicked
-                    });
                 } else {
                     ngDialog.openConfirm({
                         template: 'views/admitConfirmation.html',
@@ -330,10 +338,12 @@ angular.module('bahmni.ipd')
                 ngDialog.close();
             };
 
-            $scope.closeCurrentVisitAndStartNewVisit = function () {
-                if (defaultVisitTypeUuid !== null) {
-                    var encounter = getEncounterData($scope.encounterConfig.getAdmissionEncounterTypeUuid(), defaultVisitTypeUuid);
-                    spinner.forPromise(visitService.endVisitAndCreateEncounter($scope.visitSummary.uuid, encounterService.buildEncounter(encounter)).then(function (response) {
+            $scope.closeCurrentVisitAndStartNewVisit = function (targetVisitTypeUuid) {
+                var visitTypeToStart = targetVisitTypeUuid || getTargetWardVisitTypeUuid();
+                if (visitTypeToStart !== null) {
+                    var encounter = getEncounterData($scope.encounterConfig.getAdmissionEncounterTypeUuid(), visitTypeToStart);
+                    return spinner.forPromise(visitService.endVisitAndCreateEncounter($scope.visitSummary.uuid, encounterService.buildEncounter(encounter)).then(function (response) {
+                        ngDialog.close();
                         spinner.forPromise(visitService.getVisitSummary(response.data.visitUuid).then(function (response) {
                             $scope.visitSummary = new Bahmni.Common.VisitSummary(response.data);
                         }));
@@ -372,6 +382,105 @@ angular.module('bahmni.ipd')
             };
             $scope.disableDischargeButton = function () {
                 return (!($rootScope.patient && $rootScope.bedDetails && isCurrentPatientPresentOnSelectedBed())) || $scope.buttonClicked;
+            };
+
+            $scope.disableReturnToOpdButton = function () {
+                return (!($rootScope.patient && !$rootScope.bedDetails)) || $scope.buttonClicked;
+            };
+
+            $scope.returnToOpd = { reason: '', error: '' };
+            $scope.setReturnReason = function (txt) {
+                $scope.returnToOpd.reason = txt;
+                $scope.returnToOpd.error = '';
+            };
+
+            $scope.openReturnToOpd = function () {
+                setButtonClicked();
+                $scope.returnToOpd = { reason: 'No available bed in ward', error: '' };
+                ngDialog.openConfirm({
+                    template: 'views/returnToOpdConfirmation.html',
+                    scope: $scope,
+                    closeByEscape: true,
+                    className: "ngdialog-theme-default ng-dialog-adt-popUp",
+                    preCloseCallback: unsetButtonClicked
+                });
+            };
+
+            $scope.confirmReturnToOpd = function () {
+                var reason = ($scope.returnToOpd && $scope.returnToOpd.reason || '').trim();
+                if (!reason) {
+                    $scope.returnToOpd.error = 'Please enter a reason for returning the patient.';
+                    return;
+                }
+                $scope.returnToOpd.error = '';
+                var visitUuid = ($scope.visitSummary && $scope.visitSummary.uuid) || $stateParams.visitUuid;
+                var findVisitPromise = visitUuid
+                    ? $q.when(visitUuid)
+                    : $http.get('/openmrs/ws/rest/v1/visit', {
+                        params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' }
+                    }).then(function (r) {
+                        var res = (r.data && r.data.results) || [];
+                        return res.length ? res[res.length - 1].uuid : null;
+                    });
+
+                return spinner.forPromise(findVisitPromise.then(function (vUuid) {
+                    if (!vUuid) {
+                        messagingService.showMessage('error', 'No active visit found for this patient.');
+                        ngDialog.close();
+                        return;
+                    }
+                    var encPromise = $http.get('/openmrs/ws/rest/v1/encounter', {
+                        params: {
+                            patient: $scope.patient.uuid,
+                            v: 'custom:(uuid,visit:(uuid),obs:(uuid,voided,concept:(uuid),value:(uuid)))'
+                        }
+                    });
+                    var noteConceptPromise = dispositionService.getDispositionNoteConcept();
+
+                    return $q.all([encPromise, noteConceptPromise]).then(function (results) {
+                        var encounters = (results[0].data && results[0].data.results) || [];
+                        var noteConceptUuid = _.get(results[1], 'data.results[0].uuid');
+                        var voidPromises = [];
+                        encounters.forEach(function (enc) {
+                            if (enc.visit && enc.visit.uuid === vUuid && enc.obs) {
+                                enc.obs.forEach(function (o) {
+                                    if (!o.voided && o.value && o.value.uuid === 'd36dd2e4-5e07-11ef-8f7c-0242ac120002') {
+                                        voidPromises.push($http.delete('/openmrs/ws/rest/v1/obs/' + o.uuid, {
+                                            params: { reason: 'Returned from Bed Management: ' + reason }
+                                        }).catch(function () { return null; }));
+                                    }
+                                });
+                            }
+                        });
+
+                        var notePromise = $q.when(null);
+                        if (noteConceptUuid) {
+                            var visitTypeUuid = ($scope.visitSummary && !$scope.visitSummary.stopDateTime)
+                                ? getVisitTypeUuid($scope.visitSummary.visitType)
+                                : defaultVisitTypeUuid;
+                            var encTypes = ($rootScope.encounterConfig && $rootScope.encounterConfig.encounterTypes) || {};
+                            var consultTypeUuid = encTypes.Consultation || encTypes.CONSULTATION;
+                            if (consultTypeUuid && visitTypeUuid) {
+                                notePromise = encounterService.create({
+                                    patientUuid: $scope.patient.uuid,
+                                    encounterTypeUuid: consultTypeUuid,
+                                    visitTypeUuid: visitTypeUuid,
+                                    locationUuid: locationUuid,
+                                    observations: [{
+                                        concept: { uuid: noteConceptUuid },
+                                        value: 'Returned from Bed Management (No Bed): ' + reason
+                                    }]
+                                }).catch(function () { return null; });
+                            }
+                        }
+
+                        return $q.all(voidPromises.concat([notePromise])).then(function () {
+                            ngDialog.close();
+                            messagingService.showMessage('info', 'Patient returned to OPD: ' + reason);
+                            $state.go('home');
+                        });
+                    });
+                }));
             };
 
             $scope.transfer = function () {
@@ -477,10 +586,11 @@ angular.module('bahmni.ipd')
                         reloadStateWithContextParams();
                         return;
                     }
-                    if (hideStartNewVisitPopUp && $scope.visitSummary && getVisitTypeUuid($scope.visitSummary.visitType) !== defaultVisitTypeUuid) {
-                        $scope.closeCurrentVisitAndStartNewVisit();
+                    var targetVisitTypeUuid = getTargetWardVisitTypeUuid();
+                    if ($scope.visitSummary && !$scope.visitSummary.stopDateTime && targetVisitTypeUuid && getVisitTypeUuid($scope.visitSummary.visitType) !== targetVisitTypeUuid) {
+                        $scope.closeCurrentVisitAndStartNewVisit(targetVisitTypeUuid);
                     } else {
-                        createEncounterAndContinue();
+                        createEncounterAndContinue(targetVisitTypeUuid);
                         $scope.cancelConfirmationDialog();
                     }
                 }));

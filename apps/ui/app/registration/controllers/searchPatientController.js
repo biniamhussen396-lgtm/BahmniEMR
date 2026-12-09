@@ -2,8 +2,8 @@
 
 angular.module('bahmni.registration')
     .controller('SearchPatientController', ['$http', '$rootScope', '$scope', '$location', '$window', 'spinner', 'patientService', 'appService', '$stateParams',
-        'messagingService', '$translate', '$filter', '$bahmniCookieStore', 'encounterService', 'visitService', 'auditLogService', 'ngDialog', 'prescriptionService', 'erTriageConfigService', 'ethiopianGregorianService',
-        function ($http, $rootScope, $scope, $location, $window, spinner, patientService, appService, $stateParams, messagingService, $translate, $filter, $bahmniCookieStore, encounterService, visitService, auditLogService, ngDialog, prescriptionService, erTriageConfigService, ethiopianGregorianService) {
+        'messagingService', '$translate', '$filter', '$bahmniCookieStore', 'encounterService', 'visitService', 'auditLogService', 'ngDialog', 'prescriptionService', 'erTriageConfigService', 'ethiopianGregorianService', 'admittedPatientGuardService',
+        function ($http, $rootScope, $scope, $location, $window, spinner, patientService, appService, $stateParams, messagingService, $translate, $filter, $bahmniCookieStore, encounterService, visitService, auditLogService, ngDialog, prescriptionService, erTriageConfigService, ethiopianGregorianService, admittedPatientGuardService) {
             $scope.results = [];
             $scope.extraIdentifierTypes = _.filter($rootScope.patientConfiguration.identifierTypes, function (identifierType) {
                 return !identifierType.primary;
@@ -543,7 +543,10 @@ angular.module('bahmni.registration')
             );
             //This method open visits for ER patients and redirect them to  ER triage form 
             $scope.startVisitForExistedPatient = function () {
-                $scope.selectTriage();
+                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope).then(function (isAdmitted) {
+                    if (isAdmitted) { return; }
+                    $scope.selectTriage();
+                }));
             };
             var closeVisit = function (visitType) {
                 if (visitType != undefined) {
@@ -603,30 +606,33 @@ angular.module('bahmni.registration')
 
             //This method open visits for CR patients and redirect them to  ER triage form 
             $scope.startVisitForExistedPatientCR = function () {
-                $rootScope.newCRPat = true;
-                var allVisitTypes = ($scope.visitControl && $scope.visitControl.visitTypes) || [];
-                var selectedVisitType = _.find(allVisitTypes, function (visitType) {
-                    return visitType && visitType.name && visitType.name.toLowerCase() === "central triage";
-                }) || allVisitTypes[0];
+                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope).then(function (isAdmitted) {
+                    if (isAdmitted) { return; }
+                    $rootScope.newCRPat = true;
+                    var allVisitTypes = ($scope.visitControl && $scope.visitControl.visitTypes) || [];
+                    var selectedVisitType = _.find(allVisitTypes, function (visitType) {
+                        return visitType && visitType.name && visitType.name.toLowerCase() === "central triage";
+                    }) || allVisitTypes[0];
 
-                if (selectedVisitType && $scope.visitControl && typeof $scope.visitControl.startVisit === 'function') {
-                    $scope.visitControl.startVisit(selectedVisitType);
-                }
-                if ($scope.selectedPatient && $scope.selectedPatient.activeVisitUuid != null) {
-                    visitService.getVisitSummary($scope.selectedPatient.activeVisitUuid).then(function (response) {
-                        closeVisit(response.data);
-                    });
-                }
-                var cleanUuid = ($scope.selectedPatient && $scope.selectedPatient.uuid ? String($scope.selectedPatient.uuid).replace(/^\/+/, '') : '');
-                if (cleanUuid && $scope.visitControl && typeof $scope.visitControl.createVisitOnly === 'function') {
-                    spinner.forPromise($scope.visitControl.createVisitOnly(cleanUuid, $rootScope.visitLocation).then(function (response) {
-                        if (response && response.data && response.data.uuid) {
-                            var vtDisplay = (response.data.visitType && response.data.visitType.display) ? response.data.visitType.display : '';
-                            auditLogService.log(cleanUuid, "OPEN_VISIT", { visitUuid: response.data.uuid, visitType: vtDisplay }, 'MODULE_LABEL_REGISTRATION_KEY');
-                        }
-                    }));
-                }
-                $location.url("/patient/" + cleanUuid + "/crTriageVisit");
+                    if (selectedVisitType && $scope.visitControl && typeof $scope.visitControl.startVisit === 'function') {
+                        $scope.visitControl.startVisit(selectedVisitType);
+                    }
+                    if ($scope.selectedPatient && $scope.selectedPatient.activeVisitUuid != null) {
+                        visitService.getVisitSummary($scope.selectedPatient.activeVisitUuid).then(function (response) {
+                            closeVisit(response.data);
+                        });
+                    }
+                    var cleanUuid = ($scope.selectedPatient && $scope.selectedPatient.uuid ? String($scope.selectedPatient.uuid).replace(/^\/+/, '') : '');
+                    if (cleanUuid && $scope.visitControl && typeof $scope.visitControl.createVisitOnly === 'function') {
+                        spinner.forPromise($scope.visitControl.createVisitOnly(cleanUuid, $rootScope.visitLocation).then(function (response) {
+                            if (response && response.data && response.data.uuid) {
+                                var vtDisplay = (response.data.visitType && response.data.visitType.display) ? response.data.visitType.display : '';
+                                auditLogService.log(cleanUuid, "OPEN_VISIT", { visitUuid: response.data.uuid, visitType: vtDisplay }, 'MODULE_LABEL_REGISTRATION_KEY');
+                            }
+                        }));
+                    }
+                    $location.url("/patient/" + cleanUuid + "/crTriageVisit");
+                }));
             };
             $scope.prescriptionForExistedPatient = function () {
                 var cleanUuid = ($scope.selectedPatient && $scope.selectedPatient.uuid ? String($scope.selectedPatient.uuid).replace(/^\/+/, '') : '');

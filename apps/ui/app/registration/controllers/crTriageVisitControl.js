@@ -2,9 +2,9 @@
 
 angular.module('bahmni.registration')
     .controller('CRTriageVisitController', ['$window', '$scope', '$rootScope', '$state', '$bahmniCookieStore', 'patientService', 'encounterService', '$stateParams', 'spinner', '$timeout', '$q', 'appService', 'openmrsPatientMapper', 'contextChangeHandler', 'messagingService', 'sessionService', 'visitService', '$location', '$translate',
-        'auditLogService', 'formService', 'observationsService', 'ngDialog', '$http',
+        'auditLogService', 'formService', 'observationsService', 'ngDialog', '$http', 'admittedPatientGuardService',
         function ($window, $scope, $rootScope, $state, $bahmniCookieStore, patientService, encounterService, $stateParams, spinner, $timeout, $q, appService, openmrsPatientMapper, contextChangeHandler, messagingService, sessionService, visitService, $location, $translate, auditLogService,
-            formService, observationsService, ngDialog, $http) {
+            formService, observationsService, ngDialog, $http, admittedPatientGuardService) {
             var vm = this;
             var patientUuid = $stateParams.patientUuid;
             var extensions = appService.getAppDescriptor().getExtensions("org.bahmni.registration.conceptSetGroup.observations", "crconfig");
@@ -49,6 +49,11 @@ angular.module('bahmni.registration')
                     $scope.patient.name = (person && person.names && person.names[0] && person.names[0].display) || p.display || ($scope.patient && $scope.patient.name) || '';
                     $scope.patient.uuid = p.uuid || patientUuid;
                     $scope.patient.identifier = (p.identifiers && p.identifiers[0] && p.identifiers[0].identifier) || ($scope.patient && $scope.patient.identifier) || '';
+                    admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.patient, $scope).then(function (isAdmitted) {
+                        if (isAdmitted) {
+                            $location.url('/search');
+                        }
+                    });
                 });
                 return deferred.promise;
             };

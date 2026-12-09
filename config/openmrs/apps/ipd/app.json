@@ -38,7 +38,7 @@
         "patientForwardUrl": "../bedmanagement/#/patient/{{patientUuid}}/visit/{{visitUuid}}/dashboard",
         "dashboard": {
             "translationKey": "DASHBOARD_TAB_GENERAL_KEY",
-            "dischargeConceptName": "Discharge Type",
+            "dischargeConceptName": "",
             "admitConceptName": "Admission Type",
             "transferConceptName": "Transfer Note",
             "sections": {

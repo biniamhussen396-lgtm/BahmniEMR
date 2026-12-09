@@ -286,13 +286,14 @@ angular.module('bahmni.registration')
                     } else {
                         dispositionService.getDispositionByVisit(vm.visitUuid).then(function (dispResponse) {
                             var dispositions = dispResponse.data;
-                            var hasEmergencyKeep = _.some(dispositions, function (d) {
-                                return d.code === "EMERGENCY_KEEP" || d.conceptName === "Emergency keep" || d.preferredName === "Emergency keep";
+                            var hasPendingAdmissionOrKeep = _.some(dispositions, function (d) {
+                                return d.code === "EMERGENCY_KEEP" || d.conceptName === "Emergency keep" || d.preferredName === "Emergency keep" ||
+                                    d.code === "ADMIT" || d.conceptName === "Admit Patient" || d.preferredName === "Admit Patient";
                             });
-                            if (hasEmergencyKeep) {
+                            if (hasPendingAdmissionOrKeep) {
                                 messagingService.showMessage("error", 'REGISTRATION_VISIT_CANNOT_BE_CLOSED');
                                 var messageParams = {visitUuid: vm.visitUuid, visitType: visitSummary.visitType};
-                                auditLogService.log(patientUuid, 'CLOSE_VISIT_FAILED_EMERGENCY_KEEP', messageParams, 'MODULE_LABEL_REGISTRATION_KEY');
+                                auditLogService.log(patientUuid, 'CLOSE_VISIT_FAILED_PENDING_ADMISSION', messageParams, 'MODULE_LABEL_REGISTRATION_KEY');
                             } else {
                                 closeVisit(visitSummary.visitType);
                             }

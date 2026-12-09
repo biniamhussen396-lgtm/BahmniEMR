@@ -25,6 +25,10 @@
             <button class="adt-admit" ng-click="admit()" ng-disabled="disableAdmitButton() || !isAdmissionPaymentPaid()">{{'ADMIT_KEY' | translate}}</button>
             <button class="adt-transfer" ng-click="transfer()" ng-disabled="disableTransfer()">{{'MOVEMENT_KEY' | translate}}</button>
             <button class="adt-discharge" ng-click="discharge()" ng-disabled="disableDischargeButton()">{{'DISCHARGE_KEY' | translate}}</button>
+            <button class="adt-return" ng-click="openReturnToOpd()" ng-disabled="disableReturnToOpdButton()"
+                    style="background:#d35400;color:#fff;border:none;margin-top:6px;width:100%;padding:6px 10px;border-radius:3px;cursor:pointer;">
+                Return Back (No Bed)
+            </button>
         </div>
     </form>
 </div>

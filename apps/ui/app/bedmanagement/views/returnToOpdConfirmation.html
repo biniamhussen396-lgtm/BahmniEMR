@@ -1,0 +1,50 @@
+<div class="revise-refill-modal-wrapper discharge-wrapper" aria-labelledby="dialog-label">
+    <style type="text/css">
+        .opd-header-wrapper {
+            z-index: 10000 !important;
+        }
+        .return-reason-chip {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 0 6px 6px 0;
+            border-radius: 12px;
+            border: 1px solid #d35400;
+            background: #fdf2e9;
+            color: #a04000;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .return-reason-chip:hover {
+            background: #f5cba7;
+        }
+    </style>
+    <div class="ngdialog-close clearfix"></div>
+    <div class="clearfix">
+        <h4 style="color:#a04000;">Return Patient to OPD (No Bed Available)</h4>
+    </div>
+    <div class="transfer-section discharge-bed-section">
+        <p class="patient-attributes dialog-patient-name">
+            <label for="patient-name">{{'PATIENT_NAME_KEY' | translate}}</label>
+            <span id="patient-name">{{$root.patient.name}}</span>
+            <label for="patient-id">{{'PATIENT_ID_KEY' | translate}}</label>
+            <span id="patient-id">{{$root.patient.identifier}}</span>
+        </p>
+        <div style="margin-top:10px;">
+            <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Quick Reasons:</div>
+            <span class="return-reason-chip" ng-click="setReturnReason('No available bed in ward')">No available bed in ward</span>
+            <span class="return-reason-chip" ng-click="setReturnReason('Ward at full capacity')">Ward at full capacity</span>
+            <span class="return-reason-chip" ng-click="setReturnReason('Bed reserved for emergency')">Bed reserved for emergency</span>
+        </div>
+        <div style="margin-top:8px;">
+            <label style="display:block;font-weight:600;margin-bottom:4px;">Reason for Return <span style="color:#c0392b;">*</span></label>
+            <textarea ng-model="returnToOpd.reason" rows="3" placeholder="Enter reason for returning patient (e.g., No available bed in Eye Ward)..."
+                      style="width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:13px;"></textarea>
+            <div ng-if="returnToOpd.error" style="color:#c0392b;font-size:12px;margin-top:4px;">{{returnToOpd.error}}</div>
+        </div>
+    </div>
+    <div class="dialog-button-group ipd-button-group">
+        <button id="modal-return-confirm" class="secondary-button" style="background:#d35400;color:#fff;border-color:#ba4a00;" ng-click="confirmReturnToOpd()">Confirm Return</button>
+        <button id="modal-return-cancel" class="secondary-button" ng-click="cancelConfirmationDialog()">{{'CANCEL_KEY' | translate}}</button>
+    </div>
+    <span class="ngdialog-end"></span>
+</div>

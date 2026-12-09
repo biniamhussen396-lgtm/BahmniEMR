@@ -2,9 +2,9 @@
 
 angular.module('bahmni.registration')
     .controller('ERTriageVisitController', ['$window', '$scope', '$rootScope', '$state', '$bahmniCookieStore', 'patientService', 'encounterService', '$stateParams', 'spinner', '$timeout', '$q', 'appService', 'openmrsPatientMapper', 'contextChangeHandler', 'messagingService', 'sessionService', 'visitService', '$location', '$translate',
-        'auditLogService', 'formService', 'observationsService', '$http', 'dispositionService', 'erTriageConfigService',
+        'auditLogService', 'formService', 'observationsService', '$http', 'dispositionService', 'erTriageConfigService', 'admittedPatientGuardService',
         function ($window, $scope, $rootScope, $state, $bahmniCookieStore, patientService, encounterService, $stateParams, spinner, $timeout, $q, appService, openmrsPatientMapper, contextChangeHandler, messagingService, sessionService, visitService, $location, $translate, auditLogService,
-                  formService, observationsService, $http, dispositionService, erTriageConfigService) {
+                  formService, observationsService, $http, dispositionService, erTriageConfigService, admittedPatientGuardService) {
             var vm = this;
             var patientUuid = $stateParams.patientUuid;
             var triageType = $stateParams.triageType;
@@ -26,6 +26,12 @@ angular.module('bahmni.registration')
                     var person = p.person || (openMRSPatient && openMRSPatient.person);
                     $scope.patient.name = (person && person.names && person.names[0] && person.names[0].display) || p.display || ($scope.patient && $scope.patient.name) || '';
                     $scope.patient.uuid = p.uuid || patientUuid;
+                    $scope.patient.identifier = (p.identifiers && p.identifiers[0] && p.identifiers[0].identifier) || ($scope.patient && $scope.patient.identifier) || '';
+                    admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.patient, $scope).then(function (isAdmitted) {
+                        if (isAdmitted) {
+                            $location.url('/search');
+                        }
+                    });
                 });
                 return deferred.promise;
             };
