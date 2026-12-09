@@ -1,8 +1,9 @@
+import asyncio
 import json
 import logging
 import os
 import xmlrpc.client
-from typing import Optional
+from typing import Dict, Optional
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -71,42 +72,55 @@ def _odoo_rpc():
     return uid, models
 
 
-async def _set_openmrs_visit_status(visit_uuid: str, status_value: str) -> None:
-    auth = (OPENMRS_USER, OPENMRS_PASS)
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        v_resp = await client.get(
-            f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}?v=custom:(uuid,attributes:(uuid,value,voided,attributeType:(uuid,display)))",
-            auth=auth,
-        )
-        if v_resp.status_code >= 400:
-            raise HTTPException(
-                status_code=502,
-                detail=f"OpenMRS visit lookup failed ({v_resp.status_code}): {v_resp.text}",
-            )
-        visit_data = v_resp.json()
-        existing_attr_uuid = None
-        for attr in visit_data.get("attributes", []):
-            if not attr.get("voided") and (attr.get("attributeType") or {}).get("uuid") == ATTR_TYPE_UUID:
-                existing_attr_uuid = attr.get("uuid")
-                break
+_visit_status_locks: Dict[str, asyncio.Lock] = {}
 
-        if existing_attr_uuid:
-            r = await client.post(
-                f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}/attribute/{existing_attr_uuid}",
+
+async def _set_openmrs_visit_status(visit_uuid: str, status_value: str) -> None:
+    lock = _visit_status_locks.setdefault(visit_uuid, asyncio.Lock())
+    async with lock:
+        auth = (OPENMRS_USER, OPENMRS_PASS)
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            v_resp = await client.get(
+                f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}?v=custom:(uuid,attributes:(uuid,value,voided,attributeType:(uuid,display)))",
                 auth=auth,
-                json={"value": status_value},
             )
-        else:
-            r = await client.post(
-                f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}/attribute",
-                auth=auth,
-                json={"attributeType": ATTR_TYPE_UUID, "value": status_value},
-            )
-        if r.status_code >= 400:
-            raise HTTPException(
-                status_code=502,
-                detail=f"Failed to update OpenMRS visit attribute ({r.status_code}): {r.text}",
-            )
+            if v_resp.status_code >= 400:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"OpenMRS visit lookup failed ({v_resp.status_code}): {v_resp.text}",
+                )
+            visit_data = v_resp.json()
+            existing_uuids = [
+                attr.get("uuid")
+                for attr in visit_data.get("attributes", [])
+                if not attr.get("voided")
+                and (attr.get("attributeType") or {}).get("uuid") == ATTR_TYPE_UUID
+                and attr.get("uuid")
+            ]
+
+            for extra_uuid in existing_uuids[1:]:
+                await client.delete(
+                    f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}/attribute/{extra_uuid}",
+                    auth=auth,
+                )
+
+            if existing_uuids:
+                r = await client.post(
+                    f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}/attribute/{existing_uuids[0]}",
+                    auth=auth,
+                    json={"value": status_value},
+                )
+            else:
+                r = await client.post(
+                    f"{OPENMRS_URL}/ws/rest/v1/visit/{visit_uuid}/attribute",
+                    auth=auth,
+                    json={"attributeType": ATTR_TYPE_UUID, "value": status_value},
+                )
+            if r.status_code >= 400:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Failed to update OpenMRS visit attribute ({r.status_code}): {r.text}",
+                )
 
 
 async def _get_openmrs_visit_status(visit_uuid: str) -> Optional[str]:
