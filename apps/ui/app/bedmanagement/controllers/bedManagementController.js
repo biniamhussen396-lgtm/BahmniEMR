@@ -94,8 +94,14 @@ angular.module('bahmni.ipd')
             };
 
             var getWardDetails = function (department) {
+                var byUuid = _.filter($scope.wards, function (entry) {
+                    return entry.ward && entry.ward.uuid === department.uuid;
+                });
+                if (byUuid.length) {
+                    return byUuid;
+                }
                 return _.filter($scope.wards, function (entry) {
-                    return entry.ward.uuid === department.uuid;
+                    return entry.ward && department.name && entry.ward.name === department.name;
                 });
             };
 
@@ -112,12 +118,14 @@ angular.module('bahmni.ipd')
                 return wardService.bedsForWard(department.uuid).then(function (response) {
                     var wardDetails = getWardDetails(department);
                     var rooms = getRoomsForWard(response.data.bedLayouts);
+                    var computedTotal = _.reduce(rooms, function (sum, r) { return sum + (r.totalBeds || 0); }, 0);
+                    var computedOccupied = _.reduce(rooms, function (sum, r) { return sum + ((r.totalBeds || 0) - (r.availableBeds || 0)); }, 0);
                     $scope.ward = {
                         rooms: rooms,
                         uuid: department.uuid,
                         name: department.name,
-                        totalBeds: wardDetails[0].totalBeds,
-                        occupiedBeds: wardDetails[0].occupiedBeds
+                        totalBeds: wardDetails.length ? wardDetails[0].totalBeds : computedTotal,
+                        occupiedBeds: wardDetails.length ? wardDetails[0].occupiedBeds : computedOccupied
                     };
                     $scope.departmentSelected = true;
                     $rootScope.selectedBedInfo.wardName = department.name;
