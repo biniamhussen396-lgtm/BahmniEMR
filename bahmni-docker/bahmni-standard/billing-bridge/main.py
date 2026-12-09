@@ -280,8 +280,6 @@ async def initiate_admission_deposit(req: InitiateDepositRequest):
             "order_name": "BYPASSED",
         }
 
-    await _set_openmrs_visit_status(req.visit_uuid, "PENDING")
-
     uid, models = _odoo_rpc()
     existing = models.execute_kw(
         ODOO_DB, uid, ODOO_PASS, "sale.order", "search_read",
@@ -289,13 +287,17 @@ async def initiate_admission_deposit(req: InitiateDepositRequest):
         {"fields": ["id", "name", "admission_payment_status", "deposit_paid", "remaining_deposit"], "limit": 1},
     )
     if existing:
+        existing_status = existing[0].get("admission_payment_status", "PENDING")
+        await _set_openmrs_visit_status(req.visit_uuid, existing_status)
         return {
             "success": True,
             "visit_uuid": req.visit_uuid,
-            "status": existing[0].get("admission_payment_status", "PENDING"),
+            "status": existing_status,
             "order_id": existing[0]["id"],
             "order_name": existing[0]["name"],
         }
+
+    await _set_openmrs_visit_status(req.visit_uuid, "PENDING")
 
     partner_id = _find_or_create_partner(uid, models, req)
     product_id = _ensure_odoo_deposit_product(uid, models)
