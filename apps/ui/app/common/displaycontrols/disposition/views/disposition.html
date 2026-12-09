@@ -14,6 +14,10 @@
                         <span ng-if="disposition.code === 'EMERGENCY_KEEP' && isExpired($index)" style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
                             <i class="fa fa-exclamation-triangle"></i> Expired
                         </span>
+                        <span ng-if="getNotes(disposition) && getNotes(disposition).indexOf('Returned from Bed Management') === 0"
+                              style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; background-color: #fdebd0; color: #9c3d00; border: 1px solid #e67e22;">
+                            <i class="fa fa-exclamation-circle"></i> Returned from Bed Management (No Bed)
+                        </span>
                     </span>
                 </td>
                 <td class="value">

@@ -432,19 +432,24 @@ angular.module('bahmni.ipd')
                     var encPromise = $http.get('/openmrs/ws/rest/v1/encounter', {
                         params: {
                             patient: $scope.patient.uuid,
-                            v: 'custom:(uuid,visit:(uuid),obs:(uuid,voided,concept:(uuid),value:(uuid)))'
+                            v: 'custom:(uuid,visit:(uuid),obs:(uuid,voided,concept:(uuid),value:(uuid),groupMembers:(uuid,voided,concept:(uuid),value:(uuid))))'
                         }
                     });
                     var noteConceptPromise = dispositionService.getDispositionNoteConcept();
 
                     return $q.all([encPromise, noteConceptPromise]).then(function (results) {
                         var encounters = (results[0].data && results[0].data.results) || [];
-                        var noteConceptUuid = _.get(results[1], 'data.results[0].uuid');
+                        var noteConceptUuid = _.get(results[1], 'data.results[0].uuid') || 'd36f63e1-5e07-11ef-8f7c-0242ac120002';
                         var voidPromises = [];
+                        var ADMIT_CONCEPT_UUID = 'd36dd2e4-5e07-11ef-8f7c-0242ac120002';
                         encounters.forEach(function (enc) {
                             if (enc.visit && enc.visit.uuid === vUuid && enc.obs) {
                                 enc.obs.forEach(function (o) {
-                                    if (!o.voided && o.value && o.value.uuid === 'd36dd2e4-5e07-11ef-8f7c-0242ac120002') {
+                                    if (o.voided) { return; }
+                                    var hasAdmitMember = _.some(o.groupMembers || [], function (m) {
+                                        return !m.voided && m.value && m.value.uuid === ADMIT_CONCEPT_UUID;
+                                    });
+                                    if (hasAdmitMember || (o.value && o.value.uuid === ADMIT_CONCEPT_UUID)) {
                                         voidPromises.push($http.delete('/openmrs/ws/rest/v1/obs/' + o.uuid, {
                                             params: { reason: 'Returned from Bed Management: ' + reason }
                                         }).catch(function () { return null; }));
@@ -454,30 +459,38 @@ angular.module('bahmni.ipd')
                         });
 
                         var notePromise = $q.when(null);
-                        if (noteConceptUuid) {
-                            var visitTypeUuid = ($scope.visitSummary && !$scope.visitSummary.stopDateTime)
-                                ? getVisitTypeUuid($scope.visitSummary.visitType)
-                                : defaultVisitTypeUuid;
-                            var encTypes = ($rootScope.encounterConfig && $rootScope.encounterConfig.encounterTypes) || {};
-                            var consultTypeUuid = encTypes.Consultation || encTypes.CONSULTATION;
-                            if (consultTypeUuid && visitTypeUuid) {
-                                notePromise = encounterService.create({
-                                    patientUuid: $scope.patient.uuid,
-                                    encounterTypeUuid: consultTypeUuid,
-                                    visitTypeUuid: visitTypeUuid,
-                                    locationUuid: locationUuid,
-                                    observations: [{
-                                        concept: { uuid: noteConceptUuid },
-                                        value: 'Returned from Bed Management (No Bed): ' + reason
-                                    }]
-                                }).catch(function () { return null; });
-                            }
+                        var visitTypeUuid = ($scope.visitSummary && !$scope.visitSummary.stopDateTime)
+                            ? getVisitTypeUuid($scope.visitSummary.visitType)
+                            : defaultVisitTypeUuid;
+                        var encTypes = ($rootScope.encounterConfig && $rootScope.encounterConfig.encounterTypes) || {};
+                        var consultTypeUuid = ($rootScope.encounterConfig && typeof $rootScope.encounterConfig.getConsultationEncounterTypeUuid === 'function' && $rootScope.encounterConfig.getConsultationEncounterTypeUuid()) ||
+                            encTypes.Consultation || encTypes.CONSULTATION;
+                        if (consultTypeUuid && visitTypeUuid) {
+                            notePromise = encounterService.create({
+                                patientUuid: $scope.patient.uuid,
+                                encounterTypeUuid: consultTypeUuid,
+                                visitTypeUuid: visitTypeUuid,
+                                locationUuid: locationUuid,
+                                observations: [{
+                                    concept: { uuid: 'd36f108c-5e07-11ef-8f7c-0242ac120002' },
+                                    groupMembers: [
+                                        {
+                                            concept: { uuid: 'd36e97b8-5e07-11ef-8f7c-0242ac120002' },
+                                            value: { uuid: 'e14bd13f-a598-4584-b40a-37ed065365df' }
+                                        },
+                                        {
+                                            concept: { uuid: noteConceptUuid },
+                                            value: 'Returned from Bed Management (No Bed): ' + reason
+                                        }
+                                    ]
+                                }]
+                            }).catch(function () { return null; });
                         }
 
                         return $q.all(voidPromises.concat([notePromise])).then(function () {
                             ngDialog.close();
                             messagingService.showMessage('info', 'Patient returned to OPD: ' + reason);
-                            $state.go('home');
+                            $state.go('home', {}, { reload: true });
                         });
                     });
                 }));
