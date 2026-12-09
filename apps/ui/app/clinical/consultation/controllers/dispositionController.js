@@ -1147,6 +1147,15 @@ angular.module('bahmni.clinical')
                 finalDispositionActions = getDispositionActions(finalDispositionActions, dispositions, { name: defaultDispositions[9] });
                 finalDispositionActions = getDispositionActions(finalDispositionActions, dispositions, { name: defaultDispositions[7] });
             }
+            var curDispCode = (consultation.disposition && !consultation.disposition.voided && consultation.disposition.code)
+                ? String(consultation.disposition.code).toUpperCase() : '';
+            var isAdmittedOrInProcess = (visitSummary && visitSummary.isAdmitted() && !visitSummary.isDischarged()) ||
+                (curDispCode === 'ADMIT' || curDispCode === 'EMERGENCY_KEEP' || curDispCode === 'DISCHARGE');
+            if (isAdmittedOrInProcess) {
+                finalDispositionActions = _.filter(finalDispositionActions, function (d) {
+                    return d.name !== 'Close Visit' && d.code !== 'CLOSE_VISIT';
+                });
+            }
             return finalDispositionActions;
         };
 

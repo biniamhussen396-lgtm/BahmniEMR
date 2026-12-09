@@ -272,7 +272,24 @@ angular.module('bahmni.registration')
                         $scope.visitTypeUuid = matchedVisit.visitType.uuid;
                         vm.visitTypeUuid = matchedVisit.visitType.uuid;
                     }
-                    $scope.canCloseVisit = isUserPrivilegedToCloseVisit() && hasActiveVisit;
+                    $scope.canCloseVisit = false;
+                    if (isUserPrivilegedToCloseVisit() && hasActiveVisit) {
+                        $q.all([
+                            visitService.getVisitSummary(vm.visitUuid).catch(function () { return null; }),
+                            dispositionService.getDispositionByVisit(vm.visitUuid).catch(function () { return null; })
+                        ]).then(function (res) {
+                            var summary = res[0] && res[0].data;
+                            var disps = (res[1] && res[1].data) || [];
+                            var isAdmitted = summary && summary.admissionDetails && !summary.dischargeDetails;
+                            var hasPendingAdmOrDischarge = (!summary || !summary.dischargeDetails) && _.some(disps, function (d) {
+                                return d.code === 'ADMIT' || d.code === 'EMERGENCY_KEEP' || d.code === 'DISCHARGE' ||
+                                    d.conceptName === 'Admit Patient' || d.preferredName === 'Admit Patient' ||
+                                    d.conceptName === 'Emergency keep' || d.preferredName === 'Emergency keep' ||
+                                    d.conceptName === 'Discharge Patient' || d.preferredName === 'Discharge Patient';
+                            });
+                            $scope.canCloseVisit = !isAdmitted && !hasPendingAdmOrDischarge;
+                        });
+                    }
                 });
             };
 
