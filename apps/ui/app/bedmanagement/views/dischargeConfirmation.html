@@ -22,11 +22,33 @@
             <span>#{{$root.bedDetails.bedNumber}}</span>
         </p>
     </div>
+    <div ng-if="admissionPaymentInfo" style="margin:10px 0;padding:10px 12px;border-radius:5px;border-left:4px solid #00796B;background:#f4fbf9;font-size:12.5px;"
+         ng-style="requiresFeeConfirmation() ? {'border-left-color':'#c0392b','background':'#fdecea'} : {'border-left-color':'#27ae60','background':'#eafaf1'}">
+        <div style="font-weight:700;margin-bottom:5px;">
+            Admission Deposit &amp; Remaining Fee:
+            <span style="padding:2px 8px;border-radius:10px;color:#fff;font-size:11px;margin-left:4px;"
+                  ng-style="{'background': requiresFeeConfirmation() ? '#c0392b' : '#27ae60'}">
+                {{ getAdmissionPaymentDisplay() }}
+            </span>
+        </div>
+        <div>
+            Deposit Paid: <strong>{{ admissionPaymentInfo.deposit_paid || 0 | number:2 }}</strong> |
+            Consumed: <strong>{{ admissionPaymentInfo.total_consumed || 0 | number:2 }}</strong> |
+            Remaining: <strong>{{ admissionPaymentInfo.remaining_deposit || 0 | number:2 }}</strong>
+            <span ng-if="admissionPaymentInfo.balance_amount > 0 && admissionPaymentInfo.balance_type">
+                ({{ admissionPaymentInfo.balance_type }}: <strong>{{ admissionPaymentInfo.balance_amount | number:2 }}</strong>)
+            </span>
+        </div>
+        <label ng-if="requiresFeeConfirmation()" style="display:flex;align-items:center;gap:6px;margin-top:8px;color:#922b21;font-weight:600;cursor:pointer;">
+            <input type="checkbox" ng-model="dischargeFeeState.confirmed">
+            I confirm the remaining fee / balance has been verified and settled in Odoo.
+        </label>
+    </div>
     <div id="adtNotes" ng-if="getDischargeConceptConfig" class="concept-set-container">
         <concept-set style="font-weight: bolder;" concept-set-name="getDischargeConceptConfig" observations="adtObservations"></concept-set>
     </div>
     <div class="dialog-button-group ipd-button-group">
-        <button id="modal-revise-button1" class="secondary-button" ng-click="dischargeConfirmation()">{{'DISCHARGE_KEY' | translate}}</button>
+        <button id="modal-revise-button1" class="secondary-button" ng-disabled="requiresFeeConfirmation() && !dischargeFeeState.confirmed" ng-click="dischargeConfirmation()">{{'DISCHARGE_KEY' | translate}}</button>
         <button id="modal-revise-button3" class="secondary-button" ng-click="cancelConfirmationDialog()">{{'CANCEL_KEY' | translate}}</button>
     </div>
 

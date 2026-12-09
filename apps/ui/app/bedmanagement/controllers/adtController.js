@@ -551,22 +551,48 @@ angular.module('bahmni.ipd')
                 }));
             };
 
+            $scope.dischargeFeeState = { confirmed: false };
+            $scope.requiresFeeConfirmation = function () {
+                if (!$scope.admissionPaymentInfo || $scope.admissionPaymentInfo.bypassed) {
+                    return false;
+                }
+                var st = $scope.admissionPaymentInfo.status;
+                if (st === 'DISCHARGE_CLEARED') {
+                    return false;
+                }
+                if (st === 'EXHAUSTED' || st === 'PENDING' || st === 'NONE') {
+                    return true;
+                }
+                return ($scope.admissionPaymentInfo.remaining_deposit || 0) < 0;
+            };
+
             $scope.discharge = function () {
                 setButtonClicked();
                 if (!$rootScope.bedDetails.bedNumber) {
                     messagingService.showMessage("error", "SELECT_BED_TO_DISCHARGE_MESSAGE");
+                    unsetButtonClicked();
                 } else {
+                    $scope.dischargeFeeState.confirmed = false;
                     visitService.search({patient: $scope.patient.uuid, v: customVisitParams, includeInactive: false}).then(function (visitResponse) {
                         var visitUuid = getPatientSpecificActiveVisits(visitResponse);
                         if (!visitUuid) {
                             messagingService.showMessage("error", "NO_ACTIVE_VISIT_MESSAGE");
+                            unsetButtonClicked();
                         } else {
-                            ngDialog.openConfirm({
-                                template: 'views/dischargeConfirmation.html',
-                                scope: $scope,
-                                closeByEscape: true,
-                                className: "ngdialog-theme-default ng-dialog-adt-popUp",
-                                preCloseCallback: unsetButtonClicked
+                            $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(visitUuid), {
+                                headers: { 'Disable-Error-Interceptor': 'true' }
+                            }).then(function (balResp) {
+                                if (balResp && balResp.data) {
+                                    $scope.admissionPaymentInfo = balResp.data;
+                                }
+                            }).catch(function () {}).finally(function () {
+                                ngDialog.openConfirm({
+                                    template: 'views/dischargeConfirmation.html',
+                                    scope: $scope,
+                                    closeByEscape: true,
+                                    className: "ngdialog-theme-default ng-dialog-adt-popUp",
+                                    preCloseCallback: unsetButtonClicked
+                                });
                             });
                         }
                     });
