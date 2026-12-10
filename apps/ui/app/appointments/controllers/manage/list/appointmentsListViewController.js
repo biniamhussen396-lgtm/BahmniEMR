@@ -543,29 +543,64 @@ angular.module('bahmni.appointments')
                             return (byName && byName.uuid) || (opd && opd.uuid) || (list[0] && list[0].uuid) || null;
                         });
                     }).catch(function () { return null; });
-                var activePromise = getJson('/openmrs/ws/rest/v1/visit?patient=' + encodeURIComponent(patientUuid) + '&includeInactive=false&v=custom:(uuid,location:(uuid),visitType:(uuid))')
+                var encTypePromise = $rootScope._cachedRegEncTypeUuid
+                    ? Promise.resolve($rootScope._cachedRegEncTypeUuid)
+                    : getJson('/openmrs/ws/rest/v1/encountertype?v=custom:(uuid,name)').then(function (etResp) {
+                        var list = (etResp && etResp.results) || [];
+                        var reg = list.find(function (x) { return x.name === 'REG'; }) || list.find(function (x) { return x.name === 'Consultation'; }) || list[0];
+                        $rootScope._cachedRegEncTypeUuid = (reg && reg.uuid) || 'd352e230-5e07-11ef-8f7c-0242ac120002';
+                        return $rootScope._cachedRegEncTypeUuid;
+                    }).catch(function () { return 'd352e230-5e07-11ef-8f7c-0242ac120002'; });
+                var activePromise = getJson('/openmrs/ws/rest/v1/visit?patient=' + encodeURIComponent(patientUuid) + '&includeInactive=false&v=custom:(uuid,location:(uuid),visitType:(uuid),encounters:(uuid,location:(uuid),voided))')
                     .then(function (vResp) { return (vResp && vResp.results) || []; })
                     .catch(function () { return []; });
-                return Promise.all([vtPromise, activePromise]).then(function (res) {
+                var providerUuid = ($rootScope.currentProvider && $rootScope.currentProvider.uuid) || null;
+                return Promise.all([vtPromise, encTypePromise, activePromise]).then(function (res) {
                     var visitTypeUuid = res[0];
-                    var activeVisits = res[1];
+                    var encTypeUuid = res[1];
+                    var activeVisits = res[2];
+                    var nowIso = new Date().toISOString();
+                    var providersArr = providerUuid ? [{ provider: providerUuid, encounterRole: 'a0b03050-c99b-11e0-9572-0800200c9a66' }] : [];
                     if (activeVisits.length > 0) {
                         var cur = activeVisits[0];
                         var curLoc = cur.location && cur.location.uuid;
                         var curVt = cur.visitType && cur.visitType.uuid;
+                        var p = Promise.resolve(cur);
                         if (curLoc !== locationUuid || (visitTypeUuid && curVt !== visitTypeUuid)) {
                             var upd = { location: locationUuid };
                             if (visitTypeUuid) upd.visitType = visitTypeUuid;
-                            return postJson('/openmrs/ws/rest/v1/visit/' + encodeURIComponent(cur.uuid), upd);
+                            p = postJson('/openmrs/ws/rest/v1/visit/' + encodeURIComponent(cur.uuid), upd);
                         }
-                        return cur;
+                        var hasLocEnc = (cur.encounters || []).some(function (e) {
+                            return !e.voided && e.location && e.location.uuid === locationUuid;
+                        });
+                        if (!hasLocEnc && encTypeUuid) {
+                            return p.then(function () {
+                                return postJson('/openmrs/ws/rest/v1/encounter', {
+                                    encounterDatetime: nowIso,
+                                    patient: patientUuid,
+                                    encounterType: encTypeUuid,
+                                    location: locationUuid,
+                                    visit: cur.uuid,
+                                    encounterProviders: providersArr
+                                });
+                            });
+                        }
+                        return p;
                     }
-                    if (!visitTypeUuid) return null;
-                    return postJson('/openmrs/ws/rest/v1/visit', {
+                    if (!visitTypeUuid || !encTypeUuid) return null;
+                    return postJson('/openmrs/ws/rest/v1/encounter', {
+                        encounterDatetime: nowIso,
                         patient: patientUuid,
-                        visitType: visitTypeUuid,
+                        encounterType: encTypeUuid,
                         location: locationUuid,
-                        startDatetime: new Date().toISOString()
+                        encounterProviders: providersArr,
+                        visit: {
+                            patient: patientUuid,
+                            visitType: visitTypeUuid,
+                            location: locationUuid,
+                            startDatetime: nowIso
+                        }
                     });
                 }).catch(function (err) {
                     console.error('Failed to activate visit for checked-in appointment:', err);
