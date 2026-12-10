@@ -719,12 +719,26 @@
                 <div class="disp-card-body">
                     <div class="disp-grid">
                         <div class="disp-field">
-                            <label for="dsAdmDate">Admission Date</label>
-                            <input type="text" id="dsAdmDate" ng-model="dischargeSummaryForm.admissionDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                            <label for="dsAdmDate">Admission Date &amp; Time (Ethiopian)</label>
+                            <div class="disp-time-group">
+                                <input type="text" id="dsAdmDate" ng-model="dischargeSummaryForm.admissionDate" placeholder="DD/MM/YYYY" autocomplete="off" readonly style="cursor:pointer;flex:1.4;" />
+                                <input type="text" id="dsAdmTime" ng-model="dischargeSummaryForm.admissionTime" ng-change="markDischargeSummaryDirty()" placeholder="hh:mm" maxlength="5" style="max-width:70px;" />
+                                <select id="dsAdmAmPm" ng-model="dischargeSummaryForm.admissionAmPm" ng-change="markDischargeSummaryDirty()" style="max-width:65px;">
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="disp-field">
-                            <label for="dsDisDate">Discharge Date</label>
-                            <input type="text" id="dsDisDate" ng-model="dischargeSummaryForm.dischargeDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                            <label for="dsDisDate">Discharge Date &amp; Time (Ethiopian)</label>
+                            <div class="disp-time-group">
+                                <input type="text" id="dsDisDate" ng-model="dischargeSummaryForm.dischargeDate" placeholder="DD/MM/YYYY" autocomplete="off" readonly style="cursor:pointer;flex:1.4;" />
+                                <input type="text" id="dsDisTime" ng-model="dischargeSummaryForm.dischargeTime" ng-change="markDischargeSummaryDirty()" placeholder="hh:mm" maxlength="5" style="max-width:70px;" />
+                                <select id="dsDisAmPm" ng-model="dischargeSummaryForm.dischargeAmPm" ng-change="markDischargeSummaryDirty()" style="max-width:65px;">
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="disp-field">
                             <label for="dsCondition">Condition at Discharge</label>
@@ -739,13 +753,39 @@
                         </div>
                     </div>
                     <div class="disp-grid">
-                        <div class="disp-field">
-                            <label for="dsAdmDx">Admission Diagnosis</label>
-                            <input type="text" id="dsAdmDx" ng-model="dischargeSummaryForm.admissionDiagnosis" ng-change="markDischargeSummaryDirty()" placeholder="Initial / admission diagnosis..." />
+                        <div class="disp-field" style="position:relative;">
+                            <label for="dsAdmDx">Admission Diagnosis (ICD-11)</label>
+                            <div style="position:relative;display:flex;align-items:center;">
+                                <input type="text" id="dsAdmDx" ng-model="icd11Search.admission" ng-focus="openIcd11Dropdown('admission')" ng-change="filterIcd11('admission')" ng-blur="blurIcd11('admission')" placeholder="Search &amp; select ICD-11 disease..." autocomplete="off" style="padding-right:28px;" />
+                                <button type="button" ng-if="dischargeSummaryForm.admissionDiagnosis" ng-mousedown="$event.preventDefault(); clearIcd11('admission')" title="Clear"
+                                    style="position:absolute;right:6px;background:none;border:none;color:#888;cursor:pointer;font-size:15px;line-height:1;">&times;</button>
+                            </div>
+                            <div ng-if="icd11DropdownOpen.admission && icd11Matches.admission.length > 0"
+                                 style="position:absolute;top:100%;left:0;right:0;z-index:999;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #cfd8dc;border-radius:0 0 6px 6px;box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+                                <div ng-repeat="item in icd11Matches.admission track by $index"
+                                     ng-mousedown="$event.preventDefault(); selectIcd11('admission', item)"
+                                     style="padding:7px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid #f0f0f0;"
+                                     onmouseover="this.style.background='#e8f5e9'" onmouseout="this.style.background='#fff'">
+                                    <strong style="color:#00796B;">{{item.code}}</strong> &mdash; {{item.name}}
+                                </div>
+                            </div>
                         </div>
-                        <div class="disp-field">
-                            <label for="dsDisDx">Final / Discharge Diagnosis <span style="color:#c0392b;">*</span></label>
-                            <input type="text" id="dsDisDx" ng-model="dischargeSummaryForm.dischargeDiagnosis" ng-change="markDischargeSummaryDirty()" placeholder="Confirmed discharge diagnosis..." />
+                        <div class="disp-field" style="position:relative;">
+                            <label for="dsDisDx">Final / Discharge Diagnosis (ICD-11) <span style="color:#c0392b;">*</span></label>
+                            <div style="position:relative;display:flex;align-items:center;">
+                                <input type="text" id="dsDisDx" ng-model="icd11Search.discharge" ng-focus="openIcd11Dropdown('discharge')" ng-change="filterIcd11('discharge')" ng-blur="blurIcd11('discharge')" placeholder="Search &amp; select ICD-11 disease..." autocomplete="off" style="padding-right:28px;" />
+                                <button type="button" ng-if="dischargeSummaryForm.dischargeDiagnosis" ng-mousedown="$event.preventDefault(); clearIcd11('discharge')" title="Clear"
+                                    style="position:absolute;right:6px;background:none;border:none;color:#888;cursor:pointer;font-size:15px;line-height:1;">&times;</button>
+                            </div>
+                            <div ng-if="icd11DropdownOpen.discharge && icd11Matches.discharge.length > 0"
+                                 style="position:absolute;top:100%;left:0;right:0;z-index:999;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #cfd8dc;border-radius:0 0 6px 6px;box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+                                <div ng-repeat="item in icd11Matches.discharge track by $index"
+                                     ng-mousedown="$event.preventDefault(); selectIcd11('discharge', item)"
+                                     style="padding:7px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid #f0f0f0;"
+                                     onmouseover="this.style.background='#e8f5e9'" onmouseout="this.style.background='#fff'">
+                                    <strong style="color:#00796B;">{{item.code}}</strong> &mdash; {{item.name}}
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="disp-field" style="margin-bottom:12px;">
@@ -772,9 +812,16 @@
                             <textarea id="dsFollowUp" ng-model="dischargeSummaryForm.followUpPlan" ng-change="markDischargeSummaryDirty()" rows="2" placeholder="Follow-up clinic, warning signs, home care advice..."></textarea>
                         </div>
                     </div>
-                    <div class="disp-field" style="max-width:260px;margin-bottom:12px;">
-                        <label for="dsFollowUpDate">Follow-up Date</label>
-                        <input type="text" id="dsFollowUpDate" ng-model="dischargeSummaryForm.followUpDate" ng-change="markDischargeSummaryDirty()" placeholder="YYYY-MM-DD" />
+                    <div class="disp-field" style="max-width:340px;margin-bottom:12px;">
+                        <label for="dsFollowUpDate">Follow-up Date &amp; Time (Ethiopian)</label>
+                        <div class="disp-time-group">
+                            <input type="text" id="dsFollowUpDate" ng-model="dischargeSummaryForm.followUpDate" placeholder="DD/MM/YYYY" autocomplete="off" readonly style="cursor:pointer;flex:1.4;" />
+                            <input type="text" id="dsFollowUpTime" ng-model="dischargeSummaryForm.followUpTime" ng-change="markDischargeSummaryDirty()" placeholder="hh:mm" maxlength="5" style="max-width:70px;" />
+                            <select id="dsFollowUpAmPm" ng-model="dischargeSummaryForm.followUpAmPm" ng-change="markDischargeSummaryDirty()" style="max-width:65px;">
+                                <option value="AM">AM</option>
+                                <option value="PM">PM</option>
+                            </select>
+                        </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                         <button type="button" id="dsSaveBtn" ng-click="saveDischargeSummary(false)" ng-disabled="clinicalDischargeSaving"

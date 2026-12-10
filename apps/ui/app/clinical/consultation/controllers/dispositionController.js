@@ -1852,6 +1852,59 @@ angular.module('bahmni.clinical')
             });
         };
 
+        var formatTime12h = function (jsDate) {
+            var d = jsDate instanceof Date ? jsDate : new Date(jsDate);
+            if (isNaN(d.getTime())) return { time: '09:00', ampm: 'AM' };
+            var h = d.getHours();
+            var m = d.getMinutes();
+            var ap = h >= 12 ? 'PM' : 'AM';
+            var h12 = h % 12 || 12;
+            return {
+                time: (h12 < 10 ? '0' : '') + h12 + ':' + (m < 10 ? '0' : '') + m,
+                ampm: ap
+            };
+        };
+
+        var initEthDatePicker = function (elementId, fieldKey) {
+            setTimeout(function () {
+                var el = document.getElementById(elementId);
+                if (!el || !window.jQuery || !window.jQuery.calendars) return;
+                var $el = window.jQuery(el);
+                if ($el.data('ethDsInit')) return;
+                $el.data('ethDsInit', true);
+                var ce = window.jQuery.calendars.instance('ethiopian', 'am');
+                $el.calendarsPicker({
+                    calendar: ce,
+                    dateFormat: 'dd/mm/yyyy',
+                    onSelect: function (dates) {
+                        if (dates && dates[0]) {
+                            var formatted = ce.formatDate('dd/mm/yyyy', dates[0]);
+                            try { $el.calendarsPicker('hide'); } catch (ex) {}
+                            $scope.$applyAsync(function () {
+                                $scope.dischargeSummaryForm[fieldKey] = formatted;
+                                $scope.markDischargeSummaryDirty();
+                            });
+                        }
+                    }
+                });
+            }, 150);
+        };
+
+        var loadIcd11Diseases = function () {
+            if ($rootScope.icd11Data && $rootScope.icd11Data.length) {
+                return $q.when($rootScope.icd11Data);
+            }
+            return $http.get('../i18n/clinical/icd11_data.json', { cache: true }).then(function (resp) {
+                $rootScope.icd11Data = Array.isArray(resp.data) ? resp.data : [];
+                return $rootScope.icd11Data;
+            }).catch(function () {
+                return $http.get('i18n/clinical/icd11_data.json', { cache: true }).then(function (resp2) {
+                    $rootScope.icd11Data = Array.isArray(resp2.data) ? resp2.data : [];
+                    return $rootScope.icd11Data;
+                }).catch(function () { return []; });
+            });
+        };
+
         var DISCHARGE_SUMMARY_CONCEPT_UUID = 'd5c4a700-2026-4d15-8b10-000000000001';
         $scope.dischargeSummary = null;
         $scope.clinicalDischargeSaving = false;
@@ -1860,9 +1913,14 @@ angular.module('bahmni.clinical')
         $scope.clinicalDischargeSaveErr = '';
         $scope.clinicalDischargeObsUuid = null;
         $scope.clinicalDischargeVisitUuid = null;
+        var nowTime = formatTime12h(new Date());
         $scope.dischargeSummaryForm = {
             admissionDate: '',
-            dischargeDate: new Date().toISOString().slice(0, 10),
+            admissionTime: '09:00',
+            admissionAmPm: 'AM',
+            dischargeDate: formatEthFromDate(new Date()),
+            dischargeTime: nowTime.time,
+            dischargeAmPm: nowTime.ampm,
             admissionDiagnosis: '',
             dischargeDiagnosis: '',
             hospitalCourse: '',
@@ -1871,7 +1929,65 @@ angular.module('bahmni.clinical')
             conditionAtDischarge: 'Improved',
             dischargeMedications: '',
             followUpPlan: '',
-            followUpDate: ''
+            followUpDate: '',
+            followUpTime: '09:00',
+            followUpAmPm: 'AM'
+        };
+
+        $scope.icd11Search = { admission: '', discharge: '' };
+        $scope.icd11DropdownOpen = { admission: false, discharge: false };
+        $scope.icd11Matches = { admission: [], discharge: [] };
+
+        $scope.openIcd11Dropdown = function (field) {
+            $scope.icd11DropdownOpen[field] = true;
+            $scope.filterIcd11(field);
+        };
+
+        $scope.filterIcd11 = function (field) {
+            var q = ($scope.icd11Search[field] || '').toLowerCase().trim();
+            var list = $rootScope.icd11Data || [];
+            var out = [];
+            for (var i = 0; i < list.length && out.length < 50; i++) {
+                var item = list[i];
+                if (!item || !item.name) continue;
+                if (!q || (item.code && item.code.toLowerCase().indexOf(q) !== -1) || item.name.toLowerCase().indexOf(q) !== -1 || ((item.code + ' - ' + item.name).toLowerCase().indexOf(q) !== -1)) {
+                    out.push(item);
+                }
+            }
+            $scope.icd11Matches[field] = out;
+        };
+
+        $scope.selectIcd11 = function (field, item) {
+            var val = (item.code ? (item.code + ' - ') : '') + item.name;
+            if (field === 'admission') {
+                $scope.dischargeSummaryForm.admissionDiagnosis = val;
+            } else {
+                $scope.dischargeSummaryForm.dischargeDiagnosis = val;
+            }
+            $scope.icd11Search[field] = val;
+            $scope.icd11DropdownOpen[field] = false;
+            $scope.markDischargeSummaryDirty();
+        };
+
+        $scope.clearIcd11 = function (field) {
+            if (field === 'admission') {
+                $scope.dischargeSummaryForm.admissionDiagnosis = '';
+            } else {
+                $scope.dischargeSummaryForm.dischargeDiagnosis = '';
+            }
+            $scope.icd11Search[field] = '';
+            $scope.icd11DropdownOpen[field] = false;
+            $scope.markDischargeSummaryDirty();
+        };
+
+        $scope.blurIcd11 = function (field) {
+            setTimeout(function () {
+                $scope.$applyAsync(function () {
+                    $scope.icd11DropdownOpen[field] = false;
+                    var selectedVal = field === 'admission' ? $scope.dischargeSummaryForm.admissionDiagnosis : $scope.dischargeSummaryForm.dischargeDiagnosis;
+                    $scope.icd11Search[field] = selectedVal || '';
+                });
+            }, 180);
         };
 
         $scope.markDischargeSummaryDirty = function () {
@@ -1887,7 +2003,7 @@ angular.module('bahmni.clinical')
             var hasContent = !!(f.dischargeDiagnosis || f.admissionDiagnosis || f.hospitalCourse || f.proceduresAndTreatment || f.investigationsSummary || f.dischargeMedications || f.followUpPlan);
             if (!hasContent) {
                 if (!silent) {
-                    $scope.clinicalDischargeSaveErr = 'Please enter at least a Discharge Diagnosis or Hospital Course before saving.';
+                    $scope.clinicalDischargeSaveErr = 'Please select a Discharge Diagnosis or enter Hospital Course before saving.';
                 }
                 return $q.when(false);
             }
@@ -1900,12 +2016,22 @@ angular.module('bahmni.clinical')
             var wardName = (vs && vs.admissionDetails && vs.admissionDetails.currentWard) || '';
             var visitUuid = $scope.clinicalDischargeVisitUuid || (vs && vs.uuid) || '';
             var userDisplay = ($rootScope.currentUser && (($rootScope.currentUser.person && $rootScope.currentUser.person.display) || $rootScope.currentUser.username)) || '';
+            var fmtDT = function (dtStr, tmStr, ap) {
+                if (!dtStr) return '';
+                return tmStr ? (dtStr + ' ' + tmStr + ' ' + (ap || 'AM')) : dtStr;
+            };
             var payload = {
                 version: 1,
                 visitUuid: visitUuid,
                 wardName: wardName,
-                admissionDate: f.admissionDate || '',
-                dischargeDate: f.dischargeDate || new Date().toISOString().slice(0, 10),
+                admissionDate: fmtDT(f.admissionDate, f.admissionTime, f.admissionAmPm),
+                admissionDateEth: f.admissionDate || '',
+                admissionTime: f.admissionTime || '',
+                admissionAmPm: f.admissionAmPm || 'AM',
+                dischargeDate: fmtDT(f.dischargeDate || formatEthFromDate(new Date()), f.dischargeTime, f.dischargeAmPm),
+                dischargeDateEth: f.dischargeDate || formatEthFromDate(new Date()),
+                dischargeTime: f.dischargeTime || '',
+                dischargeAmPm: f.dischargeAmPm || 'AM',
                 admissionDiagnosis: f.admissionDiagnosis || '',
                 dischargeDiagnosis: f.dischargeDiagnosis || '',
                 hospitalCourse: f.hospitalCourse || '',
@@ -1914,7 +2040,10 @@ angular.module('bahmni.clinical')
                 conditionAtDischarge: f.conditionAtDischarge || 'Improved',
                 dischargeMedications: f.dischargeMedications || '',
                 followUpPlan: f.followUpPlan || '',
-                followUpDate: f.followUpDate || '',
+                followUpDate: fmtDT(f.followUpDate, f.followUpTime, f.followUpAmPm),
+                followUpDateEth: f.followUpDate || '',
+                followUpTime: f.followUpTime || '',
+                followUpAmPm: f.followUpAmPm || 'AM',
                 savedBy: userDisplay,
                 savedAt: new Date().toISOString()
             };
@@ -1964,12 +2093,23 @@ angular.module('bahmni.clinical')
             var dispObj = _.find($scope.dispositionActions || [], function (d) { return d.code === newCode; });
             var dispName = (dispObj && (dispObj.name || dispObj.code)) || newCode;
             if (dispName && dispName.toUpperCase().indexOf('DISCHARGE') !== -1) {
+                loadIcd11Diseases();
+                initEthDatePicker('dsAdmDate', 'admissionDate');
+                initEthDatePicker('dsDisDate', 'dischargeDate');
+                initEthDatePicker('dsFollowUpDate', 'followUpDate');
                 var vs = $scope.$parent && $scope.$parent.visitSummary;
                 if (!$scope.dischargeSummaryForm.admissionDate && vs) {
                     var admDt = (vs.admissionDetails && vs.admissionDetails.startDateTime) || vs.startDateTime;
                     if (admDt) {
-                        $scope.dischargeSummaryForm.admissionDate = new Date(admDt).toISOString().slice(0, 10);
+                        var admJs = new Date(admDt);
+                        $scope.dischargeSummaryForm.admissionDate = formatEthFromDate(admJs);
+                        var admT = formatTime12h(admJs);
+                        $scope.dischargeSummaryForm.admissionTime = admT.time;
+                        $scope.dischargeSummaryForm.admissionAmPm = admT.ampm;
                     }
+                }
+                if (!$scope.dischargeSummaryForm.dischargeDate) {
+                    $scope.dischargeSummaryForm.dischargeDate = formatEthFromDate(new Date());
                 }
                 $http.get('/openmrs/ws/rest/v1/visit', {
                     params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' },
@@ -2013,6 +2153,11 @@ angular.module('bahmni.clinical')
                         var parsed = JSON.parse(match.value);
                         $scope.clinicalDischargeObsUuid = match.uuid;
                         $scope.dischargeSummaryForm = angular.extend({}, $scope.dischargeSummaryForm, parsed);
+                        if (parsed.admissionDateEth) $scope.dischargeSummaryForm.admissionDate = parsed.admissionDateEth;
+                        if (parsed.dischargeDateEth) $scope.dischargeSummaryForm.dischargeDate = parsed.dischargeDateEth;
+                        if (parsed.followUpDateEth !== undefined) $scope.dischargeSummaryForm.followUpDate = parsed.followUpDateEth;
+                        $scope.icd11Search.admission = $scope.dischargeSummaryForm.admissionDiagnosis || '';
+                        $scope.icd11Search.discharge = $scope.dischargeSummaryForm.dischargeDiagnosis || '';
                         $scope.clinicalDischargeSaved = true;
                     }
                 }).catch(function () {});
