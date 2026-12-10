@@ -55,11 +55,13 @@
             text-align: right;
         }
     </style>
-    <div class="admitted-alert-header">
+    <div class="admitted-alert-header" ng-style="isActiveVisitOnly ? {'background':'linear-gradient(135deg, #b9770e, #d68910)'} : {}">
         <span style="font-size:20px;line-height:1;">&#9888;</span>
         <div>
-            <div style="font-size:15px;font-weight:700;">Triage Blocked &mdash; Patient Currently Admitted</div>
-            <div style="font-size:12px;opacity:0.9;">Active inpatient ward admission detected</div>
+            <div style="font-size:15px;font-weight:700;" ng-if="!isActiveVisitOnly">Triage Blocked &mdash; Patient Currently Admitted</div>
+            <div style="font-size:12px;opacity:0.9;" ng-if="!isActiveVisitOnly">Active inpatient ward admission detected</div>
+            <div style="font-size:15px;font-weight:700;" ng-if="isActiveVisitOnly">Re-Triage Blocked &mdash; Active Visit Already Exists</div>
+            <div style="font-size:12px;opacity:0.9;" ng-if="isActiveVisitOnly">Patient already has an open visit and cannot be re-triaged</div>
         </div>
     </div>
     <div class="admitted-alert-body">
@@ -67,30 +69,53 @@
             <div><span class="admitted-alert-label">Patient:</span> <span class="admitted-alert-value">{{admittedAlertInfo.patientName}}</span></div>
             <div><span class="admitted-alert-label">MRN:</span> <span class="admitted-alert-value">{{admittedAlertInfo.patientIdentifier}}</span></div>
         </div>
-        <div class="admitted-alert-card">
-            <div style="font-weight:700;color:#922b21;margin-bottom:8px;">Current Ward Admission Details</div>
+        <div class="admitted-alert-card" ng-style="isActiveVisitOnly ? {'background':'#fef9e7','border-left-color':'#d68910'} : {}">
+            <div style="font-weight:700;margin-bottom:8px;" ng-style="{'color': isActiveVisitOnly ? '#9a6509' : '#922b21'}">
+                {{ isActiveVisitOnly ? 'Current Active Visit Details' : 'Current Ward Admission Details' }}
+            </div>
             <div class="admitted-alert-grid">
-                <div class="admitted-alert-label">Ward:</div>
+                <div class="admitted-alert-label">{{ isActiveVisitOnly ? 'Current Location:' : 'Ward:' }}</div>
                 <div class="admitted-alert-value">{{admittedAlertInfo.wardName}}</div>
 
-                <div class="admitted-alert-label">Room / Location:</div>
+                <div class="admitted-alert-label">{{ isActiveVisitOnly ? 'Last Encounter:' : 'Room / Location:' }}</div>
                 <div class="admitted-alert-value">{{admittedAlertInfo.roomName}}</div>
 
-                <div class="admitted-alert-label">Bed Number:</div>
-                <div class="admitted-alert-value">{{admittedAlertInfo.bedNumber}}</div>
+                <div class="admitted-alert-label" ng-if="!isActiveVisitOnly">Bed Number:</div>
+                <div class="admitted-alert-value" ng-if="!isActiveVisitOnly">{{admittedAlertInfo.bedNumber}}</div>
 
-                <div class="admitted-alert-label">Admitted When:</div>
+                <div class="admitted-alert-label">{{ isActiveVisitOnly ? 'Visit Started:' : 'Admitted When:' }}</div>
                 <div class="admitted-alert-value">{{admittedAlertInfo.admittedAtFormatted}}</div>
 
                 <div class="admitted-alert-label">Visit Type:</div>
                 <div class="admitted-alert-value">{{admittedAlertInfo.visitType}}</div>
 
-                <div class="admitted-alert-label" ng-if="admittedAlertInfo.admittedBy">Admitted By:</div>
+                <div class="admitted-alert-label" ng-if="admittedAlertInfo.admittedBy">{{ isActiveVisitOnly ? 'Provider:' : 'Admitted By:' }}</div>
                 <div class="admitted-alert-value" ng-if="admittedAlertInfo.admittedBy">{{admittedAlertInfo.admittedBy}}</div>
             </div>
         </div>
-        <div style="font-size:12px;color:#566573;line-height:1.45;">
+        <div ng-if="isActiveVisitOnly" style="background:#f4f8f7;border:1px solid #cce0dc;border-radius:6px;padding:12px;margin-bottom:10px;">
+            <div style="font-weight:700;color:#00796B;margin-bottom:6px;font-size:13px;">
+                Change Location of Existing Active Visit
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select ng-model="changeLoc.selected"
+                        ng-options="loc as loc.display for loc in visitLocations | orderBy:'display'"
+                        style="flex:1;min-width:190px;padding:6px 8px;border:1px solid #b0bec5;border-radius:4px;font-size:13px;">
+                    <option value="">-- Select New Visit Location --</option>
+                </select>
+                <button type="button" ng-click="changeActiveVisitLocation()" ng-disabled="changeLoc.saving || !changeLoc.selected"
+                        style="background:#00796B;color:#fff;border:none;padding:7px 14px;border-radius:4px;font-weight:600;cursor:pointer;font-size:12.5px;">
+                    {{ changeLoc.saving ? 'Changing...' : 'Change Location' }}
+                </button>
+            </div>
+            <div ng-if="changeLoc.msg" style="color:#27ae60;font-weight:600;font-size:12.5px;margin-top:6px;">{{changeLoc.msg}}</div>
+            <div ng-if="changeLoc.err" style="color:#c0392b;font-weight:600;font-size:12.5px;margin-top:6px;">{{changeLoc.err}}</div>
+        </div>
+        <div style="font-size:12px;color:#566573;line-height:1.45;" ng-if="!isActiveVisitOnly">
             This patient cannot be triaged while admitted to a ward. Please discharge the patient from <strong>Bed Management</strong> first if they need a new outpatient/triage visit.
+        </div>
+        <div style="font-size:12px;color:#566573;line-height:1.45;" ng-if="isActiveVisitOnly">
+            Re-triaging a patient with an open visit is blocked to prevent duplicate or broken visits. Use <strong>Change Location</strong> above to move their existing active visit to another clinic/OPD.
         </div>
     </div>
     <div class="admitted-alert-footer">

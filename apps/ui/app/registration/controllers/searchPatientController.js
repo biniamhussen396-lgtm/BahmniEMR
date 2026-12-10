@@ -543,8 +543,8 @@ angular.module('bahmni.registration')
             );
             //This method open visits for ER patients and redirect them to  ER triage form 
             $scope.startVisitForExistedPatient = function () {
-                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope).then(function (isAdmitted) {
-                    if (isAdmitted) { return; }
+                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope, { blockActiveVisit: true }).then(function (isBlocked) {
+                    if (isBlocked) { return; }
                     $scope.selectTriage();
                 }));
             };
@@ -606,8 +606,8 @@ angular.module('bahmni.registration')
 
             //This method open visits for CR patients and redirect them to  ER triage form 
             $scope.startVisitForExistedPatientCR = function () {
-                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope).then(function (isAdmitted) {
-                    if (isAdmitted) { return; }
+                spinner.forPromise(admittedPatientGuardService.checkAndNotifyIfAdmitted($scope.selectedPatient, $scope, { blockActiveVisit: true }).then(function (isBlocked) {
+                    if (isBlocked) { return; }
                     $rootScope.newCRPat = true;
                     var allVisitTypes = ($scope.visitControl && $scope.visitControl.visitTypes) || [];
                     var selectedVisitType = _.find(allVisitTypes, function (visitType) {
