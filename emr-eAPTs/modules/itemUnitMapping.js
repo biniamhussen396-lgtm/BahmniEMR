@@ -16,7 +16,7 @@
  */
 const fs = require('fs')
 const path = require('path')
-const FILE = path.resolve(__dirname, '../item-unit-mapping.json')
+const FILE = require('./envFile').file('item-unit-mapping.json')
 const TTL_MS = 10 * 60 * 1000
 let known = null
 let knownAt = 0

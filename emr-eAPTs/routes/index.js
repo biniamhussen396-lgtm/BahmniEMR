@@ -287,7 +287,7 @@ router.get('/institutions', async (req, res) => {
 router.post('/setInstitution', (req, res) => {
   try {
     const { institutionId, name } = req.body || {};
-    const configPath = path.resolve(__dirname, '../location-mapping.json');
+    const configPath = require('../modules/envFile').file('location-mapping.json');
     let config = {};
     if (fs.existsSync(configPath)) {
       config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
@@ -299,7 +299,7 @@ router.post('/setInstitution', (req, res) => {
       ? institutionId
       : (mappedByName || institutionId || config.defaultInstitutionId);
 
-    const outPath = path.resolve(__dirname, '../selected-institution.json');
+    const outPath = require('../modules/envFile').file('selected-institution.json');
     const selected = { institutionId: daguInstitutionId, name: name || '' };
     fs.writeFileSync(outPath, JSON.stringify(selected, null, 2));
     if (daguInstitutionId) {
@@ -314,8 +314,8 @@ router.post('/setInstitution', (req, res) => {
 
 router.get('/config-state', (req, res) => {
   try {
-    const selectedPath = path.resolve(__dirname, '../selected-institution.json');
-    const mappingPath = path.resolve(__dirname, '../location-mapping.json');
+    const selectedPath = require('../modules/envFile').file('selected-institution.json');
+    const mappingPath = require('../modules/envFile').file('location-mapping.json');
     let selectedInstitution = null;
     let locationMapping = { defaultInstitutionId: '', locationInstitutionMap: {}, loginLocationMapping: [] };
     if (fs.existsSync(selectedPath)) {
@@ -332,7 +332,7 @@ router.get('/config-state', (req, res) => {
 
 router.post('/location-mapping', (req, res) => {
   try {
-    const configPath = path.resolve(__dirname, '../location-mapping.json');
+    const configPath = require('../modules/envFile').file('location-mapping.json');
     const current = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
     const { defaultInstitutionId, locationInstitutionMap, loginLocationMapping } = req.body || {};
     const updated = {

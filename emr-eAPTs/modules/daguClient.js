@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const CONFIG_FILE = path.resolve(__dirname, '../dagu-config.json');
+const CONFIG_FILE = require('./envFile').file('dagu-config.json');
 
 var daguConfig = {
   apiUrl: process.env.DaguApiUrl || 'http://host.docker.internal:5133',

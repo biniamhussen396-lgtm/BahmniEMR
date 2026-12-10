@@ -1,13 +1,16 @@
 const fs = require('fs');
 const winston = require('winston');
 const path = require('path');
+const envFile = require('./envFile');
+// per-environment files (e.g. ../orderNumber.json) go through the local profile; everything else is unchanged
+const resolveData = (f) => envFile.isEnvFile(f) ? envFile.file(f) : path.resolve(__dirname, f);
 
 const json2csv = require('json2csv').parse;
 
 //Write File
 const writef = (fileName, data) => {
   const toresolve = JSON.stringify(data);
-  fs.writeFile(path.resolve(__dirname, fileName), toresolve, (err) => {
+  fs.writeFile(resolveData(fileName), toresolve, (err) => {
     if (err) {
       winston.info("Failed to write to file");
       throw err;
@@ -31,7 +34,7 @@ const writeCSV = (folderName, fileName, data) => {
 //Read File
 const readf = (fileName) => {
   return new Promise((resolve, reject) => {
-    fs.readFile(path.resolve(__dirname, fileName), 'utf8', (err, data) => {
+    fs.readFile(resolveData(fileName), 'utf8', (err, data) => {
       if (err) {
         winston.info(err);
         return;
@@ -44,7 +47,7 @@ const readf = (fileName) => {
 //Append to file
 const appendFile = (fileName, data) => {
   const toresolve = JSON.stringify(data);
-  fs.appendFile(path.resolve(__dirname, fileName), toresolve, (err) => {
+  fs.appendFile(resolveData(fileName), toresolve, (err) => {
     if (err) {
       winston.info("Failed to write to file");
       throw err;
@@ -56,7 +59,7 @@ const appendFile = (fileName, data) => {
 //Check if order number exist for dtp and dispense cases
 const checkOrderNo = (orderNumber, fileName) => {
   return new Promise((resolve, reject) => {
-    fs.readFile(path.resolve(__dirname, fileName), 'utf8', (err, data) => {
+    fs.readFile(resolveData(fileName), 'utf8', (err, data) => {
       if (err) {
         reject(err);
         return;
@@ -75,7 +78,7 @@ const checkOrderNo = (orderNumber, fileName) => {
 //Check if woreda UUID already exist in the address file file
 const checkWoredaUUID = (uuid, fileName) => {
   return new Promise((resolve, reject) => {
-    fs.readFile(path.resolve(__dirname, fileName), 'utf8', (err, data) => {
+    fs.readFile(resolveData(fileName), 'utf8', (err, data) => {
       if (err) {
         console.error(err);
         reject(err);

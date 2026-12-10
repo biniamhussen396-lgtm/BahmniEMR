@@ -9,7 +9,7 @@ const q = async (s, p) => (await pool.query(s, p)).rows
 const strs = (o) => Object.entries(o || {}).filter(([k, v]) => typeof v === 'string' && v && !/rowguid|date|_by$/i.test(k) && !/^[0-9a-f-]{36}$/i.test(v)).map(([k, v]) => v)
 ;(async () => {
   const hasUnit = (await q("select 1 from information_schema.tables where table_schema='item' and table_name='unit'")).length > 0
-  const last = Number(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../orderNumber.json'), 'utf8')).orderNumber) || 0
+  const last = Number(JSON.parse(fs.readFileSync(require('./envFile').file('orderNumber.json'), 'utf8')).orderNumber) || 0
   const res = await emr.get(process.env.API + '&orderNumber=' + last)
   const rows = typeof res.body === 'string' ? JSON.parse(res.body) : res.body
   const drugs = {}

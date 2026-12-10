@@ -3,8 +3,8 @@ const path = require('path');
 const fs = require('fs');
 const mappingSync = require('../services/mappingSync');
 
-const configPath = path.resolve(__dirname, '../location-mapping.json');
-const selectedInstitutionPath = path.resolve(__dirname, '../selected-institution.json');
+const configPath = require('./envFile').file('location-mapping.json');
+const selectedInstitutionPath = require('./envFile').file('selected-institution.json');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function loadSelectedInstitution() {

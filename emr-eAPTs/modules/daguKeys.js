@@ -39,7 +39,7 @@ const CATEGORIES = {
 // mappingSync category names -> ours
 const CFG_TO_CAT = { paymentTypes: 'payment', patientTypes: 'patientType', frequencyTypes: 'frequency', administrations: 'administration', diagnosisTypes: 'diagnosis' }
 
-const CACHE_FILE = path.resolve(__dirname, '../dagu-key-cache.json')
+const CACHE_FILE = require('./envFile').file('dagu-key-cache.json')
 const CACHE_TTL_MS = 6 * 3600 * 1000
 let cache = {}
 try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')) } catch (e) { cache = {} }
@@ -81,7 +81,7 @@ async function daguIdFor(cat, daguRowguid) {
   const r = await pool.query(`select "${idCol}" as id from mapping."${CATEGORIES[cat].table}" where lower("${rgCol}"::text) = lower($1) limit 1`, [daguRowguid])
   if (r.rows.length) return Number(r.rows[0].id)
   try {
-    const cfg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../prescription-mapping.json'), 'utf8'))
+    const cfg = JSON.parse(fs.readFileSync(require('./envFile').file('prescription-mapping.json'), 'utf8'))
     for (const m of Object.values(cfg[CATEGORIES[cat].cfg] || {})) if (m && String(m.daguRowguid).toLowerCase() === String(daguRowguid).toLowerCase()) return Number(m.daguId)
     for (const m of ((cfg.daguCatalog || {})[CATEGORIES[cat].cfg] || [])) if (m && String(m.rowguid).toLowerCase() === String(daguRowguid).toLowerCase()) return Number(m.id)
   } catch (e) {}

@@ -11,7 +11,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') })
 const fs = require('fs')
 const emr = require('./emr')
 
-const FILE = path.resolve(__dirname, '../sponsor-mapping.json')
+const FILE = require('./envFile').file('sponsor-mapping.json')
 const OPENMRS_BASE = 'http://openmrs:8080/openmrs/ws/rest/v1'
 const CREDIT_COMPANY_ATTR = 'CreditCompany'
 

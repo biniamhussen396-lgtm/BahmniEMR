@@ -16,7 +16,7 @@ const q = async (s, p) => (await pool.query(s, p)).rows
     console.log('item_unit columns:', c.map(x => x.column_name).join(', '))
     console.log('item_unit rows:', (await q(`select count(*) n from "${iu[0].s}".item_unit`))[0].n)
   }
-  const last = Number(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../orderNumber.json'), 'utf8')).orderNumber) || 0
+  const last = Number(JSON.parse(fs.readFileSync(require('./envFile').file('orderNumber.json'), 'utf8')).orderNumber) || 0
   const res = await emr.get(process.env.API + '&orderNumber=' + last)
   const rows = typeof res.body === 'string' ? JSON.parse(res.body) : res.body
   const names = {}

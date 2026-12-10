@@ -5,8 +5,8 @@ const eapts = require('../modules/eapts');
 const daguClient = require('../modules/daguClient');
 const syncLogger = require('../modules/syncLogger');
 
-const MAPPING_FILE = path.resolve(__dirname, '../prescription-mapping.json');
-const PUSHED_FILE = path.resolve(__dirname, '../dagu-mappings-pushed.json');
+const MAPPING_FILE = require('../modules/envFile').file('prescription-mapping.json');
+const PUSHED_FILE = require('../modules/envFile').file('dagu-mappings-pushed.json');
 
 function getMappingConfig() {
   try {

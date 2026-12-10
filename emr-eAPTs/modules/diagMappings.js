@@ -8,7 +8,7 @@ const pool=new Pool({host:process.env.DAGU_DB_HOST,port:5432,database:'eapts_dev
   const find=re=>Object.keys(tables).find(k=>re.test(k))
   const T={payment:find(/payment/),patientType:find(/patient_type/),frequency:find(/frequency/),administration:find(/administration/),diagnosis:find(/diagnosis/)}
   console.log('using',JSON.stringify(T))
-  const last=Number(JSON.parse(fs.readFileSync(path.resolve(__dirname,'../orderNumber.json'),'utf8')).orderNumber)||0
+  const last=Number(JSON.parse(fs.readFileSync(require('./envFile').file('orderNumber.json'),'utf8')).orderNumber)||0
   const res=await emr.get(process.env.API+'&orderNumber='+last)
   const rows=typeof res.body==='string'?JSON.parse(res.body):res.body
   const groups={}; for(const r of rows) if(Number(r.orderNumber)>last)(groups[r.rowGuid]=groups[r.rowGuid]||[]).push(r)

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const LOG_FILE = path.resolve(__dirname, '../sync-events.json');
+const LOG_FILE = require('./envFile').file('sync-events.json');
 const MAX_EVENTS = 200;
 let events = null;
 

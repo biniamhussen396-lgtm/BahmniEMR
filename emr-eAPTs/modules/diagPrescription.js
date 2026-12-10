@@ -8,7 +8,7 @@ const MASK = new Set(['firstName','middleName','lastName','phoneNumber','houseNu
 function mask(o){ if(Array.isArray(o)) return o.map(mask); if(o&&typeof o==='object'){const r={}; for(const [k,v] of Object.entries(o)) r[k]=MASK.has(k)&&v?'***':mask(v); return r} return o }
 async function main(){
   const wanted=process.argv[2]
-  const cp=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../orderNumber.json'),'utf8'))
+  const cp=JSON.parse(fs.readFileSync(require('./envFile').file('orderNumber.json'),'utf8'))
   const last=Number(cp.orderNumber)||0
   const res=await emr.get(process.env.API+'&orderNumber='+last)
   const rows=typeof res.body==='string'?JSON.parse(res.body):res.body

@@ -11,7 +11,7 @@
  */
 const path = require('path')
 const http = require('http')
-const LEDGER = path.resolve(__dirname, '../sent-prescriptions.json')
+const LEDGER = require('./envFile').file('sent-prescriptions.json')
 
 function lastFailed() {
   const s = JSON.parse(require('fs').readFileSync(LEDGER, 'utf8'))

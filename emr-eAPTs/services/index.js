@@ -11,7 +11,7 @@ const syncLogger = require('../modules/syncLogger');
 const { checkOrdersExist, updatePatientBillingInfo } = require('../modules/daguDb');
 const { getPatientPaymentType } = require('../modules/emr');
 
-const LEDGER_FILE = path.resolve(__dirname, '../sent-prescriptions.json');
+const LEDGER_FILE = require('../modules/envFile').file('sent-prescriptions.json');
 const MAX_LEDGER = 150;
 let batchSyncInProgress = false;
 // A prescription Dagu rejected (or that was held) is not re-sent automatically before this delay

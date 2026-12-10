@@ -131,3 +131,6 @@ sync-events.json
 dagu-mappings-pushed.json
 dagu-config.json
 location-mapping.backup-*.json
+
+# per-installation settings (local profile, see modules/envFile.js)
+/local/

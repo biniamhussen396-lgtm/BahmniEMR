@@ -5,7 +5,7 @@ const pool=new Pool({host:process.env.DAGU_DB_HOST,port:5432,database:'eapts_dev
   const pt=await pool.query("select id,name,rowguid,parent_payment_type_id from common.payment_type order by id")
   const byG={}; pt.rows.forEach(r=>byG[r.rowguid]=r)
   console.log('payment type 1030:', JSON.stringify(pt.rows.find(r=>r.id==1030)))
-  const last=Number(JSON.parse(fs.readFileSync(path.resolve(__dirname,'../orderNumber.json'),'utf8')).orderNumber)||0
+  const last=Number(JSON.parse(fs.readFileSync(require('./envFile').file('orderNumber.json'),'utf8')).orderNumber)||0
   const res=await emr.get(process.env.API+'&orderNumber='+last)
   const rows=typeof res.body==='string'?JSON.parse(res.body):res.body
   const seen={}
