@@ -514,15 +514,77 @@ angular.module('bahmni.appointments')
                 showPopUp(scope);
             };
 
+            var activateAppointedLocationVisit = function (appt) {
+                var patientUuid = appt && appt.patient && appt.patient.uuid;
+                var locationUuid = appt && appt.location && appt.location.uuid;
+                var locationName = appt && appt.location && appt.location.name;
+                if (!patientUuid || !locationUuid) {
+                    return Promise.resolve();
+                }
+                var getJson = function (url) {
+                    return fetch(url, { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : null; });
+                };
+                var postJson = function (url, body) {
+                    return fetch(url, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    }).then(function (r) { return r.ok ? r.json() : null; });
+                };
+                var vtPromise = getJson('/openmrs/ws/rest/v1/bahmnicore/sql?q=emrapi.sqlSearch.getVisitTypeFromEntityMapping&uuid=' + encodeURIComponent(locationUuid))
+                    .then(function (rows) {
+                        var vt = Array.isArray(rows) && rows[0] && rows[0].entity2_uuid;
+                        if (vt) return vt;
+                        return getJson('/openmrs/ws/rest/v1/visittype?v=custom:(uuid,name)').then(function (vtResp) {
+                            var list = (vtResp && vtResp.results) || [];
+                            var byName = locationName && list.find(function (x) { return x.name === locationName; });
+                            var opd = list.find(function (x) { return x.name === 'OPD'; });
+                            return (byName && byName.uuid) || (opd && opd.uuid) || (list[0] && list[0].uuid) || null;
+                        });
+                    }).catch(function () { return null; });
+                var activePromise = getJson('/openmrs/ws/rest/v1/visit?patient=' + encodeURIComponent(patientUuid) + '&includeInactive=false&v=custom:(uuid,location:(uuid),visitType:(uuid))')
+                    .then(function (vResp) { return (vResp && vResp.results) || []; })
+                    .catch(function () { return []; });
+                return Promise.all([vtPromise, activePromise]).then(function (res) {
+                    var visitTypeUuid = res[0];
+                    var activeVisits = res[1];
+                    if (activeVisits.length > 0) {
+                        var cur = activeVisits[0];
+                        var curLoc = cur.location && cur.location.uuid;
+                        var curVt = cur.visitType && cur.visitType.uuid;
+                        if (curLoc !== locationUuid || (visitTypeUuid && curVt !== visitTypeUuid)) {
+                            var upd = { location: locationUuid };
+                            if (visitTypeUuid) upd.visitType = visitTypeUuid;
+                            return postJson('/openmrs/ws/rest/v1/visit/' + encodeURIComponent(cur.uuid), upd);
+                        }
+                        return cur;
+                    }
+                    if (!visitTypeUuid) return null;
+                    return postJson('/openmrs/ws/rest/v1/visit', {
+                        patient: patientUuid,
+                        visitType: visitTypeUuid,
+                        location: locationUuid,
+                        startDatetime: new Date().toISOString()
+                    });
+                }).catch(function (err) {
+                    console.error('Failed to activate visit for checked-in appointment:', err);
+                });
+            };
+
             var changeStatus = function (toStatus, onDate, closeConfirmBox) {
                 var message = $translate.instant('APPOINTMENT_STATUS_CHANGE_SUCCESS_MESSAGE', {
                     toStatus: toStatus
                 });
-                return appointmentsService.changeStatus($scope.selectedAppointment.uuid, toStatus, onDate).then(function (response) {
-                    ngDialog.close();
-                    $scope.selectedAppointment.status = response.data.status;
-                    closeConfirmBox();
-                    messagingService.showMessage('info', message);
+                var appt = $scope.selectedAppointment;
+                return appointmentsService.changeStatus(appt.uuid, toStatus, onDate).then(function (response) {
+                    var visitPromise = (toStatus === 'CheckedIn') ? activateAppointedLocationVisit(appt) : Promise.resolve();
+                    return visitPromise.then(function () {
+                        ngDialog.close();
+                        $scope.selectedAppointment.status = response.data.status;
+                        closeConfirmBox();
+                        messagingService.showMessage('info', message);
+                    });
                 });
             };
 
