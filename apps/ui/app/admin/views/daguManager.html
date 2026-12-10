@@ -1,0 +1,193 @@
+<div class="dagu-manager-page" style="padding: 24px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f8fafc; min-height: 100vh; color: #1e293b;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="background: #0d9488; color: white; width: 42px; height: 42px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px;">
+        <i class="fa fa-cubes"></i>
+      </span>
+      <div>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">DAGU Inventory &amp; DB Fix</h2>
+        <p style="margin: 2px 0 0 0; color: #64748b; font-size: 13px;">Inspect remote DAGU Windows PC ({{ config.host }}) inventory locks and fix stuck Committed inventories when End fails.</p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-default" ng-click="showConfig = !showConfig" style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-cog"></i> Connection Settings
+      </button>
+      <button type="button" class="btn btn-default" ng-click="loadOverview()" ng-disabled="loading" style="border-radius: 6px; padding: 8px 14px; font-weight: 600;">
+        <i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div ng-if="savedBanner" class="alert alert-success" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-check-circle" style="color: #059669; margin-right: 6px;"></i> {{ savedBanner }}</span>
+    <button type="button" ng-click="savedBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #065f46;">&times;</button>
+  </div>
+  <div ng-if="errorBanner" class="alert alert-danger" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <span><i class="fa fa-exclamation-triangle" style="color: #dc2626; margin-right: 6px;"></i> {{ errorBanner }}</span>
+    <button type="button" ng-click="errorBanner=''" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+
+  <!-- Connection Settings Panel -->
+  <div ng-if="showConfig" style="background: white; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px 22px; margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Remote DAGU Windows PC &amp; PostgreSQL Settings</h4>
+      <label style="margin: 0; font-size: 12px; font-weight: 600; color: #0f766e; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+        <input type="checkbox" ng-model="configForm.auto_detect_host">
+        Auto-detect IP from <code>emr-eAPTs</code> config
+        <span ng-if="config.detected_host" style="color: #64748b; font-weight: 400;">({{ config.detected_host }})</span>
+      </label>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Windows PC IP / Host</label>
+        <input type="text" class="form-control" ng-model="configForm.host" ng-disabled="configForm.auto_detect_host && config.detected_host" placeholder="192.168.10.90">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">SSH Port</label>
+        <input type="number" class="form-control" ng-model="configForm.ssh_port" placeholder="22">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Windows SSH User</label>
+        <input type="text" class="form-control" ng-model="configForm.ssh_user" placeholder="User">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Windows SSH Password</label>
+        <input type="password" class="form-control" ng-model="configForm.ssh_password" placeholder="{{ config.has_ssh_password ? '(unchanged)' : 'Enter password' }}">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">PostgreSQL DB</label>
+        <input type="text" class="form-control" ng-model="configForm.pg_db" placeholder="eapts_dev">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">PostgreSQL User</label>
+        <input type="text" class="form-control" ng-model="configForm.pg_user" placeholder="postgres">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">PostgreSQL Password</label>
+        <input type="password" class="form-control" ng-model="configForm.pg_password" placeholder="{{ config.has_pg_password ? '(unchanged)' : 'Enter password' }}">
+      </div>
+      <div>
+        <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">psql.exe Path</label>
+        <input type="text" class="form-control" ng-model="configForm.psql_path" placeholder="C:\Program Files\PostgreSQL\11\bin\psql.exe">
+      </div>
+    </div>
+    <div style="margin-top: 14px; display: flex; gap: 10px;">
+      <button type="button" class="btn btn-primary" ng-click="saveConfig()" ng-disabled="working" style="background: #0d9488; border-color: #0f766e; color: white; border-radius: 6px; padding: 7px 16px; font-weight: 600;">
+        <i class="fa fa-save"></i> Save &amp; Test Connection
+      </button>
+      <button type="button" class="btn btn-default" ng-click="showConfig = false" style="border-radius: 6px; padding: 7px 14px;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Connection Status Banner -->
+  <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%;" ng-style="{'background': connected ? '#10b981' : '#ef4444'}"></span>
+      <strong>{{ config.host || '192.168.10.90' }}</strong>
+      <span style="color: #64748b; font-size: 13px;">DB: <code>{{ config.pg_db || 'eapts_dev' }}</code></span>
+      <span class="label" ng-class="connected ? 'label-success' : 'label-danger'" style="font-size: 11px; padding: 4px 8px;">
+        {{ connected ? 'Connected' : 'Disconnected' }}
+      </span>
+      <span ng-if="config.auto_detect_host && config.detected_host" class="label label-info" style="font-size: 11px; padding: 4px 8px;" title="{{ config.detected_api_url }}">
+        Auto-detected from emr-eAPTs
+      </span>
+    </div>
+    <div style="font-size: 12px; color: #64748b;">
+      Stuck inventories: <strong>{{ stuckCount() }}</strong>
+    </div>
+  </div>
+
+  <!-- Institution Lock Status Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 22px;">
+    <div ng-repeat="inst in institutions" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px;" ng-style="{'border-left': '4px solid ' + (inst.freezed ? '#dc2626' : '#059669')}">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 14px; font-weight: 700; color: #0f172a;">{{ inst.name }}</div>
+        <span class="label" ng-class="inst.freezed ? 'label-danger' : 'label-success'" style="font-size: 11px; padding: 3px 8px;">
+          {{ inst.freezed ? 'Frozen / Restricted' : 'Normal' }}
+        </span>
+      </div>
+      <div style="font-size: 12px; color: #64748b; margin-top: 6px;">
+        ID: {{ inst.institutionId }}
+        <span ng-if="inst.hpr"> | <strong style="color: #b45309;">HPR Active</strong></span>
+        <span ng-if="inst.rdf"> | <strong style="color: #b45309;">RDF Active</strong></span>
+        <span ng-if="inst.periodType"> ({{ inst.periodType }})</span>
+      </div>
+      <div ng-if="inst.freezed" style="margin-top: 10px;">
+        <button type="button" class="btn btn-xs btn-warning" ng-click="unfreezeInstitution(inst)" ng-disabled="working" style="font-weight: 600;">
+          <i class="fa fa-unlock"></i> Unfreeze Unit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missing track.soh Diagnostic Warning -->
+  <div ng-if="missingSoh.length > 0" style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
+    <div style="font-weight: 700; color: #92400e; margin-bottom: 6px;">
+      <i class="fa fa-exclamation-triangle"></i> Missing <code>track.soh</code> Rows Detected (Causes DAGU HTTP 500 on End)
+    </div>
+    <p style="font-size: 13px; color: #78350f; margin: 0 0 8px 0;">
+      DAGU's <code>SohDomain.DeductInventoryLoss</code> crashes with <em>Sequence contains no matching element</em> when a Committed inventory's <code>issue_detail.receive_detail_id</code> is absent from <code>track.soh</code>. Click <strong>Complete &amp; Unfreeze</strong> on the stuck inventory below to finalize it safely.
+    </p>
+    <div style="font-size: 12px; font-family: monospace; color: #78350f;">
+      <span ng-repeat="m in missingSoh" style="display: inline-block; background: #fef3c7; padding: 2px 8px; border-radius: 4px; margin: 2px 4px 2px 0;">
+        {{ m.referenceNumber }} ({{ m.institutionName }}): rd={{ m.receiveDetailId }}, batch={{ m.batch || '-' }}, loss={{ m.lossQty }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Inventories Table -->
+  <div style="background: white; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden;">
+    <div style="padding: 14px 18px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+      <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Recent DAGU Inventories</h4>
+      <span style="font-size: 12px; color: #64748b;">Showing latest {{ inventories.length }} records</span>
+    </div>
+    <table class="table" style="margin: 0; width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; font-size: 11px; text-transform: uppercase; color: #475569;">
+          <th style="padding: 11px 14px;">ID</th>
+          <th style="padding: 11px 14px;">Reference No.</th>
+          <th style="padding: 11px 14px;">Unit</th>
+          <th style="padding: 11px 14px;">Account</th>
+          <th style="padding: 11px 14px;">Type</th>
+          <th style="padding: 11px 14px;">Start Date</th>
+          <th style="padding: 11px 14px;">End Date</th>
+          <th style="padding: 11px 14px;">Status</th>
+          <th style="padding: 11px 14px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="inv in inventories" style="border-bottom: 1px solid #f1f5f9;">
+          <td style="padding: 11px 14px; font-family: monospace; font-size: 12px; color: #64748b;">{{ inv.id }}</td>
+          <td style="padding: 11px 14px; font-weight: 600; font-size: 13px;">{{ inv.referenceNumber }}</td>
+          <td style="padding: 11px 14px; font-size: 13px;">{{ inv.institutionName }}</td>
+          <td style="padding: 11px 14px; font-size: 12px; font-family: monospace;">{{ inv.accountCode }}</td>
+          <td style="padding: 11px 14px; font-size: 12px;">{{ inv.periodType || '-' }}</td>
+          <td style="padding: 11px 14px; font-size: 12px; font-family: monospace;">{{ inv.startDate || '-' }}</td>
+          <td style="padding: 11px 14px; font-size: 12px; font-family: monospace;">{{ inv.endDate || '-' }}</td>
+          <td style="padding: 11px 14px;">
+            <span class="label" ng-class="inv.statusId === 5 ? 'label-success' : (inv.statusId === 4 ? 'label-default' : 'label-warning')" style="font-size: 11px; padding: 4px 8px;">
+              {{ inv.statusName }}
+            </span>
+            <span ng-if="inv.missingSohCount > 0 && inv.isStuck" style="font-size: 11px; color: #dc2626; margin-left: 6px; font-weight: 600;">
+              ({{ inv.missingSohCount }} missing SOH)
+            </span>
+          </td>
+          <td style="padding: 11px 14px;">
+            <button ng-if="inv.isStuck" type="button" class="btn btn-xs btn-primary" ng-click="fixInventory(inv)" ng-disabled="working" style="background: #0d9488; border-color: #0f766e; color: white; font-weight: 600;">
+              <i class="fa fa-wrench"></i> Complete &amp; Unfreeze
+            </button>
+            <span ng-if="!inv.isStuck" style="font-size: 12px; color: #94a3b8;">-</span>
+          </td>
+        </tr>
+        <tr ng-if="inventories.length === 0">
+          <td colspan="9" style="padding: 24px; text-align: center; color: #64748b;">No inventory records loaded.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

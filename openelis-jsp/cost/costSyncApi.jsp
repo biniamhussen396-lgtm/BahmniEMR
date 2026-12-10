@@ -1,4 +1,13 @@
-<%@ page language="java" contentType="application/json; charset=utf-8" import="java.util.*,java.sql.*,org.json.*,java.io.*"%><%
+<%@ page language="java" contentType="application/json; charset=utf-8" import="java.util.*,java.sql.*,org.json.*,java.io.*"%><%!
+    private Connection openOdooConnection() throws SQLException {
+        try {
+            return DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+        } catch (SQLException ex) {
+            // Older OpenELIS JDBC driver cannot negotiate SCRAM-SHA-256 (auth type 10); fall back to md5 role.
+            return DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "openelis_sync", "odoo");
+        }
+    }
+%><%
     response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     response.setHeader("Pragma", "no-cache");
     response.setDateHeader("Expires", 0);
@@ -91,7 +100,7 @@
             PreparedStatement ops = null;
             ResultSet ors = null;
             try {
-                odooConn = DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+                odooConn = openOdooConnection();
                 ops = odooConn.prepareStatement(
                     "SELECT pt.id, COALESCE(pt.name->>'en_US', pt.name::text) as p_name, pt.list_price, COALESCE(pt.default_code, '') " +
                     "FROM product_template pt WHERE pt.sale_ok = TRUE"
@@ -168,7 +177,7 @@
             Connection odooConn = null;
             PreparedStatement ops = null;
             try {
-                odooConn = DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+                odooConn = openOdooConnection();
                 ops = odooConn.prepareStatement("UPDATE product_template SET list_price = ?, write_date = CURRENT_TIMESTAMP WHERE id = ?");
 
                 ps = conn.prepareStatement("SELECT id, item_name, cost, odoo_product_id FROM clinlims.test_cost WHERE odoo_product_id IS NOT NULL AND cost >= 0");
@@ -347,7 +356,7 @@
                 Connection odooConn = null;
                 PreparedStatement ops = null;
                 try {
-                    odooConn = DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+                    odooConn = openOdooConnection();
                     ops = odooConn.prepareStatement("UPDATE product_template SET list_price = ?, write_date = CURRENT_TIMESTAMP WHERE id = ?");
                     ops.setDouble(1, newCost);
                     ops.setInt(2, odooId);
@@ -364,7 +373,7 @@
                 PreparedStatement insPpPs = null;
                 ResultSet fors = null;
                 try {
-                    odooConn = DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+                    odooConn = openOdooConnection();
                     findPs = odooConn.prepareStatement("SELECT id FROM product_template WHERE LOWER(TRIM(COALESCE(name->>'en_US', name::text))) = LOWER(TRIM(?)) LIMIT 1");
                     findPs.setString(1, itemName);
                     fors = findPs.executeQuery();
@@ -463,7 +472,7 @@
             Connection odooConn = null;
             PreparedStatement ops = null;
             try {
-                odooConn = DriverManager.getConnection("jdbc:postgresql://odoodb:5432/odoo", "odoo", "odoo");
+                odooConn = openOdooConnection();
 
                 if (odooProductId <= 0) {
                     PreparedStatement findPs = odooConn.prepareStatement(

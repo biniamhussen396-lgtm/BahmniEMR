@@ -29,8 +29,10 @@ angular.module('bahmni.clinical')
             $scope.gotoPatientDashboard = function () {
                 if (contextChangeHandler.execute()["allow"]) {
                     $location.path($stateParams.configName + "/patient/" + patientContext.patient.uuid + "/dashboard");
+                } else {
+                    $scope.buttonShow = true;
                 }
-            };
+            };;
 
             var getOrderUuid = function () {
                 var params = {

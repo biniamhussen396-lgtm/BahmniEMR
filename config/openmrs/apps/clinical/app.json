@@ -1248,7 +1248,7 @@
             "TOLAC CHART Section": {
                 "allowAddMore": true
             },
-            "Temperature measured in (°C) or (°F)?": {
+            "Temperature measured in (\u00b0C) or (\u00b0F)?": {
                 "required": true
             },
             "Third Reason for Admission": {
@@ -1448,7 +1448,7 @@
             "Supplement kmc f?": {
                 "multiSelect": true
             },
-            "Temperature measured in (°C) or (°F)??": {
+            "Temperature measured in (\u00b0C) or (\u00b0F)??": {
                 "required": true
             },
             "Third Reason for Admission?": {

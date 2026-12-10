@@ -7174,6 +7174,361 @@ def control_analyzer_listener_service(payload):
     return {"overview": load_analyzer_listeners_overview()}
 
 
+# ============================================================
+# DAGU Remote Inventory & DB Fix Manager
+# ============================================================
+
+DAGU_CONFIG_PATH = os.path.join(BACKUP_DIR, "dagu_manager_config.json")
+
+
+def _detect_dagu_from_eapts():
+    """Detect remote DAGU Windows PC host/IP from emr-eAPTs config."""
+    candidates = [
+        os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "emr-eAPTs")),
+        "/opt/emr/emr-eAPTs",
+    ]
+    for base in candidates:
+        cfg_file = os.path.join(base, "dagu-config.json")
+        if os.path.exists(cfg_file):
+            try:
+                with open(cfg_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                api_url = (data.get("apiUrl") or "").strip()
+                if api_url:
+                    parsed = urlparse(api_url if "://" in api_url else f"http://{api_url}")
+                    if parsed.hostname and parsed.hostname not in ("host.docker.internal", "localhost", "127.0.0.1"):
+                        return parsed.hostname, api_url
+            except Exception as e:
+                log(f"Warning: failed to read {cfg_file}: {e}")
+        env_file = os.path.join(base, ".env")
+        if os.path.exists(env_file):
+            try:
+                with open(env_file, "r", encoding="utf-8") as f:
+                    for raw in f:
+                        line = raw.strip()
+                        if not line or line.startswith("#") or "=" not in line:
+                            continue
+                        k, v = line.split("=", 1)
+                        k = k.strip()
+                        v = v.strip().strip('"').strip("'")
+                        if k in ("DaguApiUrl", "DAGU_API_URL") and v:
+                            parsed = urlparse(v if "://" in v else f"http://{v}")
+                            if parsed.hostname and parsed.hostname not in ("host.docker.internal", "localhost", "127.0.0.1"):
+                                return parsed.hostname, v
+                        if k == "DAGU_DB_HOST" and v and v not in ("host.docker.internal", "localhost", "127.0.0.1"):
+                            return v, ""
+            except Exception as e:
+                log(f"Warning: failed to read {env_file}: {e}")
+    return None, ""
+
+
+def _dagu_default_config():
+    detected_host, detected_url = _detect_dagu_from_eapts()
+    return {
+        "auto_detect_host": True,
+        "detected_host": detected_host or "",
+        "detected_api_url": detected_url or "",
+        "host": detected_host or os.environ.get("DAGU_REMOTE_HOST", "192.168.10.90"),
+        "ssh_port": int(os.environ.get("DAGU_SSH_PORT", 22)),
+        "ssh_user": os.environ.get("DAGU_SSH_USER", "User"),
+        "ssh_password": os.environ.get("DAGU_SSH_PASSWORD", "123"),
+        "pg_host": os.environ.get("DAGU_PG_HOST", "localhost"),
+        "pg_port": int(os.environ.get("DAGU_PG_PORT", 5432)),
+        "pg_db": os.environ.get("DAGU_PG_DB", "eapts_dev"),
+        "pg_user": os.environ.get("DAGU_PG_USER", "postgres"),
+        "pg_password": os.environ.get("DAGU_PG_PASSWORD", "6h5Q4W4gPC"),
+        "psql_path": os.environ.get("DAGU_PSQL_PATH", r"C:\Program Files\PostgreSQL\11\bin\psql.exe"),
+    }
+
+
+def _load_dagu_config():
+    cfg = _dagu_default_config()
+    if os.path.exists(DAGU_CONFIG_PATH):
+        try:
+            with open(DAGU_CONFIG_PATH, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                if "auto_detect_host" in saved:
+                    cfg["auto_detect_host"] = bool(saved["auto_detect_host"])
+                for k in cfg:
+                    if k in ("auto_detect_host", "detected_host", "detected_api_url"):
+                        continue
+                    if k in saved and saved[k] not in (None, ""):
+                        cfg[k] = saved[k]
+        except Exception as e:
+            log(f"Warning: failed to read {DAGU_CONFIG_PATH}: {e}")
+    if cfg.get("auto_detect_host") and cfg.get("detected_host"):
+        cfg["host"] = cfg["detected_host"]
+    return cfg
+
+
+def save_dagu_config(payload):
+    cfg = _load_dagu_config()
+    if "auto_detect_host" in payload:
+        cfg["auto_detect_host"] = bool(payload["auto_detect_host"])
+    for key in ("host", "ssh_user", "pg_host", "pg_db", "pg_user", "psql_path"):
+        if key in payload and str(payload[key]).strip():
+            cfg[key] = str(payload[key]).strip()
+    for int_key in ("ssh_port", "pg_port"):
+        if int_key in payload and str(payload[int_key]).strip():
+            cfg[int_key] = int(payload[int_key])
+    for secret_key in ("ssh_password", "pg_password"):
+        if secret_key in payload and str(payload[secret_key]).strip():
+            cfg[secret_key] = str(payload[secret_key])
+    if cfg.get("auto_detect_host") and cfg.get("detected_host"):
+        cfg["host"] = cfg["detected_host"]
+    os.makedirs(os.path.dirname(DAGU_CONFIG_PATH), exist_ok=True)
+    with open(DAGU_CONFIG_PATH, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+    return _dagu_public_config(cfg)
+
+
+def _dagu_public_config(cfg):
+    return {
+        "auto_detect_host": bool(cfg.get("auto_detect_host", True)),
+        "detected_host": cfg.get("detected_host", ""),
+        "detected_api_url": cfg.get("detected_api_url", ""),
+        "host": cfg["host"],
+        "ssh_port": cfg["ssh_port"],
+        "ssh_user": cfg["ssh_user"],
+        "has_ssh_password": bool(cfg.get("ssh_password")),
+        "pg_host": cfg["pg_host"],
+        "pg_port": cfg["pg_port"],
+        "pg_db": cfg["pg_db"],
+        "pg_user": cfg["pg_user"],
+        "has_pg_password": bool(cfg.get("pg_password")),
+        "psql_path": cfg["psql_path"],
+    }
+
+
+def _dagu_run_psql(cfg, sql_query):
+    """Execute SQL on the remote DAGU Windows PC via SSH + psql.exe."""
+    sql_b64 = base64.b64encode(sql_query.encode("utf-8")).decode("ascii")
+    pg_pass_b64 = base64.b64encode(str(cfg["pg_password"]).encode("utf-8")).decode("ascii")
+    psql_b64 = base64.b64encode(str(cfg["psql_path"]).encode("utf-8")).decode("ascii")
+    pg_host_b64 = base64.b64encode(str(cfg["pg_host"]).encode("utf-8")).decode("ascii")
+    pg_user_b64 = base64.b64encode(str(cfg["pg_user"]).encode("utf-8")).decode("ascii")
+    pg_db_b64 = base64.b64encode(str(cfg["pg_db"]).encode("utf-8")).decode("ascii")
+    pg_port = int(cfg["pg_port"])
+
+    ps_script = (
+        f"$ErrorActionPreference='Stop';"
+        f"$env:PGPASSWORD=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{pg_pass_b64}'));"
+        f"$psql=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{psql_b64}'));"
+        f"$pghost=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{pg_host_b64}'));"
+        f"$pguser=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{pg_user_b64}'));"
+        f"$pgdb=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{pg_db_b64}'));"
+        f"$sql=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{sql_b64}'));"
+        f"$out=& $psql -h $pghost -p {pg_port} -U $pguser -d $pgdb -t -A -F \"`t\" -v ON_ERROR_STOP=1 -c $sql 2>&1;"
+        f"$code=$LASTEXITCODE;"
+        f"$out | Out-String;"
+        f"if($code -ne 0){{ exit $code }}"
+    )
+    ps_encoded = base64.b64encode(ps_script.encode("utf-16le")).decode("ascii")
+    remote_cmd = f"powershell -NoProfile -NonInteractive -EncodedCommand {ps_encoded}"
+
+    if os.name == "nt":
+        # Prefer native PowerShell WinRM on Windows hosts (works even when Bitvise SSH eval expires)
+        winrm_user_b64 = base64.b64encode(str(cfg["ssh_user"]).encode("utf-8")).decode("ascii")
+        winrm_pass_b64 = base64.b64encode(str(cfg["ssh_password"]).encode("utf-8")).decode("ascii")
+        winrm_host = str(cfg["host"])
+        winrm_ps = (
+            f"$ErrorActionPreference='Stop';"
+            f"$u=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{winrm_user_b64}'));"
+            f"$p=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{winrm_pass_b64}'));"
+            f"$sec=ConvertTo-SecureString $p -AsPlainText -Force;"
+            f"$cred=New-Object System.Management.Automation.PSCredential($u,$sec);"
+            f"$so=New-PSSessionOption -SkipCACheck -SkipCNCheck -SkipRevocationCheck;"
+            f"Invoke-Command -ComputerName '{winrm_host}' -Credential $cred -Authentication Negotiate -SessionOption $so -ScriptBlock {{ "
+            f"powershell -NoProfile -NonInteractive -EncodedCommand '{ps_encoded}' }}"
+        )
+        winrm_enc = base64.b64encode(winrm_ps.encode("utf-16le")).decode("ascii")
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", winrm_enc],
+            capture_output=True, text=True, timeout=25
+        )
+        if res.returncode == 0:
+            return res.stdout.strip()
+        winrm_err = (res.stderr or res.stdout or "").strip()
+    else:
+        winrm_err = ""
+
+    try:
+        import paramiko
+        client = paramiko.SSHClient()
+        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        client.connect(
+            hostname=cfg["host"],
+            port=int(cfg["ssh_port"]),
+            username=cfg["ssh_user"],
+            password=cfg["ssh_password"],
+            timeout=10,
+            allow_agent=False,
+            look_for_keys=False,
+        )
+        try:
+            _, stdout, stderr = client.exec_command(remote_cmd, timeout=20)
+            exit_code = stdout.channel.recv_exit_status()
+            out_text = stdout.read().decode("utf-8", errors="replace").strip()
+            err_text = stderr.read().decode("utf-8", errors="replace").strip()
+            if exit_code != 0:
+                raise RuntimeError(err_text or out_text or f"Remote psql exited with {exit_code}")
+            return out_text
+        finally:
+            client.close()
+    except ImportError:
+        ssh_cmd = [
+            "sshpass", "-p", cfg["ssh_password"],
+            "ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+            "-o", "ConnectTimeout=10", "-p", str(cfg["ssh_port"]),
+            f"{cfg['ssh_user']}@{cfg['host']}", remote_cmd,
+        ]
+        res = subprocess.run(ssh_cmd, capture_output=True, text=True, timeout=25)
+        if res.returncode != 0:
+            raise RuntimeError((res.stderr or res.stdout or f"SSH exited with {res.returncode}").strip())
+        return res.stdout.strip()
+
+
+def load_dagu_overview():
+    cfg = _load_dagu_config()
+    overview = {
+        "config": _dagu_public_config(cfg),
+        "connected": False,
+        "error": "",
+        "institutions": [],
+        "inventories": [],
+        "missingSoh": [],
+    }
+    try:
+        inst_sql = (
+            "SELECT i.id, i.name, COALESCE(iis.freezed, false), "
+            "COALESCE(s.rdf, false), COALESCE(s.hpr, false), "
+            "COALESCE(s.inventory_period_type, ''), "
+            "COALESCE(to_char(iis.modified_date, 'YYYY-MM-DD HH24:MI:SS'), '') "
+            "FROM institution.institution i "
+            "JOIN institution.institution_inventory_status iis ON iis.institution_id = i.id "
+            "LEFT JOIN public.inventory_state s ON s.institution_id = i.id "
+            "ORDER BY i.id;"
+        )
+        inst_out = _dagu_run_psql(cfg, inst_sql)
+        for line in inst_out.splitlines():
+            parts = line.split("\t")
+            if len(parts) < 7 or not parts[0].strip().isdigit():
+                continue
+            overview["institutions"].append({
+                "institutionId": int(parts[0]),
+                "name": parts[1],
+                "freezed": parts[2].strip().lower() in ("t", "true", "1"),
+                "rdf": parts[3].strip().lower() in ("t", "true", "1"),
+                "hpr": parts[4].strip().lower() in ("t", "true", "1"),
+                "periodType": parts[5],
+                "modifiedDate": parts[6],
+            })
+
+        inv_sql = (
+            "SELECT inv.id, inv.institution_id, i.name, a.code, inv.reference_number, "
+            "inv.inventory_status_id, invs.name, "
+            "COALESCE(to_char(inv.start_date, 'YYYY-MM-DD HH24:MI'), ''), "
+            "COALESCE(to_char(inv.end_date, 'YYYY-MM-DD HH24:MI'), ''), "
+            "COALESCE(ipt.name, ''), "
+            "(SELECT count(*) FROM issue.issue iss "
+            " JOIN issue.issue_detail idet ON idet.issue_id = iss.id "
+            " LEFT JOIN track.soh soh ON soh.receive_detail_id = idet.receive_detail_id "
+            " WHERE iss.inventory_id = inv.id AND soh.id IS NULL) "
+            "FROM inventory.inventory inv "
+            "JOIN institution.institution i ON i.id = inv.institution_id "
+            "JOIN common.account a ON a.id = inv.account_id "
+            "JOIN inventory.inventory_status invs ON invs.id = inv.inventory_status_id "
+            "LEFT JOIN common.inventory_period_type ipt ON ipt.id = inv.inventory_period_type_id "
+            "ORDER BY inv.id DESC LIMIT 20;"
+        )
+        inv_out = _dagu_run_psql(cfg, inv_sql)
+        for line in inv_out.splitlines():
+            parts = line.split("\t")
+            if len(parts) < 11 or not parts[0].strip().isdigit():
+                continue
+            missing_cnt = int(parts[10]) if parts[10].strip().isdigit() else 0
+            status_id = int(parts[5])
+            overview["inventories"].append({
+                "id": int(parts[0]),
+                "institutionId": int(parts[1]),
+                "institutionName": parts[2],
+                "accountCode": parts[3],
+                "referenceNumber": parts[4],
+                "statusId": status_id,
+                "statusName": parts[6],
+                "startDate": parts[7],
+                "endDate": parts[8],
+                "periodType": parts[9],
+                "missingSohCount": missing_cnt,
+                "isStuck": status_id in (1, 2, 3),
+            })
+
+        soh_sql = (
+            "SELECT inv.id, inv.reference_number, i.name, idet.receive_detail_id, idet.quantity, rd.batch "
+            "FROM inventory.inventory inv "
+            "JOIN institution.institution i ON i.id = inv.institution_id "
+            "JOIN issue.issue iss ON iss.inventory_id = inv.id "
+            "JOIN issue.issue_detail idet ON idet.issue_id = iss.id "
+            "LEFT JOIN receive.receive_detail rd ON rd.id = idet.receive_detail_id "
+            "LEFT JOIN track.soh soh ON soh.receive_detail_id = idet.receive_detail_id "
+            "WHERE inv.inventory_status_id IN (1, 2, 3) AND soh.id IS NULL "
+            "ORDER BY inv.id DESC, idet.id;"
+        )
+        soh_out = _dagu_run_psql(cfg, soh_sql)
+        for line in soh_out.splitlines():
+            parts = line.split("\t")
+            if len(parts) < 6 or not parts[0].strip().isdigit():
+                continue
+            overview["missingSoh"].append({
+                "inventoryId": int(parts[0]),
+                "referenceNumber": parts[1],
+                "institutionName": parts[2],
+                "receiveDetailId": int(parts[3]) if parts[3].strip().isdigit() else parts[3],
+                "lossQty": parts[4],
+                "batch": parts[5],
+            })
+
+        overview["connected"] = True
+    except Exception as e:
+        overview["error"] = str(e)
+    return overview
+
+
+def fix_dagu_inventory(payload):
+    cfg = _load_dagu_config()
+    inv_id = payload.get("inventory_id")
+    inst_id = payload.get("institution_id")
+    if inv_id is None and inst_id is None:
+        raise ValueError("inventory_id or institution_id is required")
+
+    stmts = ["BEGIN;"]
+    if inv_id is not None:
+        inv_id = int(inv_id)
+        stmts.append(
+            f"UPDATE inventory.inventory "
+            f"SET inventory_status_id = 5, end_date = COALESCE(end_date, NOW()), modified_date = NOW() "
+            f"WHERE id = {inv_id} AND inventory_status_id IN (1, 2, 3);"
+        )
+        if inst_id is None:
+            stmts.append(
+                f"UPDATE institution.institution_inventory_status "
+                f"SET freezed = false, modified_date = NOW() "
+                f"WHERE institution_id = (SELECT institution_id FROM inventory.inventory WHERE id = {inv_id}) "
+                f"AND freezed = true;"
+            )
+    if inst_id is not None:
+        inst_id = int(inst_id)
+        stmts.append(
+            f"UPDATE institution.institution_inventory_status "
+            f"SET freezed = false, modified_date = NOW() "
+            f"WHERE institution_id = {inst_id} AND freezed = true;"
+        )
+    stmts.append("COMMIT;")
+    _dagu_run_psql(cfg, "\n".join(stmts))
+    return load_dagu_overview()
+
+
 class BackupAPIHandler(BaseHTTPRequestHandler):
     def _send_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -7346,6 +7701,13 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, load_analyzer_test_mappings(aid))
             except Exception as e:
                 log(f"Error loading analyzer test mappings: {e}")
+                self._send_json(500, {"error": str(e)})
+
+        elif path in ("/api/dagu/overview", "/dagu/overview"):
+            try:
+                self._send_json(200, load_dagu_overview())
+            except Exception as e:
+                log(f"Error loading DAGU overview: {e}")
                 self._send_json(500, {"error": str(e)})
 
         elif path in ("/api/pacs/overview", "/pacs/overview"):
@@ -8093,6 +8455,37 @@ class BackupAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"success": True, "result": result})
             except Exception as e:
                 log(f"Error restarting odoo-connect: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/dagu/config", "/dagu/config"):
+            try:
+                result = save_dagu_config(payload)
+                self._send_json(200, {"success": True, "config": result})
+            except Exception as e:
+                log(f"Error saving DAGU config: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/dagu/fix-inventory", "/dagu/fix-inventory"):
+            try:
+                result = fix_dagu_inventory(payload)
+                self._send_json(200, {"success": True, "result": result})
+            except ValueError as e:
+                self._send_json(400, {"success": False, "error": str(e)})
+            except Exception as e:
+                log(f"Error fixing DAGU inventory: {e}")
+                self._send_json(500, {"success": False, "error": str(e)})
+
+        elif path in ("/api/dagu/unfreeze", "/dagu/unfreeze"):
+            try:
+                inst_id = payload.get("institution_id")
+                if inst_id is None:
+                    raise ValueError("institution_id is required")
+                result = fix_dagu_inventory({"institution_id": inst_id})
+                self._send_json(200, {"success": True, "result": result})
+            except ValueError as e:
+                self._send_json(400, {"success": False, "error": str(e)})
+            except Exception as e:
+                log(f"Error unfreezing DAGU institution: {e}")
                 self._send_json(500, {"success": False, "error": str(e)})
 
         elif path in ("/api/obs-form-config", "/obs-form-config"):

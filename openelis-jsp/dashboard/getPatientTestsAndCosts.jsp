@@ -894,7 +894,12 @@
         out.print("{\"success\":false,\"error\":\"Invalid action\"}");
 
     } catch (Exception e) {
-        out.print("{\"success\":false,\"error\":\"" + (e.getMessage() != null ? e.getMessage().replace("\"", "\\\"") : "Internal Error") + "\"}");
+        JSONObject errResp = new JSONObject();
+        try {
+            errResp.put("success", false);
+            errResp.put("error", e.getMessage() != null ? e.getMessage() : "Internal Error");
+        } catch (Exception ignore) {}
+        out.print(errResp.toString());
     } finally {
         if (rs != null) try { rs.close(); } catch (Exception ignore) {}
         if (ps != null) try { ps.close(); } catch (Exception ignore) {}

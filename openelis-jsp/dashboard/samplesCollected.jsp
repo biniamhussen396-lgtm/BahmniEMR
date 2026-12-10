@@ -89,7 +89,11 @@ if (selectedLabLocationName == null) selectedLabLocationName = "";
 %>
 
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/openElisCore.css" />
-<script type="text/javascript" src="<%=basePath%>scripts/jquery-1.8.0.min.js"></script>
+<script type="text/javascript">
+if (typeof jQuery === 'undefined') {
+    document.write('<script type="text/javascript" src="<%=basePath%>scripts/jquery-1.8.0.min.js"><\/script>');
+}
+</script>
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/slickgrid/examples.css" />
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/slickgrid/slick.grid.css" />
 

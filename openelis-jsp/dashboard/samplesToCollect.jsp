@@ -139,7 +139,11 @@ String confirmedSampleIdsJson = new org.json.JSONArray(confirmedSampleIds).toStr
 %>
 
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/openElisCore.css" />
-<script type="text/javascript" src="<%=basePath%>scripts/jquery-1.8.0.min.js"></script>
+<script type="text/javascript">
+if (typeof jQuery === 'undefined') {
+    document.write('<script type="text/javascript" src="<%=basePath%>scripts/jquery-1.8.0.min.js"><\/script>');
+}
+</script>
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/slickgrid/examples.css" />
 <link rel="stylesheet" type="text/css" href="<%=basePath%>css/slickgrid/slick.grid.css" />
 
@@ -953,7 +957,7 @@ jQuery(document).ready(function(){
                         resp.confirmedRefs.forEach(function(ref) {
                             window.confirmedPatientRefs.add(String(ref).trim());
                         });
-                        var all = (window.todaySampleNotCollectedList || []).concat(window.backlogSampleNotCollectedList || []);
+                        var all = (todaySampleNotCollectedList || []).concat(backlogSampleNotCollectedList || []);
                         all.forEach(function(o) {
                             var pRef = String(o.stNumber || o.patientId || '').trim();
                             var sId = String(o.orderId || o.sampleId || '').trim();
@@ -965,13 +969,14 @@ jQuery(document).ready(function(){
                             }
                         });
                         if (changed) {
-                            sessionStorage.setItem('pendingToast', JSON.stringify({
-                                title: 'Quotation Approved in Odoo',
-                                message: 'Quotation confirmed in Odoo! Sample collection unlocked.',
-                                type: 'success',
-                                duration: 4500
-                            }));
-                            window.location.reload();
+                            if (window.tGrid) { window.tGrid.invalidate(); }
+                            if (window.bGrid) { window.bGrid.invalidate(); }
+                            try {
+                                if (!sessionStorage.getItem('oeOdooApprovedToastShown')) {
+                                    sessionStorage.setItem('oeOdooApprovedToastShown', '1');
+                                    window.showAppToast('Quotation Approved in Odoo', 'Quotation confirmed in Odoo! Sample collection unlocked.', 'success', 4500);
+                                }
+                            } catch(e) {}
                         }
                     }
                 } catch(e) {}
@@ -1007,11 +1012,13 @@ jQuery(document).ready(function(){
     var tObj=new order("#todaySamplesToCollectListContainer-slick-grid",todaySampleNotCollectedList,generateAllLinksForOrder,getColumnsForSampleNotCollected,<%=alwaysValidate%>,showPriorityColumn);
     var tDV=new Slick.Data.DataView();
     var tGrid=new Slick.Grid(tObj.div,tDV,tObj.columns,options);
+    window.tGrid=tGrid;
     createGrid(tGrid,tDV,tObj,onRowSelection);
 
     var bObj=new order("#backlogSamplesToCollectListContainer-slick-grid",backlogSampleNotCollectedList,generateAllLinksForOrder,getColumnsForSampleNotCollected,<%=alwaysValidate%>,showPriorityColumn);
     var bDV=new Slick.Data.DataView();
     var bGrid=new Slick.Grid(bObj.div,bDV,bObj.columns,options);
+    window.bGrid=bGrid;
     createGrid(bGrid,bDV,bObj,onRowSelection);
 
     var todayContainerEl=document.getElementById('todaySamplesToCollectListContainer');

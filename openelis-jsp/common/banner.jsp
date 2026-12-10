@@ -39,6 +39,20 @@
 
 
 <script language="JavaScript1.2">
+// Prototype 1.5.1 overrides document.getElementsByClassName with document.evaluate(..., document.body)
+// which throws "parameter 2 is not of type 'Node'" in modern Chrome when called by jQuery/Sizzle/SlickGrid/Lightbox.
+(function(){
+    if (typeof Document !== 'undefined' && Document.prototype && Document.prototype.getElementsByClassName) {
+        var nativeDocGet = Document.prototype.getElementsByClassName;
+        var nativeElGet = (typeof Element !== 'undefined' && Element.prototype && Element.prototype.getElementsByClassName) ? Element.prototype.getElementsByClassName : null;
+        document.getElementsByClassName = function(className, parentElement) {
+            var res = (parentElement && parentElement.nodeType === 1 && nativeElGet)
+                ? nativeElGet.call(parentElement, className)
+                : nativeDocGet.call(document, className);
+            return Array.prototype.slice.call(res);
+        };
+    }
+})();
 function /*void*/ setLanguage( language ){
 	//this weirdness is because we want the language to which we are changing, not the one we are in
     var languageMessage = "data-message-"+language;

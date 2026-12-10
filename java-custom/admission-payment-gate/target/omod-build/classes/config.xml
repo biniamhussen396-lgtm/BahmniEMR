@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module configVersion="1.2">
+    <id>admissionpaymentgate</id>
+    <name>Bahmni Admission Payment Gate</name>
+    <version>1.0.0</version>
+    <package>org.openmrs.module.admissionpaymentgate</package>
+    <author>Bahmni EMR Engineering</author>
+    <description>AOP guardrail blocking new orders and vital signs when Admission Payment Status is EXHAUSTED.</description>
+    <activator>org.openmrs.module.admissionpaymentgate.AdmissionPaymentGateActivator</activator>
+    <require_version>2.5.0</require_version>
+
+    <advice>
+        <point>org.openmrs.api.OrderService</point>
+        <class>org.openmrs.module.admissionpaymentgate.aop.AdmissionDepositGuardAdvice</class>
+    </advice>
+    <advice>
+        <point>org.openmrs.api.ObsService</point>
+        <class>org.openmrs.module.admissionpaymentgate.aop.AdmissionDepositGuardAdvice</class>
+    </advice>
+</module>

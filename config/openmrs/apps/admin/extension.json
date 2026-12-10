@@ -273,5 +273,16 @@
         "icon": "fa-id-card",
         "order": 23,
         "requiredPrivilege": "app:admin:registrationManager"
+    },
+    "daguManager": {
+        "id": "bahmni.admin.daguManager",
+        "extensionPointId": "org.bahmni.admin.dashboard",
+        "type": "link",
+        "extensionParams": {},
+        "label": "DAGU Inventory Fix",
+        "url": "#/daguManager",
+        "icon": "fa-cubes",
+        "order": 24,
+        "requiredPrivilege": "app:admin"
     }
 }

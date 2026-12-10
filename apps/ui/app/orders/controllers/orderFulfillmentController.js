@@ -215,11 +215,7 @@ angular.module('bahmni.orders').controller('OrderFulfillmentController', ['userS
                             return observation.orderUuid === order.orderUuid;
                         }) : [];
 
-                    if (order.bahmniObservations.length > 0 && order.paymentStatus) {
-                        order.showForm = true;
-                    } else {
-                        order.showForm = false;
-                    }
+                    order.showForm = false;
                     getOrderPaymentStatus(order);
                 });
 
@@ -232,17 +228,24 @@ angular.module('bahmni.orders').controller('OrderFulfillmentController', ['userS
             if (payment_config && payment_config["disable checking"]) {
                 order.paymentStatus = true;
                 order.paymentBypassed = true;
+                if (order.bahmniObservations && order.bahmniObservations.length > 0) {
+                    order.showForm = true;
+                }
                 return;
             }
             paymentStatusService.getPaymentStatus(order.orderUuid).then(function (response) {
                 order.paymentStatus = (response.data && response.data.status === "PAID") || response.data === true;
-                if (!order.paymentStatus) {
+                if (order.paymentStatus && order.bahmniObservations && order.bahmniObservations.length > 0) {
+                    order.showForm = true;
+                } else if (!order.paymentStatus) {
                     order.showForm = false;
                 }
             }).catch(function () {
                 paymentStatusService.getPaymentStatus(patientContext.patient.identifier).then(function (res) {
                     order.paymentStatus = (res.data && res.data.status === "PAID") || res.data === true;
-                    if (!order.paymentStatus) {
+                    if (order.paymentStatus && order.bahmniObservations && order.bahmniObservations.length > 0) {
+                        order.showForm = true;
+                    } else if (!order.paymentStatus) {
                         order.showForm = false;
                     }
                 }).catch(function () {

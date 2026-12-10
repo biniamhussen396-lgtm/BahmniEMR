@@ -134,7 +134,7 @@
             }
         },
         "paymentConfig": {
-            "bypass admission fee": true,
+            "bypass admission fee": false,
             "bypass admission locations": []
         }
     }
