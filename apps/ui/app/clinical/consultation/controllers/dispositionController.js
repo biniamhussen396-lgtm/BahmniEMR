@@ -13,10 +13,12 @@ angular.module('bahmni.clinical')
             patientPromise = patientService.getPatient($scope.patientUuid);
             Promise.all([
                 getFemaleOnlyVisitTypes().then(response => {
-                    femaleOnlyVisitTypes = response.data.results[0].value.split(',');
+                    $scope.femaleOnlyVisitTypes = Array.isArray(response.data) ? response.data : [];
+                    $scope.femaleVisitTypeNames = $scope.femaleOnlyVisitTypes.map(type => type.name);
                 }),
                 getPediOnlyVisitTypes().then(response => {
-                    pediOnlyVisitTypes = response.data.results[0].value.split(',');
+                    $scope.pediOnlyVisitTypes = Array.isArray(response.data) ? response.data : [];
+                    $scope.pediVisitTypeNames = $scope.pediOnlyVisitTypes.map(type => type.name);
                 }),
                 patientPromise.then(response => {
                     $scope.patient = response.data;
@@ -43,9 +45,6 @@ angular.module('bahmni.clinical')
         }
 
         $scope.patientUuid = extractPatientUUID();
-        patientService.getPatient($scope.patientUuid).then(function (response) {
-            $scope.patient = response.data;
-        });
 
         var getFemaleOnlyVisitTypes = function () {
             var params = {
