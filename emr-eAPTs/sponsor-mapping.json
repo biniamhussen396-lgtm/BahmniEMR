@@ -1,0 +1,611 @@
+{
+  "__default__": {
+    "openmrsName": "Default for unmapped credit companies",
+    "daguSponsorId": 2,
+    "daguSponsorName": "Dessie CBHI",
+    "isManual": true,
+    "updatedAt": "2026-12-05T12:30:56.954Z"
+  },
+  "67675bd8-692c-4f99-a871-be8a7678ab77": {
+    "openmrsName": "Asgedo HC",
+    "daguSponsorId": 90,
+    "daguSponsorName": "Asgedo HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "3d93fc7c-83dc-41ba-9180-98f65688acdd": {
+    "openmrsName": "BMH ARHB",
+    "daguSponsorId": 91,
+    "daguSponsorName": "BMH ARHB",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8faf99ae-553b-4ed0-bbd7-b8b6dbc60a3e": {
+    "openmrsName": "BMH Ababarnabas health center",
+    "daguSponsorId": 92,
+    "daguSponsorName": "BMH Ababarnabas health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "81eec671-432a-4fe3-825d-2a5c4ffee67e": {
+    "openmrsName": "BMH Afiso Hc",
+    "daguSponsorId": 93,
+    "daguSponsorName": "BMH Afiso Hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8274097e-8b7c-4e61-bb09-6157d1058952": {
+    "openmrsName": "BMH Ardibo HC",
+    "daguSponsorId": 94,
+    "daguSponsorName": "BMH Ardibo HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "69b9adc2-d8fa-453c-babc-9d102b72e4f5": {
+    "openmrsName": "BMH Asegedo h/c",
+    "daguSponsorId": 95,
+    "daguSponsorName": "BMH Asegedo h/c",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "6c69327c-b3b2-4ec4-a5ac-1600c4cd282f": {
+    "openmrsName": "BMH Bila Health Center",
+    "daguSponsorId": 96,
+    "daguSponsorName": "BMH Bila Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "109609ee-f4b9-49eb-84bd-72584439538c": {
+    "openmrsName": "BMH Borusilase hc",
+    "daguSponsorId": 97,
+    "daguSponsorName": "BMH Borusilase hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "6b657f28-d258-4dbf-a073-bfea898c98bb": {
+    "openmrsName": "BMH Buanbuawuha hc",
+    "daguSponsorId": 98,
+    "daguSponsorName": "BMH Buanbuawuha hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "2c182643-3273-4895-926c-14fe81eb8230": {
+    "openmrsName": "BMH Dawunt Woreda health office",
+    "daguSponsorId": 99,
+    "daguSponsorName": "BMH Dawunt Woreda health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "9aa997f7-c956-4180-a102-b567e719b8cf": {
+    "openmrsName": "BMH Degaga health center",
+    "daguSponsorId": 100,
+    "daguSponsorName": "BMH Degaga health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "9e28503a-2e80-4cd4-81d7-6f7af27e1add": {
+    "openmrsName": "BMH Degolo HC",
+    "daguSponsorId": 101,
+    "daguSponsorName": "BMH Degolo HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "cbabd6b7-a478-400c-8816-3f5b3422fa1d": {
+    "openmrsName": "BMH Delanta Priymeri Hospital",
+    "daguSponsorId": 102,
+    "daguSponsorName": "BMH Delanta Priymeri Hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "bd469a6a-1bb8-4cca-8cac-ff452bddec5c": {
+    "openmrsName": "BMH Dessie Town health office",
+    "daguSponsorId": 103,
+    "daguSponsorName": "BMH Dessie Town health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "ac8c0824-2d57-4fee-b814-104225539a4a": {
+    "openmrsName": "BMH Dessie hc",
+    "daguSponsorId": 104,
+    "daguSponsorName": "BMH Dessie hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "147b50f8-5e8f-4e49-8925-8d7116dbb1bc": {
+    "openmrsName": "BMH Dessie zuria health office",
+    "daguSponsorId": 105,
+    "daguSponsorName": "BMH Dessie zuria health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "024ff2a3-8483-4cca-a164-6188a59b1d43": {
+    "openmrsName": "BMH Dolu Health Center",
+    "daguSponsorId": 106,
+    "daguSponsorName": "BMH Dolu Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "28c2a9d9-6352-46a9-95b8-a32fa1cedb48": {
+    "openmrsName": "BMH Fito Health Center",
+    "daguSponsorId": 107,
+    "daguSponsorName": "BMH Fito Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "7b88a1c8-a7bb-4ab2-994b-14496690a0f6": {
+    "openmrsName": "BMH Gelsha Health Center",
+    "daguSponsorId": 108,
+    "daguSponsorName": "BMH Gelsha Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "69baef41-d48d-48ab-9719-0e8b8226c9fa": {
+    "openmrsName": "BMH Gerado hc",
+    "daguSponsorId": 109,
+    "daguSponsorName": "BMH Gerado hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "ab60b8c1-8aba-4380-b3ac-7db2baf66cec": {
+    "openmrsName": "BMH Gerbi hc",
+    "daguSponsorId": 110,
+    "daguSponsorName": "BMH Gerbi hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "41f66cb3-9d16-447f-ba27-4c41b1a2ec80": {
+    "openmrsName": "BMH Giha Hc",
+    "daguSponsorId": 111,
+    "daguSponsorName": "BMH Giha Hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "80c5803b-9c2e-4d1e-97d9-037613ff6e91": {
+    "openmrsName": "BMH Golbo Health Center",
+    "daguSponsorId": 112,
+    "daguSponsorName": "BMH Golbo Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "4162ea3d-0d4a-4db6-acc2-2c9e2d66b059": {
+    "openmrsName": "BMH HAIK Health office",
+    "daguSponsorId": 113,
+    "daguSponsorName": "BMH HAIK Health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "e856103f-a0d6-4068-b54f-d015b96c3366": {
+    "openmrsName": "BMH Haik Primery Hospital",
+    "daguSponsorId": 114,
+    "daguSponsorName": "BMH Haik Primery Hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "b85aaa7a-6912-409c-ae16-8e4603fb7e5b": {
+    "openmrsName": "BMH KOSPI",
+    "daguSponsorId": 115,
+    "daguSponsorName": "BMH KOSPI",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "bc6560b8-0d80-4c49-a98b-92e212a99f66": {
+    "openmrsName": "BMH Katari H/C",
+    "daguSponsorId": 116,
+    "daguSponsorName": "BMH Katari H/C",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "7340a080-f2f1-49b3-8f4b-eadc1bda4f46": {
+    "openmrsName": "BMH Kombolicha 05 Health center",
+    "daguSponsorId": 117,
+    "daguSponsorName": "BMH Kombolicha 05 Health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "b7ec48bf-58f6-4ba9-b83d-75c73f6f7ebd": {
+    "openmrsName": "BMH Kon Health Center",
+    "daguSponsorId": 118,
+    "daguSponsorName": "BMH Kon Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "3d698012-e3ec-4900-ad97-1b1c55a307cc": {
+    "openmrsName": "BMH Kurba hc",
+    "daguSponsorId": 119,
+    "daguSponsorName": "BMH Kurba hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "5738a63e-4ce5-4e56-a151-f340f5ca7b6e": {
+    "openmrsName": "BMH Kurkur hc",
+    "daguSponsorId": 120,
+    "daguSponsorName": "BMH Kurkur hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "244a1ad9-a661-4ac7-b997-5a50fb79aca6": {
+    "openmrsName": "BMH Kutaber hc",
+    "daguSponsorId": 121,
+    "daguSponsorName": "BMH Kutaber hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "6f1c5cdd-3d35-43ba-982a-0669269dcf3f": {
+    "openmrsName": "BMH Kutaber health office",
+    "daguSponsorId": 122,
+    "daguSponsorName": "BMH Kutaber health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "a94aaa06-f26f-4670-9634-c472a29b78b4": {
+    "openmrsName": "BMH Lasta hc",
+    "daguSponsorId": 123,
+    "daguSponsorName": "BMH Lasta hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "32bf437e-c74a-4587-9e6d-7f189f0599ae": {
+    "openmrsName": "BMH Legehida Hc",
+    "daguSponsorId": 124,
+    "daguSponsorName": "BMH Legehida Hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "5af9cb1b-497e-45b5-9663-cd39f0480aa2": {
+    "openmrsName": "BMH Mekdela hospital",
+    "daguSponsorId": 125,
+    "daguSponsorName": "BMH Mekdela hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "40b442df-f89d-41df-90f0-f6c00ec1ead4": {
+    "openmrsName": "BMH Mekenaselam Health Center",
+    "daguSponsorId": 126,
+    "daguSponsorName": "BMH Mekenaselam Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8f328afe-13dd-4434-9d0d-3d03aaa8f0ea": {
+    "openmrsName": "BMH Menafesha Health Center",
+    "daguSponsorId": 127,
+    "daguSponsorName": "BMH Menafesha Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "98af4e35-3b67-4bd3-bf1d-58d4018c636b": {
+    "openmrsName": "BMH Mersa primery hospital",
+    "daguSponsorId": 128,
+    "daguSponsorName": "BMH Mersa primery hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "329fe3a3-fc93-48bf-9ed1-7729b6664fb2": {
+    "openmrsName": "BMH Netti HC",
+    "daguSponsorId": 129,
+    "daguSponsorName": "BMH Netti HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "80d96e0c-4e08-4c38-9116-e9df14733825": {
+    "openmrsName": "BMH ODABELA HC",
+    "daguSponsorId": 130,
+    "daguSponsorName": "BMH ODABELA HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "b29d7e87-558c-4f17-bf7d-cfae49a5f439": {
+    "openmrsName": "BMH Robit health center",
+    "daguSponsorId": 131,
+    "daguSponsorName": "BMH Robit health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "303c0184-e778-420d-8199-643983e4445a": {
+    "openmrsName": "BMH SALMENIE HEALTH CENTER",
+    "daguSponsorId": 132,
+    "daguSponsorName": "BMH SALMENIE HEALTH CENTER",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "5d9ee87e-1718-4a4b-9eda-1550e100cef1": {
+    "openmrsName": "BMH Saint ajibar primery hospital",
+    "daguSponsorId": 133,
+    "daguSponsorName": "BMH Saint ajibar primery hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "090195ad-9bfc-4e28-a961-de4e937aadd0": {
+    "openmrsName": "BMH Sayint",
+    "daguSponsorId": 134,
+    "daguSponsorName": "BMH Sayint",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "3f23aa52-c742-41db-bbc5-90e3b62c0e8d": {
+    "openmrsName": "BMH Segno gebeya hc",
+    "daguSponsorId": 135,
+    "daguSponsorName": "BMH Segno gebeya hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "de003a7b-c1ed-469e-ba75-d9a7d331f247": {
+    "openmrsName": "BMH Sekota woreda Tena Tibeka",
+    "daguSponsorId": 136,
+    "daguSponsorName": "BMH Sekota woreda Tena Tibeka",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "3433cdc5-a6f8-4204-93a0-a2ddb482c393": {
+    "openmrsName": "BMH South wollo health departement",
+    "daguSponsorId": 137,
+    "daguSponsorName": "BMH South wollo health departement",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "7dcd6e21-979a-48e8-8224-85b1a9abe12f": {
+    "openmrsName": "BMH Staysh HC",
+    "daguSponsorId": 138,
+    "daguSponsorName": "BMH Staysh HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "87b9fe84-ad46-493a-83b8-fa99b8991f0c": {
+    "openmrsName": "BMH Sulula hc",
+    "daguSponsorId": 139,
+    "daguSponsorName": "BMH Sulula hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "fb02bf37-d590-4484-98a8-5d1ed0c7f626": {
+    "openmrsName": "BMH Taridat Health Center",
+    "daguSponsorId": 140,
+    "daguSponsorName": "BMH Taridat Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "7194c235-b080-447b-a736-d1b0b590e2a1": {
+    "openmrsName": "BMH Tenta hospital",
+    "daguSponsorId": 141,
+    "daguSponsorName": "BMH Tenta hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "6d47c87e-92c5-4f21-90ca-7e5c83f6bad2": {
+    "openmrsName": "BMH Tirtira Haelth Center",
+    "daguSponsorId": 142,
+    "daguSponsorName": "BMH Tirtira Haelth Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "84221411-9bd4-4bfb-bc63-a18600221058": {
+    "openmrsName": "BMH Tita Health Center",
+    "daguSponsorId": 143,
+    "daguSponsorName": "BMH Tita Health Center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "2d7fb2fd-bcd1-407b-bc6b-365ff2c676bc": {
+    "openmrsName": "BMH Tologenet HC",
+    "daguSponsorId": 144,
+    "daguSponsorName": "BMH Tologenet HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "19c361b5-e650-4b80-922a-eff0792a6531": {
+    "openmrsName": "BMH WOGDI HEALTH OFFICE",
+    "daguSponsorId": 145,
+    "daguSponsorName": "BMH WOGDI HEALTH OFFICE",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8fc2b011-c037-4373-85fe-e818789d2228": {
+    "openmrsName": "BMH Wadla hosptal",
+    "daguSponsorId": 146,
+    "daguSponsorName": "BMH Wadla hosptal",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "2521f766-0bab-47d3-8b01-f6ab3f4c9dcb": {
+    "openmrsName": "BMH Wereiilu Hospital",
+    "daguSponsorId": 147,
+    "daguSponsorName": "BMH Wereiilu Hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "27128e60-119a-4d52-ae39-454eec4b2820": {
+    "openmrsName": "BMH Wereiilu Worda Health office",
+    "daguSponsorId": 148,
+    "daguSponsorName": "BMH Wereiilu Worda Health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "7b1a7f60-c640-4b25-ac94-e2f7dd6a81c7": {
+    "openmrsName": "BMH Weynaba Health center",
+    "daguSponsorId": 149,
+    "daguSponsorName": "BMH Weynaba Health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8d8d134f-4c93-408e-8e3a-b70b06418ab7": {
+    "openmrsName": "BMH Wogdi Primary hospital",
+    "daguSponsorId": 150,
+    "daguSponsorName": "BMH Wogdi Primary hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "78d9bd74-d4bb-46c7-9924-1449753314ac": {
+    "openmrsName": "BMH Wogdi h/c",
+    "daguSponsorId": 151,
+    "daguSponsorName": "BMH Wogdi h/c",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "ec86a7e6-8ae9-4c58-bee0-80dff2ab035d": {
+    "openmrsName": "BMH Wurgesa hc",
+    "daguSponsorId": 152,
+    "daguSponsorName": "BMH Wurgesa hc",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "6419bc8b-819c-4ca4-9618-1e95958c687a": {
+    "openmrsName": "BMH Zikuala woreda health office",
+    "daguSponsorId": 153,
+    "daguSponsorName": "BMH Zikuala woreda health office",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "c17c9064-f850-464c-b980-c81c71d6844d": {
+    "openmrsName": "BMH chisa health center",
+    "daguSponsorId": 154,
+    "daguSponsorName": "BMH chisa health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "1050e184-dd99-4812-84fb-879ca0cf9ad1": {
+    "openmrsName": "BMH kelela praimery hospital",
+    "daguSponsorId": 155,
+    "daguSponsorName": "BMH kelela praimery hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "920b0523-b45f-4b16-9080-f397d3d4d17c": {
+    "openmrsName": "BMH kombolcha 03 health center",
+    "daguSponsorId": 156,
+    "daguSponsorName": "BMH kombolcha 03 health center",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "2d512c40-2b6b-4042-8224-db95e9d03382": {
+    "openmrsName": "BMH koreb health post",
+    "daguSponsorId": 157,
+    "daguSponsorName": "BMH koreb health post",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "a7c57ae4-7dcf-4781-b138-4d38f8314744": {
+    "openmrsName": "BMH lalibela hospital",
+    "daguSponsorId": 158,
+    "daguSponsorName": "BMH lalibela hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "d030e48f-221b-409a-959b-c69cedb0aaaf": {
+    "openmrsName": "BMH logia HC",
+    "daguSponsorId": 159,
+    "daguSponsorName": "BMH logia HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "9571f9bd-003c-4877-a3e9-2d876b203ab9": {
+    "openmrsName": "BMH logot tena kela",
+    "daguSponsorId": 160,
+    "daguSponsorName": "BMH logot tena kela",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "8714b60b-571d-47e7-99bf-354ced52c738": {
+    "openmrsName": "BMH mekanselam hosptal",
+    "daguSponsorId": 161,
+    "daguSponsorName": "BMH mekanselam hosptal",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "d6b0f67a-9984-454c-a2bf-a19dd23dbd41": {
+    "openmrsName": "BMH nigst zewditu hospital",
+    "daguSponsorId": 162,
+    "daguSponsorName": "BMH nigst zewditu hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "e84c8911-3ed0-4a59-b0c1-6f0dcdffe09c": {
+    "openmrsName": "BMHamhara public health institute dessie branch",
+    "daguSponsorId": 163,
+    "daguSponsorName": "BMHamhara public health institute dessie branch",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "c9175174-40fe-4693-9862-768a5b5ee46a": {
+    "openmrsName": "Borumeda hospital",
+    "daguSponsorId": 164,
+    "daguSponsorName": "Borumeda hospital",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "50cb3121-07d1-406e-ba89-7db02ae9cab7": {
+    "openmrsName": "Dessie Maremia bet Abal",
+    "daguSponsorId": 165,
+    "daguSponsorName": "Dessie Maremia bet Abal",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "a3d8465a-8d6c-4bda-9e20-e598badbc88b": {
+    "openmrsName": "Dessie Maremia bet Tarami",
+    "daguSponsorId": 166,
+    "daguSponsorName": "Dessie Maremia bet Tarami",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "fb876e0f-faa9-4e7d-91b6-1a00b2c4f023": {
+    "openmrsName": "Dessie Sport",
+    "daguSponsorId": 167,
+    "daguSponsorName": "Dessie Sport",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "1a5c18af-9c26-4f69-ab3e-d6d1f578ad24": {
+    "openmrsName": "Dessie Town Police",
+    "daguSponsorId": 168,
+    "daguSponsorName": "Dessie Town Police",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "edbba056-b9a6-4d09-a605-c7593d027299": {
+    "openmrsName": "Dessie zuria Police",
+    "daguSponsorId": 169,
+    "daguSponsorName": "Dessie zuria Police",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "ba81520f-998a-4231-baf1-1d5539f89d5d": {
+    "openmrsName": "Desssie Health Science college",
+    "daguSponsorId": 170,
+    "daguSponsorName": "Desssie Health Science college",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "80b72105-ebf9-4ef4-a95d-78a1921fd383": {
+    "openmrsName": "Gelsha HC",
+    "daguSponsorId": 171,
+    "daguSponsorName": "Gelsha HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "522b2100-3b43-45fd-8e4c-a379441add78": {
+    "openmrsName": "Gerado HC",
+    "daguSponsorId": 172,
+    "daguSponsorName": "Gerado HC",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "931e01fa-6147-4832-a159-a4f31b260f89": {
+    "openmrsName": "Insurance Organization",
+    "daguSponsorId": 173,
+    "daguSponsorName": "Insurance Organization",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "d7abe56a-c05c-48a9-91bc-3e7cff0dc624": {
+    "openmrsName": "Wolo University Dessie Campos",
+    "daguSponsorId": 174,
+    "daguSponsorName": "Wolo University Dessie Campos",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  },
+  "c896ae77-631c-4e2f-8c72-4588b52157ff": {
+    "openmrsName": "Zone Police",
+    "daguSponsorId": 175,
+    "daguSponsorName": "Zone Police",
+    "isManual": true,
+    "updatedAt": "2026-12-10T17:17:21.000Z"
+  }
+}

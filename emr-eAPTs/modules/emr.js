@@ -130,10 +130,13 @@ async function getPatientPaymentType(personUuid) {
     let creditCompanyDisplay = null;
     let creditCompanyUuid = null;
     let referenceNumber = '';
+    const attributes = {};
 
     for (const attr of attrs) {
+      if (attr.voided) continue;
       const typeName = attr.attributeType && attr.attributeType.display;
       const valDisplay = attr.value && typeof attr.value === 'object' ? attr.value.display : attr.value;
+      if (typeName) attributes[typeName] = valDisplay;
       if (typeName === 'PaymentMethod') paymentMethod = valDisplay;
       if (typeName === 'CreditType') creditType = valDisplay;
       if (typeName === 'CreditCompany') {
@@ -151,7 +154,7 @@ async function getPatientPaymentType(personUuid) {
     else if (paymentMethod === 'Cash') paymentTypeUuid = PAYMENT_UUID.cash;
     else if (paymentMethod === 'Free') paymentTypeUuid = PAYMENT_UUID.free;
 
-    return { paymentTypeUuid, creditCompanyUuid, referenceNumber };
+    return { paymentTypeUuid, creditCompanyUuid, referenceNumber, paymentMethod, creditType, creditCompany: creditCompanyDisplay, attributes };
   } catch (err) {
     console.log('Failed to fetch patient billing info: ' + err.message);
     return { paymentTypeUuid: DEFAULT_PAYMENT_UUID, creditCompanyUuid: null, referenceNumber: '' };

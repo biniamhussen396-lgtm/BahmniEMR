@@ -1,0 +1,1993 @@
+{
+ "retire": [
+  {
+   "uuid": "64cd6551-eae9-4e4e-b7a9-0e6f2dbdce7e",
+   "name": "Nitrous oxide",
+   "orders": 0
+  },
+  {
+   "uuid": "3e7635aa-7f0c-4e75-874c-cee155428982",
+   "name": "Sevoflurane",
+   "orders": 0
+  },
+  {
+   "uuid": "cf4fb32b-721a-4b67-b58d-4dc7ebd24b8e",
+   "name": "Glycopyrrolate 0.2 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "2edbc5b4-28ab-4e02-85b3-b6163b74c7b4",
+   "name": "Midazolam 7.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "52587be7-d749-4608-ae3d-8e1685295d09",
+   "name": "Midazolam 15 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "3be06880-83da-491c-a9e7-92f59f10a74d",
+   "name": "Midazolam 2 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "bf9e2db9-ee3d-47da-84f0-8e966fbd3af3",
+   "name": "Midazolam 1 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "99a0ac8b-8dbe-43aa-9b6b-5773493333b6",
+   "name": "Midazolam 5 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "f60322b3-c6a8-448b-adbc-789ceb965112",
+   "name": "Mefenamic acid 250 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "d04d8dc1-32c5-41cf-9699-23888aa421e5",
+   "name": "Mefenamic acid 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "f7f0532e-ae2b-42a6-a8be-047593e9076a",
+   "name": "Colchicine 0.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "b8dc5486-8433-42bf-8508-095af15a2a03",
+   "name": "Azathioprine 50 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "4616b1d0-6839-4ca1-9d9a-b2786b0d4d05",
+   "name": "Leflunomide 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "8e3a0358-a914-46cb-b1b8-8ea2cbfc6ba5",
+   "name": "Leflunomide 20 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "84ee8614-ca04-4131-b3ad-da7478ab8a79",
+   "name": "Sulfasalazine 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "986f591c-170b-481b-9a9c-b271a5e482e4",
+   "name": "Activated charcoal",
+   "orders": 0
+  },
+  {
+   "uuid": "d1988856-166f-4990-90fd-ceaf3af90bd5",
+   "name": "Deferoxamine 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "16ff4107-bfff-4c8b-81ec-301edacd60f4",
+   "name": "Snake antivenom, polyvalent injection",
+   "orders": 0
+  },
+  {
+   "uuid": "6d5d78b4-59ef-44f5-9b9c-3d9779d1b108",
+   "name": "Snake antivenom, polyvalent powder for injection",
+   "orders": 0
+  },
+  {
+   "uuid": "009edc23-e83e-4299-be29-6fc2f4377850",
+   "name": "Pralidoxime chloride 25 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "3822e486-41d3-4b3b-a0cb-36ef4fcb7cf5",
+   "name": "Sodium nitrite 30 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "8fc04017-66ca-4e11-9818-82b333d80d13",
+   "name": "Sodium thiosulfate 100 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "d266d1f7-83cc-426f-a5ac-208c7cf82b36",
+   "name": "Diethylcarbamazine 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "da5d48e4-6dd7-4538-a111-72bdd94b4ceb",
+   "name": "Diethylcarbamazine 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "19b318b1-a756-4031-b969-cd97606812d3",
+   "name": "Diethylcarbamazine 120 mg/5 ml",
+   "orders": 0
+  },
+  {
+   "uuid": "07a3fcf0-9dfc-48d9-b8b2-2b7dba353559",
+   "name": "Penicillin G 10 lac units",
+   "orders": 0
+  },
+  {
+   "uuid": "50922b15-8f7d-4ca6-8a04-6c90a773e627",
+   "name": "Cefadroxil 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "00932930-b758-40b4-b267-145b4d83fe4c",
+   "name": "Cefadroxil 1 g",
+   "orders": 0
+  },
+  {
+   "uuid": "7cc17ffb-65a3-4259-8995-6461b52f34e2",
+   "name": "Cefadroxil 125 mg/5 ml",
+   "orders": 0
+  },
+  {
+   "uuid": "bc77f341-2b64-4294-a89e-31f27f719887",
+   "name": "Cefazolin 500 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "063e64c7-a29b-4a7f-badf-a7f1b96c0cac",
+   "name": "Cefazolin 1 g",
+   "orders": 6
+  },
+  {
+   "uuid": "1de1198d-d564-4303-ba09-e513dae11db3",
+   "name": "Dapsone 25 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "a445d097-f167-4f41-b5ac-d8d48d721214",
+   "name": "Dapsone 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "ec51f187-9682-40eb-b79a-e8c2075b3922",
+   "name": "Dapsone 100 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "f95d1111-e032-4bd5-9293-796d61a3201f",
+   "name": "Rifampicin 150 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "7ff5f473-7120-4015-a922-ea52e6def16e",
+   "name": "Rifampicin 300 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "d7384c84-f359-42df-84d1-54e887b84ab1",
+   "name": "Capreomycin 1 g",
+   "orders": 0
+  },
+  {
+   "uuid": "4e13faf1-bc40-4d4f-b6a9-62af0d9246f5",
+   "name": "Entecavir 0.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "4f2c08c5-3927-4e00-8569-7cf29b2a8032",
+   "name": "Entecavir 1 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "ee55dc94-bc38-4b55-afad-ea7f11d9d325",
+   "name": "Peginterferon alfa-2a 180 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "32e477a8-ba76-4dd9-9483-3bdeb79efbf0",
+   "name": "Peginterferon alfa-2a 80 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "29326bb6-3238-47da-b740-a3e2665da349",
+   "name": "Peginterferon alfa-2a 100 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "7ec24797-7a0c-4386-861f-ea7ee62e6f40",
+   "name": "Peginterferon alfa-2a 120 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "3ca93870-35f8-4717-9b25-62ba2c92febc",
+   "name": "Ribavirin 200 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "32b88fa5-95ec-452b-8d96-639d780c9034",
+   "name": "Sofosbuvir 400 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "843b2b6c-1063-4a2d-a7b7-eec62bfb02e0",
+   "name": "Sulphadoxine - Pyrimethamine (250 mg + 12.5 mg)",
+   "orders": 0
+  },
+  {
+   "uuid": "1567ad9c-d98e-45a3-9aa7-d280ca43a30b",
+   "name": "Sulphadoxine - Pyrimethamine (500 mg + 25 mg)",
+   "orders": 0
+  },
+  {
+   "uuid": "4f4d93d7-a30a-4925-a55a-1d8c50604cf8",
+   "name": "Sulphadoxine - Pyrimethamine (750 mg + 37.5 mg)",
+   "orders": 0
+  },
+  {
+   "uuid": "6a7adc52-b5bb-4832-b567-0fc1cb90da6c",
+   "name": "Flunarizine 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "0d8e9fba-30a5-487b-ba95-d7cb23fb61e7",
+   "name": "Flunarizine 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "4fa14132-a463-468d-8fb5-79038461428e",
+   "name": "Epoetin alfa 2000 IU/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "48b130b4-c132-482b-b1c5-278b0fa17689",
+   "name": "Epoetin alfa 10000 IU/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "de48e426-0ddf-4b07-a6f4-a731945e7a93",
+   "name": "Hydroxocobalamin 1 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "a84ac251-8d20-44c6-9e6d-1d710f930c81",
+   "name": "Hydroxyurea 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "91fe7ff9-0e63-4e15-816e-87f601db9840",
+   "name": "Enoxaparin 40 mg/0.4 ml",
+   "orders": 0
+  },
+  {
+   "uuid": "87dd0966-df66-4adb-95e8-0a7041025e41",
+   "name": "Enoxaparin 60 mg/0.6 ml",
+   "orders": 0
+  },
+  {
+   "uuid": "88b0741d-a174-4bd5-9854-ed66c349df03",
+   "name": "Protamines 10 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "5911e11d-4734-4291-81ce-cda38301d757",
+   "name": "Diltiazem 30 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "0c63b40a-ea86-4342-ad62-3d4fdddf2761",
+   "name": "Diltiazem 60 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "3f796c01-7337-4128-9a88-ea16f8082796",
+   "name": "Diltiazem 90 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "9975554b-9625-4b19-b75d-d7104e1971b2",
+   "name": "Diltiazem 5 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "aa622ef0-2aee-4e65-bba1-2e6bad8eed1c",
+   "name": "Isosorbide mononitrate 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "29a45d74-7cc1-46f1-aab7-23e3d223b32a",
+   "name": "Isosorbide mononitrate 20 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "d2afb1f0-716f-4e08-ac4e-c7c1ef95bf46",
+   "name": "Isosorbide mononitrate 30 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "5b4d870a-1438-440d-b257-ee577f437bc7",
+   "name": "Isosorbide mononitrate 60 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "e6182628-250d-4567-a6bd-39f174dd81d3",
+   "name": "Isosorbide dinitrate 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "72875e4d-0691-4b57-9b5f-583f63ac0001",
+   "name": "Isosorbide dinitrate 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "3d50ed18-e63b-43aa-8e8b-63092b4b3597",
+   "name": "Adenosine 3 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "1ab07e4f-084d-4847-966c-8a63ecd12cbe",
+   "name": "Verapamil 40 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "23f586a9-b008-4ada-a969-cfb052be6613",
+   "name": "Verapamil 80 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "0865a184-a1f4-4ff7-9b7a-6051ab25d86c",
+   "name": "Verapamil 2.5 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "113e95b6-f87c-43a2-909d-5083ca969d60",
+   "name": "Dobutamine 50 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "2adc1fb4-da0b-4af8-9452-65e19c524dfe",
+   "name": "Ramipril 2.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "a247b8dd-7906-4858-91b4-cc7b17de4b24",
+   "name": "Ramipril 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "56ba914f-898d-4fb1-a18a-0c32e3706c01",
+   "name": "Telmisartan 20 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "6acca15e-e398-4d32-adc2-4f5b9bfb91b1",
+   "name": "Telmisartan 40 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "9baee6b8-3bd1-4cf3-8fae-f751b0bcdd03",
+   "name": "Telmisartan 80 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "b3c19920-9fbf-426a-a2d2-7ed1f21a941e",
+   "name": "Streptokinase 750,000 IU",
+   "orders": 0
+  },
+  {
+   "uuid": "42b05409-ab56-4dbd-8fc9-5fba2578685b",
+   "name": "Streptokinase 15,00,000 IU",
+   "orders": 0
+  },
+  {
+   "uuid": "48603c16-95f1-4b6a-b145-e01daea87abd",
+   "name": "Gentian violet 0.25%",
+   "orders": 0
+  },
+  {
+   "uuid": "2bd716a1-318a-49ce-ba72-6e7223c6d071",
+   "name": "Gentian violet 2%",
+   "orders": 0
+  },
+  {
+   "uuid": "084c24d9-ad7c-476b-8799-2de27f09f55c",
+   "name": "Benzoyl peroxide 2.50%",
+   "orders": 0
+  },
+  {
+   "uuid": "6e079cb6-656e-46b9-b173-d5c0333cd19c",
+   "name": "Coal tar 5%",
+   "orders": 0
+  },
+  {
+   "uuid": "3093dc5e-1b95-4d58-b72e-8a4ae211dab3",
+   "name": "Fluorescein 1%",
+   "orders": 0
+  },
+  {
+   "uuid": "aacc300b-69b4-4dac-a888-363e065281b1",
+   "name": "Barium sulfate 100% w/v",
+   "orders": 0
+  },
+  {
+   "uuid": "508a2e06-e599-4233-9506-0bcb79c182b8",
+   "name": "Barium sulfate 250% w/v",
+   "orders": 0
+  },
+  {
+   "uuid": "a91a9c1e-72ff-4662-9fe1-9a529caed8d0",
+   "name": "Iohexol 140 mg iodine/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "b4e2b00c-737e-41ae-896a-c45e5de2e7d9",
+   "name": "Iohexol 350 mg iodine/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "4145c865-23be-46b6-820a-1a3516c08e56",
+   "name": "Cetrimide 20%",
+   "orders": 0
+  },
+  {
+   "uuid": "d4f35d72-6202-4aa4-abc7-d4eee06e687f",
+   "name": "Denatured ethanol 70%",
+   "orders": 0
+  },
+  {
+   "uuid": "1e2baf4b-d7fa-4b8d-843e-d9eff4b11301",
+   "name": "Glutaral 2%",
+   "orders": 0
+  },
+  {
+   "uuid": "0136e218-2e9f-4cc5-bef2-5c23456f571a",
+   "name": "Potassium permanganate",
+   "orders": 0
+  },
+  {
+   "uuid": "3bfc0a0a-9de2-4b3f-a344-02edaf5cea05",
+   "name": "Ranitidine 150 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "bd0e4691-514a-4a9e-860d-7290ec57a621",
+   "name": "Ranitidine 75 mg/5 ml",
+   "orders": 0
+  },
+  {
+   "uuid": "1b8407db-667f-46a1-8e03-c27455ef6320",
+   "name": "Ranitidine 25 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "719bfc1b-5122-48e7-a404-f2d7b9dcb183",
+   "name": "Domperidone 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "b0221215-fde6-4565-ac3d-5e0049d42890",
+   "name": "Domperidone 1 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "eb7f981e-0748-4da0-bd42-c49dbd153c0d",
+   "name": "Ondansetron 4 mg",
+   "orders": 2
+  },
+  {
+   "uuid": "8dc830aa-769c-4fb2-9d4e-b6a3acefa5a1",
+   "name": "Ondansetron 2 mg/5 ml",
+   "orders": 16
+  },
+  {
+   "uuid": "081dab88-0929-4148-98e7-f9143a760e8d",
+   "name": "Ondansetron 2 mg/ml",
+   "orders": 4
+  },
+  {
+   "uuid": "c30b3eb7-87cd-4f2e-989b-4f797357b6d9",
+   "name": "Dicyclomine 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "3bfdddbf-3e7f-43a9-bbeb-84083c25ae2f",
+   "name": "Dicyclomine 10mg/5ml",
+   "orders": 1
+  },
+  {
+   "uuid": "bb6f3d84-f9b6-4a9d-b7cf-2c27757c4e9b",
+   "name": "Dicyclomine 10 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "ee7fb75f-c246-44b1-8dda-9aa48355500d",
+   "name": "Lactulose 10 g/15 ml",
+   "orders": 1
+  },
+  {
+   "uuid": "b6a3aba1-2521-404a-9e34-703bd719f5e4",
+   "name": "Ethinylestradiol 0.035 mg + Norethisterone 1 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "f7a5e424-5fc2-48bc-a6e1-6d8d916e0e16",
+   "name": "Ethinyl estradiol 0.01 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "fe2c7d3e-dd49-406c-b4f4-5fdc4ceb69bf",
+   "name": "Ethinyl estradiol 0.05 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "930511d2-c8fc-4d53-b1fb-c749675a11ba",
+   "name": "Insulin, regular 40 IU/ml",
+   "orders": 4
+  },
+  {
+   "uuid": "95ed5337-6478-437c-b047-4c17f9c8cff3",
+   "name": "Insulin 70/30 40 IU/ml",
+   "orders": 1
+  },
+  {
+   "uuid": "8d22eea2-5032-48d8-b66e-5d19e882225b",
+   "name": "Norethindrone 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "24ca4247-d6ab-45cb-b264-9581786f1ed1",
+   "name": "Atracurium 10 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "4c926b63-d614-4183-974c-b9992fac7520",
+   "name": "Lung surfactant suspension",
+   "orders": 0
+  },
+  {
+   "uuid": "2444d1eb-2d68-4fef-bf30-8bd9d9d85c0b",
+   "name": "Lung surfactant",
+   "orders": 0
+  },
+  {
+   "uuid": "d42af9de-9112-4f28-8647-f5153f2c26f6",
+   "name": "Proxymetacaine 0.50%",
+   "orders": 0
+  },
+  {
+   "uuid": "83213149-ea62-4436-aa3c-1273f36220aa",
+   "name": "Pilocarpine 2%",
+   "orders": 1
+  },
+  {
+   "uuid": "32b56b8c-eb1f-4ed0-92dc-f11977a8deff",
+   "name": "Pilocarpine 4%",
+   "orders": 0
+  },
+  {
+   "uuid": "c0dbf23a-58b7-4dd5-a752-994932c75d03",
+   "name": "Dinoprostone 0.5 mg tablet",
+   "orders": 0
+  },
+  {
+   "uuid": "8d192495-0d58-4cd7-9328-186b8bb91ef9",
+   "name": "Dinoprostone 0.5 mg gel",
+   "orders": 0
+  },
+  {
+   "uuid": "aae2c6ce-56dd-423d-8703-0678a4102492",
+   "name": "Methylergonovine 0.125 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "8a0d2327-1a8c-431d-bc57-781d4eb8dbc7",
+   "name": "Methylergonovine 0.2 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "b4a48496-c69b-4193-b4f2-5acb839595d1",
+   "name": "Mifepristone 200 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "8c1eb265-6a92-4372-876c-9fa8300dc57d",
+   "name": "Escitalopram 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "e3bbd2c4-54ef-4b56-b594-c3a603f190aa",
+   "name": "Escitalopram 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "48e1b3d5-5141-4dde-8095-22a3fd2e296a",
+   "name": "Escitalopram 20 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "1319b9fb-59e5-4a6c-814a-cb830862b13f",
+   "name": "Lithium 300 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "85dfe87b-9e09-47e6-b19e-1a83d6d94c16",
+   "name": "Clomipramine 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "8bf2e184-2cdc-481d-a45e-9c13d7c5a000",
+   "name": "Budesonide 100 mcg/dose",
+   "orders": 0
+  },
+  {
+   "uuid": "28a0a761-4758-4ab1-9190-c9453e6951db",
+   "name": "Budesonide 200 mcg/dose",
+   "orders": 0
+  },
+  {
+   "uuid": "6be61cc8-4fb8-433c-a166-42f4412232b6",
+   "name": "Budesonide 0.5 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "53574345-6cfd-408b-b57c-8db9a18b4672",
+   "name": "Budesonide 1 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "e93bfbc9-627e-4c3e-b9ff-f96793799442",
+   "name": "Budesonide 100 mcg + Formoterol 6 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "f45a1340-5d07-4ba6-b8e9-f327be893e54",
+   "name": "Budesonide 200 mcg + Formoterol 6 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "ca31d5e8-0c5d-49b0-887c-b7e7a2db3733",
+   "name": "Budesonide 400 mcg + Formoterol 6 mcg",
+   "orders": 0
+  },
+  {
+   "uuid": "195d0951-671b-486f-b62e-c84fb1495604",
+   "name": "Ipratropium 250 mcg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "416735ab-e8a0-4fcf-a14e-f6d1927bdb64",
+   "name": "Ipratropium 20 mcg/dose",
+   "orders": 1
+  },
+  {
+   "uuid": "4d5caf1b-ee9a-4e8e-9641-674a7ae90909",
+   "name": "Tiotropium 9 mcg/dose",
+   "orders": 0
+  },
+  {
+   "uuid": "dcc5cd32-f3a7-4d92-ae51-26d0c26a5327",
+   "name": "Tiotropium 18 mcg/dose",
+   "orders": 0
+  },
+  {
+   "uuid": "d969e5ee-178c-40b1-a61e-09c0c9321782",
+   "name": "Sodium bicarbonate as per IP",
+   "orders": 0
+  },
+  {
+   "uuid": "a6a7bf66-5c27-4a5c-b179-c15797d80036",
+   "name": "Ascorbic acid 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "862167d3-dace-4439-9038-4e70c97c5782",
+   "name": "Ascorbic acid 500 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "5869b9a5-3f2e-4e8d-9d8e-460c54057726",
+   "name": "Calcium carbonate 500 mg",
+   "orders": 5
+  },
+  {
+   "uuid": "64bc45de-af5b-411e-983e-bbf7818b6268",
+   "name": "Niacinamide 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "45b86e7e-23c7-468c-b793-9af59acb2ce9",
+   "name": "Pyridoxine 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "31cc0bfb-618c-4656-ad32-6eeab81ddd0f",
+   "name": "Pyridoxine 50 mg",
+   "orders": 3
+  },
+  {
+   "uuid": "d58ca389-42ef-44ca-aff3-6100f073b3c6",
+   "name": "Pyridoxine 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "179b7880-5437-4547-884f-dddcc31681b8",
+   "name": "Riboflavin 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "0792ae04-57f1-463e-b205-91a794dba821",
+   "name": "Thiamine 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "ee3a116d-9b55-45e8-b959-768ecfb54a6c",
+   "name": "Thiamine 100 mg/ml",
+   "orders": 0
+  },
+  {
+   "uuid": "9f63c146-c566-4ae4-b16d-2f9f0c0fc569",
+   "name": "Aripiprazole 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "82164239-41f9-4ba5-9bb8-4c34d7396f27",
+   "name": "Aripiprazole 15 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "302beb72-cb89-4d4e-b1a9-9d60cec66454",
+   "name": "Aripiprazole 20 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "e7b1ff6d-f1dd-45d3-aed6-694d1c3568e9",
+   "name": "Clozapine 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "0d1d0d36-c202-4272-a247-377ebdc4ad98",
+   "name": "Clozapine 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "7b9440d6-f930-4a0e-a317-7963ed0fd74b",
+   "name": "Clozapine 200 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "bf2dab0d-a30e-443a-98ac-300180c21e28",
+   "name": "Fenofibrate 200 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "645523d6-b681-4f82-86f1-ca1208d318c5",
+   "name": "Sitagliptin 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "e06b8ed6-a747-4cc6-a276-3537a122719b",
+   "name": "Topiramate 50 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "8d128389-c3be-44c9-8c2c-85141ec48804",
+   "name": "Amisulpride 50 mg",
+   "orders": 1
+  },
+  {
+   "uuid": "900ff722-fbe7-460a-a305-67ae15f1e09b",
+   "name": "Amisulpride 100 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "9c08bdc7-50aa-422b-a54d-5255cc0d0458",
+   "name": "Amisulpride 200 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "2277a540-2590-4ae2-9d9c-dc8bce4c9c27",
+   "name": "Paroxetine 12.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "43a71a05-71e6-47d1-aac7-6c0e5f3b033b",
+   "name": "Paroxetine 25 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "16565c3c-4ea6-4470-b2ec-77e5b300d778",
+   "name": "Paroxetine 37.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "df995144-ae5a-43a6-8dc8-99dca8699454",
+   "name": "Donepezil 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "b4acb56d-7c2d-4bd9-82e0-3f9ec71a93ff",
+   "name": "Donepezil 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "ec9a669b-d82f-4178-85e4-26cdaab21972",
+   "name": "Memantine 5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "a69c062c-efb1-4f64-8047-906ec6ea81a8",
+   "name": "Memantine 10 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "ae703039-e04e-4588-bf2a-2a2bf82609bb",
+   "name": "Darifenacin 7.5 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "96f242fc-1c56-4f69-87cd-1c92580f1f28",
+   "name": "Darifenacin 15 mg",
+   "orders": 0
+  },
+  {
+   "uuid": "b8c197a8-b9b3-4a8a-960f-6eff512e8906",
+   "name": "Apron-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "80daa25a-d28c-45a0-9816-2adbd9374975",
+   "name": "Salbutamol (Albuterol)-0.1mg/dose in (200metered doses)",
+   "orders": 1
+  },
+  {
+   "uuid": "4508f40d-f989-4074-9fd0-f2edf1fefe74",
+   "name": "Syringe(AD)-0.5ml in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "f28b14bc-d69d-45d9-bc27-01ea9fa583e8",
+   "name": "Case-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "ef7a182f-535c-478a-affb-4dcee1f92be3",
+   "name": "Bandage jersey tubular-10cm x 4m in (Roll)",
+   "orders": 0
+  },
+  {
+   "uuid": "ef9f5dd8-cb90-44cb-8722-1033daa204a1",
+   "name": "Heater-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "8b0c39ae-ec36-4628-a3db-6f50aab58a78",
+   "name": "Rack-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "0bf8ec68-b606-4111-98eb-35eb3452be72",
+   "name": "RH (Rifampicin + Isoniazid)-75mg + 50mg in (Tablet)",
+   "orders": 0
+  },
+  {
+   "uuid": "12ba93e3-62ff-4455-8883-0b120d5db50c",
+   "name": "Slit lamp-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "36f39cd0-7e2b-4680-8a72-8ea76f056be8",
+   "name": "Infusion Stand-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "f8bb9c3c-cb2e-447d-93a7-42f6f0c1bd82",
+   "name": "Scale-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "84f1f4ca-9919-41c0-8385-3a3c7f7c4635",
+   "name": "Stand-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "0431ee21-20f0-41c2-aaa4-155bc4da97ce",
+   "name": "Levonorgestrel-75 mg/rod of 2rods in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "f9ae4814-925c-41df-9a67-60d088ef9e48",
+   "name": "stretcher-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "c0b6aa54-db48-4970-8c16-aa5d25c9a4e3",
+   "name": "Plates-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "736a723f-ad0e-4714-8135-9b3b11619cd2",
+   "name": "Autoclave-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "e36594b1-a93c-4a47-b85d-1c3bc11ee0e1",
+   "name": "ICU Bed-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "b7029ee7-c00b-4294-a5cb-58d2426bf437",
+   "name": "Syringe-1ml in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "4547dd11-f01c-4280-9668-8192be895e1a",
+   "name": "Tray-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "a966044a-af96-419d-ab22-190de8538e93",
+   "name": "Speculum-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "c035c425-348f-4f17-8f6e-d92ff21cb18f",
+   "name": "IUCD (Intrauterine Contraceptive Device)-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "f2bb93a7-0549-4b10-a438-bb04906f5e4c",
+   "name": "Water For Injection-5ml in (Ampoule)",
+   "orders": 0
+  },
+  {
+   "uuid": "8d8fe75f-8006-4e99-a0a6-e45ef8be1e84",
+   "name": "Glyceryl Trinitrate (Nitroglycerine)-0.4mg in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "4e57eb3f-1955-4f5a-9428-a4918e9b4c5b",
+   "name": "Model-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "0e045ac7-e10a-4ab7-94a2-44af1a4175e8",
+   "name": "Analyzer-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "dabbacdc-99f7-4da2-813f-7114b3f9da7f",
+   "name": "Levonorgestrel (D-Norgestrel)-75mg/rod of 2 rods in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "979f6604-8bee-4524-bb81-2fc33bcb9278",
+   "name": "Bandage crepe-10cm x 4m in (Roll)",
+   "orders": 0
+  },
+  {
+   "uuid": "316d760a-ae13-4d39-b962-a38d44415cf1",
+   "name": "Stool-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "00ac2e87-e422-423c-9fab-1ce1291cd471",
+   "name": "Warmer-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "d9c18978-7ac5-4dc2-99cd-3977380d7319",
+   "name": "Stove-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "f351dcef-f1bb-43ab-996f-89eeb685ec51",
+   "name": "Water For Injection-10ml in (Ampoule)",
+   "orders": 0
+  },
+  {
+   "uuid": "a3541bc7-8dd1-4654-a159-2e531456bb84",
+   "name": "X-Ray-in (Each)",
+   "orders": 0
+  },
+  {
+   "uuid": "ee7768b7-6c66-48f9-8f18-9bc43a23759e",
+   "name": "Balance-in (Each)",
+   "orders": 0
+  }
+ ],
+ "insert": [
+  {
+   "dagu_sn": 209,
+   "dagu_name": "Triamcinolone Acetonide - 40mg/ml in Vial - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Triamcinolone Acetonide-40mg/ml in Vial in (Each)",
+   "strength": "40mg/ml in Vial",
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": "85357AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 343,
+   "dagu_name": "Omeperazole - 20 mg - Tablet",
+   "ctype": "Pharmaceuticals",
+   "name": "Omeperazole-20 mg in (Tablet)",
+   "strength": "20 mg",
+   "dosageForm": "1513AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Tablet",
+   "concept": "166bdb7e-434b-4b72-99fc-c3c1999687ca",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 1032,
+   "dagu_name": "Erythromycin - 200mg/5ml - Oral Suspension",
+   "ctype": "Pharmaceuticals",
+   "name": "Erythromycin-200mg/5ml in (100ml)",
+   "strength": "200mg/5ml",
+   "dosageForm": "1940AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Oral Suspension",
+   "concept": "75842AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 1474,
+   "dagu_name": "Dextromethorphan Hydrobromide - 5mg/5ml - Syrup",
+   "ctype": "Pharmaceuticals",
+   "name": "Dextromethorphan Hydrobromide-5mg/5ml in (Bottle)",
+   "strength": "5mg/5ml",
+   "dosageForm": "1515AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Syrup",
+   "concept": "74667AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 1532,
+   "dagu_name": "Condoms (Female)",
+   "ctype": "Medical Supplies",
+   "name": "Condoms (Female)- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Condoms (Female)"
+  },
+  {
+   "dagu_sn": 1695,
+   "dagu_name": "Pneumeccocal Polxsaccharide Conjugate - In 1ml of 2 doses - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Pneumeccocal Polxsaccharide Conjugate-In 1ml of 2 doses in (Vial)",
+   "strength": "In 1ml of 2 doses",
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Pneumeccocal Polxsaccharide Conjugate"
+  },
+  {
+   "dagu_sn": 2210,
+   "dagu_name": "Examination Glove - Latex Large Size ",
+   "ctype": "Medical Supplies",
+   "name": "Examination Glove-Latex Large Size in (Each)",
+   "strength": "Latex Large Size",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "615d59d8-1e43-414f-b456-554330b96246",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 2267,
+   "dagu_name": "Blood Collection Tube - K3 EDTA, 3ml ",
+   "ctype": "Medical Supplies",
+   "name": "Blood Collection Tube-K3 EDTA, 3ml in (Each)",
+   "strength": "K3 EDTA, 3ml",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Blood Collection Tube"
+  },
+  {
+   "dagu_sn": 2602,
+   "dagu_name": "Insulin Syringe  - ,100iu/ml, 1ml with 29G needle, disposable",
+   "ctype": "Medical Supplies",
+   "name": "Insulin Syringe-,100iu/ml, 1ml with 29G needle, disposable in (Each)",
+   "strength": ",100iu/ml, 1ml with 29G needle, disposable",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "5b8766f4-ed2c-4b58-a6d9-9248ff595401",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 2604,
+   "dagu_name": "Examination Glove - Latex disposable Non-Sterile Medium size ",
+   "ctype": "Medical Supplies",
+   "name": "Examination Glove-Latex disposable Non-Sterile Medium size in (Each)",
+   "strength": "Latex disposable Non-Sterile Medium size",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "615d59d8-1e43-414f-b456-554330b96246",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 2691,
+   "dagu_name": "Cannula Intravenous Set (IV Cannula)  - 16G ",
+   "ctype": "Medical Supplies",
+   "name": "Cannula Intravenous Set (IV Cannula)-16G in (Each)",
+   "strength": "16G",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Cannula Intravenous Set (IV Cannula)"
+  },
+  {
+   "dagu_sn": 4722,
+   "dagu_name": "Face Mask - Pediatric ",
+   "ctype": "Medical Supplies",
+   "name": "Face Mask-Pediatric in (Each)",
+   "strength": "Pediatric",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "e036afb4-9f7d-4437-a636-4c00da53eec3",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 50363,
+   "dagu_name": "PIMA  - printer paper I",
+   "ctype": "Medical Supplies",
+   "name": "PIMA-printer paper I in (Each)",
+   "strength": "printer paper I",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "c3be6654-635c-40b3-9b1c-86ace9b1ef11",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 52439,
+   "dagu_name": "Linezolide - 600mg - Tablet",
+   "ctype": "Pharmaceuticals",
+   "name": "Linezolide-600mg in (Tablet)",
+   "strength": "600mg",
+   "dosageForm": "1513AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Tablet",
+   "concept": "a017071c-56e5-4dc8-859c-69fde8fef0d3",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 53120,
+   "dagu_name": "HPV - Vaccine - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "HPV Vaccine- in (Dose)",
+   "strength": null,
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "HPV Vaccine"
+  },
+  {
+   "dagu_sn": 54494,
+   "dagu_name": "BCG (Bacillus Calmette Guerin) Vaccine - Injection with Diluent",
+   "ctype": "Pharmaceuticals",
+   "name": "BCG (Bacillus Calmette Guerin) Vaccine-Injection with Diluent in (Dose)",
+   "strength": "Injection with Diluent",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "44042325-e028-43cf-956c-e4aa5198ee18",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 54499,
+   "dagu_name": "Plumpy Nut, Ready to Use Theurapeutic Food (RUTF) - Paste",
+   "ctype": "Pharmaceuticals",
+   "name": "Plumpy Nut, Ready to Use Theurapeutic Food (RUTF)-Paste in (Sachet)",
+   "strength": "Paste",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "e4fc72c3-1225-41d8-af93-cb2d26baaaa3",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 54581,
+   "dagu_name": "Cat Gut Chromic - Gauge 2.0(4/0) 75cm on 15mm 1/2 Circle Round Bodied Needle",
+   "ctype": "Medical Supplies",
+   "name": "Cat Gut Chromic-Gauge 2.0(4/0) 75cm on 15mm 1/2 Circle Round Bodied Needle in (Each)",
+   "strength": "Gauge 2.0(4/0) 75cm on 15mm 1/2 Circle Round Bodied Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "299b09d2-3107-4e65-9514-8999a71a39d6",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 54613,
+   "dagu_name": "Halothane - Inhalation",
+   "ctype": "Pharmaceuticals",
+   "name": "Halothane-Inhalation in (250ml)",
+   "strength": "Inhalation",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "77343AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 54872,
+   "dagu_name": "Rota Virus Vaccine  - Oral Drop",
+   "ctype": "Pharmaceuticals",
+   "name": "Rota Virus Vaccine-Oral Drop in (dose)",
+   "strength": "Oral Drop",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "dde714a2-e9be-4f51-ac80-a4044803a4bf",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 54948,
+   "dagu_name": "Cat Gut Chromic - Gauge 5.0(1) 75cm on 30mm 1/2 Circle Round Bodied Needle",
+   "ctype": "Medical Supplies",
+   "name": "Cat Gut Chromic-Gauge 5.0(1) 75cm on 30mm 1/2 Circle Round Bodied Needle in (Each)",
+   "strength": "Gauge 5.0(1) 75cm on 30mm 1/2 Circle Round Bodied Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "299b09d2-3107-4e65-9514-8999a71a39d6",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55192,
+   "dagu_name": "Syringe (Disposable) - 50ml with Needle 21G",
+   "ctype": "Medical Supplies",
+   "name": "Syringe (Disposable)-50ml with Needle 21G in (Each)",
+   "strength": "50ml with Needle 21G",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "99713021-8782-41e3-8150-4b028b3fe05a",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55376,
+   "dagu_name": "IUCD (Intrauterine Contraceptive Device) - Long acting (CU380 A)",
+   "ctype": "Pharmaceuticals",
+   "name": "IUCD (Intrauterine Contraceptive Device)-Long acting (CU380 A) in (Each)",
+   "strength": "Long acting (CU380 A)",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "729ff839-3285-4c1f-922d-f113d3abfc69",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55728,
+   "dagu_name": "Metronidazole - 5mg/ml - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Metronidazole-5mg/ml in (Each)",
+   "strength": "5mg/ml",
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": "79782AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55762,
+   "dagu_name": "Plumpy Nut, Ready to Use Supplementary Food (RUSF) - Paste",
+   "ctype": "Pharmaceuticals",
+   "name": "Plumpy Nut, Ready to Use Supplementary Food (RUSF)-Paste in (Sachet)",
+   "strength": "Paste",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "1899ffc2-71fd-41bf-89f8-28120deba65b",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55944,
+   "dagu_name": "Glove Examination Latex Non Powdered - small",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Latex Non Powdered-small in (Each)",
+   "strength": "small",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "d73f3581-4ef9-4345-b0b1-50c8afb15404",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 55965,
+   "dagu_name": "Mersilk  Braided Black - Gauge 3.0(2/0) 75cm on 33mm 1/2 Circle Round Bodied Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 33mm 1/2 Circle Round Bodied Needle in (Each)",
+   "strength": "Gauge 3.0(2/0) 75cm on 33mm 1/2 Circle Round Bodied Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56011,
+   "dagu_name": "Measles Virus Vaccine - Injection (Live Attenuated and Freeze Dried) with Diluent",
+   "ctype": "Pharmaceuticals",
+   "name": "Measles Virus Vaccine-Injection (Live Attenuated and Freeze Dried) with Diluent in (Dose)",
+   "strength": "Injection (Live Attenuated and Freeze Dried) with Diluent",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "dcfb91e4-64b5-4fd3-9aca-e75fce511652",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56018,
+   "dagu_name": "Hydrocortisone Acetate - 1% - Topical Cream",
+   "ctype": "Pharmaceuticals",
+   "name": "Hydrocortisone Acetate-1% in (15gm)",
+   "strength": "1%",
+   "dosageForm": "162780AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Topical Cream",
+   "concept": "77719AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56096,
+   "dagu_name": "Mersilk  Braided Black - Gauge 3.0(2/0) 75cm on 20mm 1/2 Circle Round Bodied Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 20mm 1/2 Circle Round Bodied Needle in (Each)",
+   "strength": "Gauge 3.0(2/0) 75cm on 20mm 1/2 Circle Round Bodied Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56141,
+   "dagu_name": "Ceftazidime - 1g in vial - Powder for injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Ceftazidime-1g in vial in (Each)",
+   "strength": "1g in vial",
+   "dosageForm": "162778AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Powder for injection",
+   "concept": "73034AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56175,
+   "dagu_name": "Vacutainer serum separator tube - with yellow top 5ml",
+   "ctype": "Medical Supplies",
+   "name": "Vacutainer serum separator tube-with yellow top 5ml in (Each)",
+   "strength": "with yellow top 5ml",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "bc759c2f-9e0b-4d50-b12e-ffe752f4612e",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56236,
+   "dagu_name": "Mersilk  Braided Black - Gauge 3.5(0) 75cm on 27mm 1/2 Circle Round Bodied Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black-Gauge 3.5(0) 75cm on 27mm 1/2 Circle Round Bodied Needle in (Each)",
+   "strength": "Gauge 3.5(0) 75cm on 27mm 1/2 Circle Round Bodied Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56431,
+   "dagu_name": "Cat Gut Chromic - Gauge 4.0(0) 75cm on 30mm 1/2 Circle Reverse Cutting Needle",
+   "ctype": "Medical Supplies",
+   "name": "Cat Gut Chromic-Gauge 4.0(0) 75cm on 30mm 1/2 Circle Reverse Cutting Needle in (Each)",
+   "strength": "Gauge 4.0(0) 75cm on 30mm 1/2 Circle Reverse Cutting Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "299b09d2-3107-4e65-9514-8999a71a39d6",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56586,
+   "dagu_name": "Catheter Suction - 8CH",
+   "ctype": "Medical Supplies",
+   "name": "Catheter Suction-8CH in (Each)",
+   "strength": "8CH",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "e93f8224-5b2d-41fd-a620-18fbc8a4a8da",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56803,
+   "dagu_name": "Vacutainer Needle Multiple Blood Sampling",
+   "ctype": "Medical Supplies",
+   "name": "Vacutainer Needle Multiple Blood Sampling- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Vacutainer Needle Multiple Blood Sampling"
+  },
+  {
+   "dagu_sn": 56844,
+   "dagu_name": "Cefepime - 1gm in Vial - Powder for Injection with Diluent",
+   "ctype": "Pharmaceuticals",
+   "name": "Cefepime-1gm in Vial in (Each)",
+   "strength": "1gm in Vial",
+   "dosageForm": "df18e14a-7576-4800-8b12-9a4edf477b5c",
+   "form_name": "Powder for Injection with Diluent",
+   "concept": "73003AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 56862,
+   "dagu_name": "BOPV (Bivalent Oral Polio) Vaccine - Oral Drop",
+   "ctype": "Pharmaceuticals",
+   "name": "BOPV (Bivalent Oral Polio) Vaccine-Oral Drop in (Dose)",
+   "strength": "Oral Drop",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "78ec3d9a-2deb-4df5-bfcc-af79b9ce513a",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57056,
+   "dagu_name": "Vacutainer Needle - Multiple Blood Sampling, 21G",
+   "ctype": "Medical Supplies",
+   "name": "Vacutainer Needle-Multiple Blood Sampling, 21G in (Each)",
+   "strength": "Multiple Blood Sampling, 21G",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Vacutainer Needle"
+  },
+  {
+   "dagu_sn": 57321,
+   "dagu_name": "Mersilk  Braided Black - Gauge 1.5 (4/0) 75cm on 19mm 1/2 Circle Reverse Cutting Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black-Gauge 1.5 (4/0) 75cm on 19mm 1/2 Circle Reverse Cutting Needle in (Each)",
+   "strength": "Gauge 1.5 (4/0) 75cm on 19mm 1/2 Circle Reverse Cutting Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57353,
+   "dagu_name": "Pneumeccocal  Conjugate Vaccine (13 Valent) - Injection (Polysaccharide)",
+   "ctype": "Pharmaceuticals",
+   "name": "Pneumeccocal Conjugate Vaccine (13 Valent)-Injection (Polysaccharide) in (Dose)",
+   "strength": "Injection (Polysaccharide)",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "e88010f8-e843-409f-bd1c-f474f9f0f46b",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57355,
+   "dagu_name": "Pentavalent (DTP-Hib-Hep) Vaccine - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Pentavalent (DTP-Hib-Hep) Vaccine-Injection in (Dose)",
+   "strength": "Injection",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "1a707ae2-07c2-49fa-81b2-108466e09d2c",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57494,
+   "dagu_name": "IPV (Inactivated Polio Vaccine) - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "IPV (Inactivated Polio Vaccine)-Injection in (Dose)",
+   "strength": "Injection",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "d19d1c09-88c1-4014-bb28-e5faa440729a",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57495,
+   "dagu_name": "Human Papillomavirus (HPV) Vacine - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Human Papillomavirus (HPV) Vacine-Injection in (dose)",
+   "strength": "Injection",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "3c45060d-575f-449f-ba4d-a3b2c51e37e5",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57542,
+   "dagu_name": "Mersilk Black Braided Black - Gauge 3.0 (2/0) 75cm on 35mm 1/2 Circle Reverse Cutting Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Black Braided Black-Gauge 3.0 (2/0) 75cm on 35mm 1/2 Circle Reverse Cutting Needle in (Each)",
+   "strength": "Gauge 3.0 (2/0) 75cm on 35mm 1/2 Circle Reverse Cutting Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "1c3296bb-ce62-45f6-92c7-1cd14caeda95",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 57558,
+   "dagu_name": "Polyglycolic acid absorbable braided violet - Guage 4.0(1)75cm on 40mm 1/2 Circle Cutting Tapper Needle",
+   "ctype": "Medical Supplies",
+   "name": "Polyglycolic acid absorbable braided violet-Guage 4.0(1)75cm on 40mm 1/2 Circle Cutting Tapper Needle in (Each)",
+   "strength": "Guage 4.0(1)75cm on 40mm 1/2 Circle Cutting Tapper Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "22d97710-f86d-426e-843e-f537da82df9d",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 59027,
+   "dagu_name": "Face Mask with Face Shield Size - 3M",
+   "ctype": "Medical Supplies",
+   "name": "Face Mask with Face Shield Size-3M in (Each)",
+   "strength": "3M",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Face Mask with Face Shield Size"
+  },
+  {
+   "dagu_sn": 59085,
+   "dagu_name": "Infant Quikheel Safety Lancet - 1.0mm x 2.5mm",
+   "ctype": "Medical Supplies",
+   "name": "Infant Quikheel Safety Lancet-1.0mm x 2.5mm in (Each)",
+   "strength": "1.0mm x 2.5mm",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Infant Quikheel Safety Lancet"
+  },
+  {
+   "dagu_sn": 60009,
+   "dagu_name": "Laryngeal Mask Airway - No4 - No5",
+   "ctype": "Medical Supplies",
+   "name": "Laryngeal Mask Airway-No4 - No5 in (Each)",
+   "strength": "No4 - No5",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "aa4eb195-b6c0-4574-a1a9-c198f69a3804",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 60041,
+   "dagu_name": "Mersilk Braided Black - Gauge 3.0(2/0) 75cm on 33 mm 1/2 Circle Reverse Cutting Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 33 mm 1/2 Circle Reverse Cutting Needle in (Each)",
+   "strength": "Gauge 3.0(2/0) 75cm on 33 mm 1/2 Circle Reverse Cutting Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 63865,
+   "dagu_name": "Glove Examination Powder Free Vinyl - Large",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Powder Free Vinyl-Large in (Each)",
+   "strength": "Large",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Glove Examination Powder Free Vinyl"
+  },
+  {
+   "dagu_sn": 63866,
+   "dagu_name": "Glove Examination Powder Free Vinyl - Medium",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Powder Free Vinyl-Medium in (Each)",
+   "strength": "Medium",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Glove Examination Powder Free Vinyl"
+  },
+  {
+   "dagu_sn": 63867,
+   "dagu_name": "Glove Examination Powder Free Vinyl - Small",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Powder Free Vinyl-Small in (Each)",
+   "strength": "Small",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Glove Examination Powder Free Vinyl"
+  },
+  {
+   "dagu_sn": 63991,
+   "dagu_name": "Hydroxyethyl Cellulose - Lubricant sterile Gel",
+   "ctype": "Pharmaceuticals",
+   "name": "Hydroxyethyl Cellulose-Lubricant sterile Gel in (82gm)",
+   "strength": "Lubricant sterile Gel",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "77789AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64080,
+   "dagu_name": "Cat Gut Chromic - Guage 6.0(2) 75cm on 35mm 1/2 circle round bodied Heavy needle",
+   "ctype": "Medical Supplies",
+   "name": "Cat Gut Chromic-Guage 6.0(2) 75cm on 35mm 1/2 circle round bodied Heavy needle in (Each)",
+   "strength": "Guage 6.0(2) 75cm on 35mm 1/2 circle round bodied Heavy needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "299b09d2-3107-4e65-9514-8999a71a39d6",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64221,
+   "dagu_name": "Glove Examination Powder Free Nitrile  Non sterile - X Large",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Powder Free Nitrile Non sterile-X Large in (Each)",
+   "strength": "X Large",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Glove Examination Powder Free Nitrile Non sterile"
+  },
+  {
+   "dagu_sn": 64356,
+   "dagu_name": "Mersilk Black Braided Black - Gauge 1.5(4/0) 75 cm on 19 mm 3/8 Circle Reverse Cutting Needle",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Black Braided Black-Gauge 1.5(4/0) 75 cm on 19 mm 3/8 Circle Reverse Cutting Needle in (Each)",
+   "strength": "Gauge 1.5(4/0) 75 cm on 19 mm 3/8 Circle Reverse Cutting Needle",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "1c3296bb-ce62-45f6-92c7-1cd14caeda95",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64358,
+   "dagu_name": "Mask - Non  re-breathing oxygen - Medium Size 50x36x30",
+   "ctype": "Medical Supplies",
+   "name": "Mask-Non re-breathing oxygen - Medium Size 50x36x30 in (Each)",
+   "strength": "Non re-breathing oxygen - Medium Size 50x36x30",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "074e8ed0-7c51-4573-876c-d5ab09ff9b32",
+   "concept_class": "Misc",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64364,
+   "dagu_name": "Gown - Isolation",
+   "ctype": "Medical Supplies",
+   "name": "Gown-Isolation in (Each)",
+   "strength": "Isolation",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Gown"
+  },
+  {
+   "dagu_sn": 64437,
+   "dagu_name": "Glove Examination Non Latex - large",
+   "ctype": "Medical Supplies",
+   "name": "Glove Examination Non Latex-large in (Each)",
+   "strength": "large",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Glove Examination Non Latex"
+  },
+  {
+   "dagu_sn": 64461,
+   "dagu_name": "Oxygen Mask",
+   "ctype": "Medical Supplies",
+   "name": "Oxygen Mask- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Oxygen Mask"
+  },
+  {
+   "dagu_sn": 64463,
+   "dagu_name": "Oxygen Mask with Reservoir bag 1000ml - Transparent Mask 5.5mm + 2m Tube Latex green elastic strap L (114 x 83x60mm) Non- sterile",
+   "ctype": "Medical Supplies",
+   "name": "Oxygen Mask with Reservoir bag 1000ml-Transparent Mask 5.5mm + 2m Tube Latex green elastic strap L (114 x 83x60mm) Non- sterile in (Each)",
+   "strength": "Transparent Mask 5.5mm + 2m Tube Latex green elastic strap L (114 x 83x60mm) Non- sterile",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Oxygen Mask with Reservoir bag 1000ml"
+  },
+  {
+   "dagu_sn": 64466,
+   "dagu_name": "Endotracheal Tube Sterile Cuffed - 7CH",
+   "ctype": "Medical Supplies",
+   "name": "Endotracheal Tube Sterile Cuffed-7CH in (Each)",
+   "strength": "7CH",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Endotracheal Tube Sterile Cuffed"
+  },
+  {
+   "dagu_sn": 64473,
+   "dagu_name": "COVID - 19 Vaccine Suspension (With out VVM) - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "COVID-19 Vaccine Suspension (With out VVM)- in (Dose)",
+   "strength": null,
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "COVID-19 Vaccine Suspension (With out VVM)"
+  },
+  {
+   "dagu_sn": 64483,
+   "dagu_name": "Mersilk  Braided Black",
+   "ctype": "Medical Supplies",
+   "name": "Mersilk Braided Black- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "cb01375c-234b-4429-a444-816e68255ee1",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64491,
+   "dagu_name": "Tracheostomy Tube",
+   "ctype": "Medical Supplies",
+   "name": "Tracheostomy Tube- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Tracheostomy Tube"
+  },
+  {
+   "dagu_sn": 64500,
+   "dagu_name": "Metoprolol Tartrate - 1mg/ml in 1ml ampoule - Injection",
+   "ctype": "Pharmaceuticals",
+   "name": "Metoprolol Tartrate-1mg/ml in 1ml ampoule in (Each)",
+   "strength": "1mg/ml in 1ml ampoule",
+   "dosageForm": "9bb0795c-4ff0-0305-1990-000000000034",
+   "form_name": "Injection",
+   "concept": "79767AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 64552,
+   "dagu_name": "Face Mask - N95/FPP2 (Non-medical)",
+   "ctype": "Medical Supplies",
+   "name": "Face Mask-N95/FPP2 (Non-medical) in (Each)",
+   "strength": "N95/FPP2 (Non-medical)",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "e036afb4-9f7d-4437-a636-4c00da53eec3",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 65600,
+   "dagu_name": "Mask - Venturi Large  for oxygen supply",
+   "ctype": "Medical Supplies",
+   "name": "Mask-Venturi Large for oxygen supply in (Each)",
+   "strength": "Venturi Large for oxygen supply",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "074e8ed0-7c51-4573-876c-d5ab09ff9b32",
+   "concept_class": "Misc",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 65604,
+   "dagu_name": "Chloramphenicol + Dexamethasone - (0.1% + 0.1%) - Eye Drop",
+   "ctype": "Pharmaceuticals",
+   "name": "Chloramphenicol + Dexamethasone-(0.1% + 0.1%) in (Each)",
+   "strength": "(0.1% + 0.1%)",
+   "dosageForm": "4c96f471-9ceb-4334-8275-3d3cc60c9959",
+   "form_name": "Eye Drop",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Chloramphenicol + Dexamethasone"
+  },
+  {
+   "dagu_sn": 65790,
+   "dagu_name": "Tracheostomy Tube - Plastic With 90 Degree Curvature Size 6",
+   "ctype": "Medical Supplies",
+   "name": "Tracheostomy Tube-Plastic With 90 Degree Curvature Size 6 in (Each)",
+   "strength": "Plastic With 90 Degree Curvature Size 6",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Tracheostomy Tube"
+  },
+  {
+   "dagu_sn": 65797,
+   "dagu_name": "Chloramphenicol + Dexamethasone - (1% + 0.1%) - Eye Drop",
+   "ctype": "Pharmaceuticals",
+   "name": "Chloramphenicol + Dexamethasone-(1% + 0.1%) in (Each)",
+   "strength": "(1% + 0.1%)",
+   "dosageForm": "4c96f471-9ceb-4334-8275-3d3cc60c9959",
+   "form_name": "Eye Drop",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Chloramphenicol + Dexamethasone"
+  },
+  {
+   "dagu_sn": 66229,
+   "dagu_name": "Gown - Isolation - Non woven, Disposable extra large",
+   "ctype": "Medical Supplies",
+   "name": "Gown-Isolation - Non woven, Disposable extra large in (Each)",
+   "strength": "Isolation - Non woven, Disposable extra large",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Gown"
+  },
+  {
+   "dagu_sn": 67302,
+   "dagu_name": "Gown - Isolation - Non woven, Disposable, Medium",
+   "ctype": "Medical Supplies",
+   "name": "Gown-Isolation - Non woven, Disposable, Medium in (Each)",
+   "strength": "Isolation - Non woven, Disposable, Medium",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Gown"
+  },
+  {
+   "dagu_sn": 67624,
+   "dagu_name": "Halogen Lamp 12V/20 watt for A25",
+   "ctype": "Medical Supplies",
+   "name": "Halogen Lamp 12V/20 watt for A25- in (Each)",
+   "strength": null,
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": null,
+   "concept_class": null,
+   "new_concept": "Halogen Lamp 12V/20 watt for A25"
+  },
+  {
+   "dagu_sn": 67910,
+   "dagu_name": "Adhesive Tape - 10cm x 5m",
+   "ctype": "Medical Supplies",
+   "name": "Adhesive Tape-10cm x 5m in (Each)",
+   "strength": "10cm x 5m",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "162542AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Misc",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 68176,
+   "dagu_name": "Glycerin - 1.2gm - Suppository ",
+   "ctype": "Pharmaceuticals",
+   "name": "Glycerin-1.2gm in (Suppository)",
+   "strength": "1.2gm",
+   "dosageForm": "1518AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Suppository",
+   "concept": "6f1ced64-aee6-45fa-b1cc-637dd13b7578",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 68356,
+   "dagu_name": "Amiodarone - 50mg/ml in 5ml Ampoule  - IV Infusion (Injection)",
+   "ctype": "Pharmaceuticals",
+   "name": "Amiodarone-50mg/ml in 5ml Ampoule in (Each)",
+   "strength": "50mg/ml in 5ml Ampoule",
+   "dosageForm": "d872914f-20eb-4c5e-b455-cf69a44fd3e6",
+   "form_name": "IV Infusion (Injection)",
+   "concept": "71118AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 68821,
+   "dagu_name": "Ringer’s Lactate Solution - Each contains Na+ 130mEq + K+ 4mEq Cl-109mEq  + Lactate 28mEq + Ca++  3mEq  - Intarvenous Infusion with giving set",
+   "ctype": "Pharmaceuticals",
+   "name": "Ringer’s Lactate Solution-Each contains Na+ 130mEq + K+ 4mEq Cl-109mEq + Lactate 28mEq + Ca++ 3mEq - Intarvenous Infusion with giving set in (Each)",
+   "strength": "Each contains Na+ 130mEq + K+ 4mEq Cl-109mEq + Lactate 28mEq + Ca++ 3mEq - Intarvenous Infusion with giving set",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "33e1932f-8a4e-43ad-a63a-0b3e49f2102b",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 68874,
+   "dagu_name": "Frusemide - 20mg - Tablet",
+   "ctype": "Pharmaceuticals",
+   "name": "Frusemide-20mg in (Each)",
+   "strength": "20mg",
+   "dosageForm": "1513AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "form_name": "Tablet",
+   "concept": "aabbe2e4-a53b-41e4-8c05-54bb860faecc",
+   "concept_class": "Drug",
+   "new_concept": null
+  },
+  {
+   "dagu_sn": 68987,
+   "dagu_name": "Fluconazole - 0.3% eye drope",
+   "ctype": "Pharmaceuticals",
+   "name": "Fluconazole-0.3% eye drope in (Each)",
+   "strength": "0.3% eye drope",
+   "dosageForm": "fd08aa37-e18d-415d-be41-f8bbbc81bea3",
+   "form_name": "N/A",
+   "concept": "76488AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "concept_class": "Drug",
+   "new_concept": null
+  }
+ ],
+ "meta": {
+  "class_drug": "8d490dfc-c2cc-11de-8d13-0010c6dffd0f",
+  "datatype_na": "8d4a4c94-c2cc-11de-8d13-0010c6dffd0f",
+  "reason": "Not in Dagu item list (eAPTs drug check 2026-12-10)"
+ }
+}

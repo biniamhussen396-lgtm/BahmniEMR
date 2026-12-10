@@ -178,6 +178,20 @@ async function postOnePrescription(mappedItem, force = false) {
       const patientId = respBody.model && respBody.model.patientId;
       const patientRowGuid = cleanPayload.patient && cleanPayload.patient.rowGuid;
 
+      // Credit: Dagu links the sponsor only for plain "Credit", so the payment detail
+      // (CBHI, Staff, ...) is set on this one patient right after the send. Approved by the
+      // facility; turn off with EAPTS_SET_CREDIT_DETAIL=off in .env.
+      if (patientId && meta.creditDetail && String(process.env.EAPTS_SET_CREDIT_DETAIL || 'on').toLowerCase() !== 'off') {
+        try {
+          const r = await require('../modules/daguKeys').pool.query(
+            'UPDATE du.patient SET payment_type_id = $1 WHERE id = $2 AND payment_type_id = $3',
+            [meta.creditDetail.id, patientId, meta.creditDetail.parentId]);
+          winston.info('[payment-detail] patient ' + patientId + ' (card ' + (cleanPayload.patient && cleanPayload.patient.cardNumber) + '): Credit -> ' + meta.creditDetail.name + (r.rowCount ? '' : ' (no change)'));
+        } catch (e) {
+          winston.warn('[payment-detail] could not set ' + meta.creditDetail.name + ' on patient ' + patientId + ': ' + e.message);
+        }
+      }
+
       // Writing billing fields straight into Dagu's patient table is off by default (Dagu is not to be
       // modified outside its API). Set EAPTS_UPDATE_DAGU_BILLING=on in .env to re-enable.
       if (patientId && patientRowGuid && String(process.env.EAPTS_UPDATE_DAGU_BILLING || '').toLowerCase() === 'on') {
