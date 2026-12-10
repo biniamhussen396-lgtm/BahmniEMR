@@ -205,6 +205,8 @@ async function applyDaguAges(sendData) {
 
 // Dagu payment type "Credit" (code CRD) - the only type for which Dagu reads sponsorName
 const DAGU_CREDIT_ROWGUID = 'f72199ee-509f-4087-88cd-c743052b3bae';
+// Dagu payment type "Free" (code FR)
+const DAGU_FREE_ROWGUID = '4a9afabb-f066-4267-a943-e489409368f3';
 
 /**
  * Make each payload safe for Dagu's SavePrescription (no changes to Dagu itself):
@@ -222,22 +224,40 @@ async function applyDaguKeysAndSponsor(sendData) {
     item._meta = item._meta || {};
     try {
       const pt = item.patient || {};
-      const isCredit = String(pt.paymentTypeId || '').toLowerCase() === DAGU_CREDIT_ROWGUID;
-      if (isCredit) {
-        let sponsor = null;
-        try {
-          const billing = await emr.getPatientPaymentType(pt.rowGuid);
-          sponsor = sponsorMapping.lookup(billing && billing.creditCompanyUuid);
-          item._meta.creditCompanyUuid = billing && billing.creditCompanyUuid;
-        } catch (e) { /* no sponsor */ }
-        // Dagu only accepts a Credit patient whose sponsorName is an EXISTING Dagu sponsor;
-        // otherwise it tries to create a nameless sponsor and crashes. Use the mapped sponsor,
-        // else the default Credit sponsor, else hold the prescription.
-        if (!sponsor) sponsor = sponsorMapping.lookup('__default__');
-        if (!sponsor) {
-          throw new Error('Credit patient ' + pt.cardNumber + ': credit company is not mapped to a Dagu sponsor (map it on the Sponsors page, or set a default Credit sponsor)');
+      // Payment type + Payment Detail (child type in Dagu) + sponsor + insurance number
+      const paymentDetail = require('./paymentDetail');
+      const ptRow = String(pt.paymentTypeId || '').toLowerCase();
+      let parentCode = null;
+      let preset = null;
+      if (ptRow === DAGU_CREDIT_ROWGUID) parentCode = 'CRD';
+      else if (ptRow === DAGU_FREE_ROWGUID) parentCode = 'FR';
+      else {
+        const k = (await paymentDetail.children()).find(x => x.rowguid === ptRow);
+        if (k) { parentCode = k.parent_code; preset = k; }
+      }
+      if (parentCode) {
+        let billing = {};
+        try { billing = (await emr.getPatientPaymentType(pt.rowGuid)) || {}; } catch (e) { billing = {}; }
+        const detail = preset || await paymentDetail.resolve(parentCode, billing.attributes);
+        if (parentCode === 'CRD') {
+          // Dagu links a sponsor only when the type sent is plain Credit, so send Credit and
+          // set the detail (CBHI, Staff, ...) on the patient right after a successful send.
+          let sponsor = sponsorMapping.lookup(billing.creditCompanyUuid);
+          item._meta.creditCompanyUuid = billing.creditCompanyUuid;
+          if (!sponsor) sponsor = sponsorMapping.lookup('__default__');
+          if (!sponsor) {
+            throw new Error('Credit patient ' + pt.cardNumber + ': credit company is not mapped to a Dagu sponsor (map it on the Sponsors page, or set a default Credit sponsor)');
+          }
+          pt.sponsorName = sponsor.name;
+          pt.paymentTypeId = DAGU_CREDIT_ROWGUID;
+          pt.insuranceNumber = paymentDetail.isJunk(billing.referenceNumber) ? null : String(billing.referenceNumber).trim();
+          if (detail) item._meta.creditDetail = { id: detail.id, name: detail.name, parentId: detail.parent_id };
+          else winston.warn('[payment-detail] Credit patient ' + pt.cardNumber + ': credit type "' + (billing.creditType || '') + '" not matched to a Dagu payment detail');
+        } else {
+          pt.sponsorName = null;
+          pt.paymentTypeId = detail ? detail.rowguid : DAGU_FREE_ROWGUID;
         }
-        pt.sponsorName = sponsor.name;
+        item._meta.paymentDetailName = detail ? detail.name : null;
       } else if (pt.sponsorName === '') {
         pt.sponsorName = null;
       }

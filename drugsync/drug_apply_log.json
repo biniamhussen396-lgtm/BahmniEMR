@@ -1,0 +1,1598 @@
+[
+ {
+  "op": "insert",
+  "name": "Triamcinolone Acetonide-40mg/ml in Vial in (Each)",
+  "uuid": "ba31fc3d-809e-4b82-96ac-063cb8159491",
+  "dagu_sn": 209
+ },
+ {
+  "op": "insert",
+  "name": "Omeperazole-20 mg in (Tablet)",
+  "uuid": "2485e72d-72d3-4477-8478-ab0f11ac5df8",
+  "dagu_sn": 343
+ },
+ {
+  "op": "insert",
+  "name": "Erythromycin-200mg/5ml in (100ml)",
+  "uuid": "2786432c-d803-44fd-80fb-4078c86bca0d",
+  "dagu_sn": 1032
+ },
+ {
+  "op": "insert",
+  "name": "Dextromethorphan Hydrobromide-5mg/5ml in (Bottle)",
+  "uuid": "604f1d78-d06b-43ac-9c5d-bbf946154694",
+  "dagu_sn": 1474
+ },
+ {
+  "op": "concept",
+  "name": "Condoms (Female)",
+  "uuid": "45dd52ff-66f0-49e4-bfcf-1b92b6e85b80"
+ },
+ {
+  "op": "insert",
+  "name": "Condoms (Female)- in (Each)",
+  "uuid": "2738cd56-79f4-4720-a3e0-7da28a9369bc",
+  "dagu_sn": 1532
+ },
+ {
+  "op": "concept",
+  "name": "Pneumeccocal Polxsaccharide Conjugate",
+  "uuid": "1c7dff9e-f06f-4608-92e2-8b81cd28961b"
+ },
+ {
+  "op": "insert",
+  "name": "Pneumeccocal Polxsaccharide Conjugate-In 1ml of 2 doses in (Vial)",
+  "uuid": "8de4e4a2-4d6b-454e-93ca-ba29e31c5867",
+  "dagu_sn": 1695
+ },
+ {
+  "op": "insert",
+  "name": "Examination Glove-Latex Large Size in (Each)",
+  "uuid": "597e2b2a-39df-43a2-853b-b5aac927e8ed",
+  "dagu_sn": 2210
+ },
+ {
+  "op": "concept",
+  "name": "Blood Collection Tube",
+  "uuid": "1e2eeaac-912f-4b15-8f15-41af8e821119"
+ },
+ {
+  "op": "insert",
+  "name": "Blood Collection Tube-K3 EDTA, 3ml in (Each)",
+  "uuid": "6fd9489d-63c4-4537-be38-adae2df1a668",
+  "dagu_sn": 2267
+ },
+ {
+  "op": "insert",
+  "name": "Insulin Syringe-,100iu/ml, 1ml with 29G needle, disposable in (Each)",
+  "uuid": "0ae76b2c-de84-4c66-8aad-a5c388819022",
+  "dagu_sn": 2602
+ },
+ {
+  "op": "insert",
+  "name": "Examination Glove-Latex disposable Non-Sterile Medium size in (Each)",
+  "uuid": "675c7f64-aec9-4c59-ba22-ffcb1198e190",
+  "dagu_sn": 2604
+ },
+ {
+  "op": "concept",
+  "name": "Cannula Intravenous Set (IV Cannula)",
+  "uuid": "7e1c4cb4-db1e-42aa-b87c-be5cce3ede61"
+ },
+ {
+  "op": "insert",
+  "name": "Cannula Intravenous Set (IV Cannula)-16G in (Each)",
+  "uuid": "232a9e89-118c-49fc-9b13-32e51069cfd9",
+  "dagu_sn": 2691
+ },
+ {
+  "op": "insert",
+  "name": "Face Mask-Pediatric in (Each)",
+  "uuid": "02272e46-d2e5-44ff-b7cc-23d307f7c4a4",
+  "dagu_sn": 4722
+ },
+ {
+  "op": "insert",
+  "name": "PIMA-printer paper I in (Each)",
+  "uuid": "f94102c4-2cbf-4f11-9561-f9d1725f0b28",
+  "dagu_sn": 50363
+ },
+ {
+  "op": "insert",
+  "name": "Linezolide-600mg in (Tablet)",
+  "uuid": "2d8da1a6-76cf-4ef2-bdee-6264b46acf42",
+  "dagu_sn": 52439
+ },
+ {
+  "op": "concept",
+  "name": "HPV Vaccine",
+  "uuid": "0bffb139-fb24-4c94-880b-3fd3fa445f14"
+ },
+ {
+  "op": "insert",
+  "name": "HPV Vaccine- in (Dose)",
+  "uuid": "a1e50ef4-e7cf-419c-885f-444d230bd5ab",
+  "dagu_sn": 53120
+ },
+ {
+  "op": "insert",
+  "name": "BCG (Bacillus Calmette Guerin) Vaccine-Injection with Diluent in (Dose)",
+  "uuid": "2abb92bf-044b-404a-a54d-22b8d1355788",
+  "dagu_sn": 54494
+ },
+ {
+  "op": "insert",
+  "name": "Plumpy Nut, Ready to Use Theurapeutic Food (RUTF)-Paste in (Sachet)",
+  "uuid": "b3e32d98-c4a8-434a-80c4-e203f73829be",
+  "dagu_sn": 54499
+ },
+ {
+  "op": "insert",
+  "name": "Cat Gut Chromic-Gauge 2.0(4/0) 75cm on 15mm 1/2 Circle Round Bodied Needle in (Each)",
+  "uuid": "6ec948ee-fb75-4995-ae24-afb4ce247d40",
+  "dagu_sn": 54581
+ },
+ {
+  "op": "insert",
+  "name": "Halothane-Inhalation in (250ml)",
+  "uuid": "c8ebd0c4-8966-4534-a294-68f6c061a613",
+  "dagu_sn": 54613
+ },
+ {
+  "op": "insert",
+  "name": "Rota Virus Vaccine-Oral Drop in (dose)",
+  "uuid": "2c5af1da-2da8-462a-a919-1bf21504479a",
+  "dagu_sn": 54872
+ },
+ {
+  "op": "insert",
+  "name": "Cat Gut Chromic-Gauge 5.0(1) 75cm on 30mm 1/2 Circle Round Bodied Needle in (Each)",
+  "uuid": "76af73c1-a5ed-4a7a-b2d4-f6b9650b3437",
+  "dagu_sn": 54948
+ },
+ {
+  "op": "insert",
+  "name": "Syringe (Disposable)-50ml with Needle 21G in (Each)",
+  "uuid": "c59b1598-1877-48b4-89b7-175f54b4a408",
+  "dagu_sn": 55192
+ },
+ {
+  "op": "insert",
+  "name": "IUCD (Intrauterine Contraceptive Device)-Long acting (CU380 A) in (Each)",
+  "uuid": "e216b658-5e48-4a58-ab3a-b9cba8e28ea4",
+  "dagu_sn": 55376
+ },
+ {
+  "op": "insert",
+  "name": "Metronidazole-5mg/ml in (Each)",
+  "uuid": "884c3ef5-aeaf-4f49-bbee-83587db1726e",
+  "dagu_sn": 55728
+ },
+ {
+  "op": "insert",
+  "name": "Plumpy Nut, Ready to Use Supplementary Food (RUSF)-Paste in (Sachet)",
+  "uuid": "2b4ee3f8-27e7-4c17-a0e2-d75148784463",
+  "dagu_sn": 55762
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Latex Non Powdered-small in (Each)",
+  "uuid": "b60a489b-e5e2-44da-92a6-174244d12f9d",
+  "dagu_sn": 55944
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 33mm 1/2 Circle Round Bodied Needle in (Each)",
+  "uuid": "5869694d-a155-4ad2-a97b-62b3b592e7a6",
+  "dagu_sn": 55965
+ },
+ {
+  "op": "insert",
+  "name": "Measles Virus Vaccine-Injection (Live Attenuated and Freeze Dried) with Diluent in (Dose)",
+  "uuid": "745d8159-564a-4ba9-b04e-39fd84d4651c",
+  "dagu_sn": 56011
+ },
+ {
+  "op": "insert",
+  "name": "Hydrocortisone Acetate-1% in (15gm)",
+  "uuid": "09ed0632-6a5f-4db2-99f1-d15ebd71e203",
+  "dagu_sn": 56018
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 20mm 1/2 Circle Round Bodied Needle in (Each)",
+  "uuid": "b2d0305c-907c-433c-a1d2-d01c4468eb40",
+  "dagu_sn": 56096
+ },
+ {
+  "op": "insert",
+  "name": "Ceftazidime-1g in vial in (Each)",
+  "uuid": "a85e6d98-8ca7-4e00-ad8f-7d82675a91c0",
+  "dagu_sn": 56141
+ },
+ {
+  "op": "insert",
+  "name": "Vacutainer serum separator tube-with yellow top 5ml in (Each)",
+  "uuid": "c01b09aa-79b7-40c7-8a52-cc3e144ea0b1",
+  "dagu_sn": 56175
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black-Gauge 3.5(0) 75cm on 27mm 1/2 Circle Round Bodied Needle in (Each)",
+  "uuid": "407064ff-c5eb-4d2d-9f40-4526df517d45",
+  "dagu_sn": 56236
+ },
+ {
+  "op": "insert",
+  "name": "Cat Gut Chromic-Gauge 4.0(0) 75cm on 30mm 1/2 Circle Reverse Cutting Needle in (Each)",
+  "uuid": "69b8f96f-7834-4b3d-b452-d9e0e0639369",
+  "dagu_sn": 56431
+ },
+ {
+  "op": "insert",
+  "name": "Catheter Suction-8CH in (Each)",
+  "uuid": "0151cb6b-0d2d-40b3-a642-dabe53c804b9",
+  "dagu_sn": 56586
+ },
+ {
+  "op": "concept",
+  "name": "Vacutainer Needle Multiple Blood Sampling",
+  "uuid": "d585d3bd-ed42-4569-8bcc-d4b9a9764340"
+ },
+ {
+  "op": "insert",
+  "name": "Vacutainer Needle Multiple Blood Sampling- in (Each)",
+  "uuid": "6fb01bb5-96dc-4be6-9b9b-4178d6fd00b7",
+  "dagu_sn": 56803
+ },
+ {
+  "op": "insert",
+  "name": "Cefepime-1gm in Vial in (Each)",
+  "uuid": "65c738b1-f5b3-45d1-a1f2-fe8e2be5b13a",
+  "dagu_sn": 56844
+ },
+ {
+  "op": "insert",
+  "name": "BOPV (Bivalent Oral Polio) Vaccine-Oral Drop in (Dose)",
+  "uuid": "b35a8e6f-e1fa-415b-8202-b7fb0744712d",
+  "dagu_sn": 56862
+ },
+ {
+  "op": "concept",
+  "name": "Vacutainer Needle",
+  "uuid": "11691702-0102-49a0-b4cd-8d61892ae0fb"
+ },
+ {
+  "op": "insert",
+  "name": "Vacutainer Needle-Multiple Blood Sampling, 21G in (Each)",
+  "uuid": "9255c9f3-2d04-4266-bf81-c5cfb3f84388",
+  "dagu_sn": 57056
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black-Gauge 1.5 (4/0) 75cm on 19mm 1/2 Circle Reverse Cutting Needle in (Each)",
+  "uuid": "4e62fc92-5170-4e67-ba6e-851c6efbc90a",
+  "dagu_sn": 57321
+ },
+ {
+  "op": "insert",
+  "name": "Pneumeccocal Conjugate Vaccine (13 Valent)-Injection (Polysaccharide) in (Dose)",
+  "uuid": "d2756e0e-e7b3-4919-86b7-6bc3de4b8eda",
+  "dagu_sn": 57353
+ },
+ {
+  "op": "insert",
+  "name": "Pentavalent (DTP-Hib-Hep) Vaccine-Injection in (Dose)",
+  "uuid": "1575ecfc-2e63-4b4a-8fdf-d6d66ee6804d",
+  "dagu_sn": 57355
+ },
+ {
+  "op": "insert",
+  "name": "IPV (Inactivated Polio Vaccine)-Injection in (Dose)",
+  "uuid": "d3961558-6b8a-49dd-abb2-23e73554d182",
+  "dagu_sn": 57494
+ },
+ {
+  "op": "insert",
+  "name": "Human Papillomavirus (HPV) Vacine-Injection in (dose)",
+  "uuid": "e2b7dcb9-52dd-4e73-8999-80b90ad42b3e",
+  "dagu_sn": 57495
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Black Braided Black-Gauge 3.0 (2/0) 75cm on 35mm 1/2 Circle Reverse Cutting Needle in (Each)",
+  "uuid": "b2c9468c-b9c4-4044-ac18-cc2e5b70b9df",
+  "dagu_sn": 57542
+ },
+ {
+  "op": "insert",
+  "name": "Polyglycolic acid absorbable braided violet-Guage 4.0(1)75cm on 40mm 1/2 Circle Cutting Tapper Needle in (Each)",
+  "uuid": "a45defde-58b2-477f-a0ec-85e9903cddbd",
+  "dagu_sn": 57558
+ },
+ {
+  "op": "concept",
+  "name": "Face Mask with Face Shield Size",
+  "uuid": "74abc667-44a6-4894-bd9d-5b4bc1c77986"
+ },
+ {
+  "op": "insert",
+  "name": "Face Mask with Face Shield Size-3M in (Each)",
+  "uuid": "80fdd70e-5b46-4292-b1c6-6cf4625037b3",
+  "dagu_sn": 59027
+ },
+ {
+  "op": "concept",
+  "name": "Infant Quikheel Safety Lancet",
+  "uuid": "38e98d39-5c79-4f2c-abf5-2993194ff364"
+ },
+ {
+  "op": "insert",
+  "name": "Infant Quikheel Safety Lancet-1.0mm x 2.5mm in (Each)",
+  "uuid": "d12dac0d-4ffb-4ef7-8a4b-c42afb85a2a0",
+  "dagu_sn": 59085
+ },
+ {
+  "op": "insert",
+  "name": "Laryngeal Mask Airway-No4 - No5 in (Each)",
+  "uuid": "5636d7e3-065c-436d-847e-3ab285c10bc2",
+  "dagu_sn": 60009
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black-Gauge 3.0(2/0) 75cm on 33 mm 1/2 Circle Reverse Cutting Needle in (Each)",
+  "uuid": "b5d3e735-cdad-4fee-88b1-6987409aa3d6",
+  "dagu_sn": 60041
+ },
+ {
+  "op": "concept",
+  "name": "Glove Examination Powder Free Vinyl",
+  "uuid": "a4a6022f-9cc8-486f-bc9e-25260553947a"
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Powder Free Vinyl-Large in (Each)",
+  "uuid": "4b6d6b82-3f4b-482e-88d7-67695353156c",
+  "dagu_sn": 63865
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Powder Free Vinyl-Medium in (Each)",
+  "uuid": "2accc434-afcc-4daf-91ef-08e1b973780d",
+  "dagu_sn": 63866
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Powder Free Vinyl-Small in (Each)",
+  "uuid": "b51d3f1e-c9c9-4511-b2e1-c83c3e660b64",
+  "dagu_sn": 63867
+ },
+ {
+  "op": "insert",
+  "name": "Hydroxyethyl Cellulose-Lubricant sterile Gel in (82gm)",
+  "uuid": "076c3544-dab4-402b-9836-a0c0bcfae3a3",
+  "dagu_sn": 63991
+ },
+ {
+  "op": "insert",
+  "name": "Cat Gut Chromic-Guage 6.0(2) 75cm on 35mm 1/2 circle round bodied Heavy needle in (Each)",
+  "uuid": "87e1e7ec-2a82-47d8-8e37-8136327d4118",
+  "dagu_sn": 64080
+ },
+ {
+  "op": "concept",
+  "name": "Glove Examination Powder Free Nitrile Non sterile",
+  "uuid": "b0e0d571-a8b6-4b2d-bbe4-5b69e6e7fe7b"
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Powder Free Nitrile Non sterile-X Large in (Each)",
+  "uuid": "70a534cf-8d93-4a69-be79-e3da713bf5c6",
+  "dagu_sn": 64221
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Black Braided Black-Gauge 1.5(4/0) 75 cm on 19 mm 3/8 Circle Reverse Cutting Needle in (Each)",
+  "uuid": "b7c887ff-2fd7-4599-8664-931d6af67c6a",
+  "dagu_sn": 64356
+ },
+ {
+  "op": "insert",
+  "name": "Mask-Non re-breathing oxygen - Medium Size 50x36x30 in (Each)",
+  "uuid": "19cd8cce-0af9-4243-bfdc-227084d565cb",
+  "dagu_sn": 64358
+ },
+ {
+  "op": "concept",
+  "name": "Gown",
+  "uuid": "9620bc83-bc0f-48c9-9216-a4fb3b5f66d2"
+ },
+ {
+  "op": "insert",
+  "name": "Gown-Isolation in (Each)",
+  "uuid": "66b7c1bb-6aa8-4304-ac73-d76493622e3a",
+  "dagu_sn": 64364
+ },
+ {
+  "op": "concept",
+  "name": "Glove Examination Non Latex",
+  "uuid": "e8ecc44d-0a5a-46b5-8401-7fe9ffb117da"
+ },
+ {
+  "op": "insert",
+  "name": "Glove Examination Non Latex-large in (Each)",
+  "uuid": "d73b76f5-b9ad-4a55-8cdc-fb3c9a1d8b3e",
+  "dagu_sn": 64437
+ },
+ {
+  "op": "concept",
+  "name": "Oxygen Mask",
+  "uuid": "2e5618cf-6f54-40cd-b281-7ec425f29bd2"
+ },
+ {
+  "op": "insert",
+  "name": "Oxygen Mask- in (Each)",
+  "uuid": "4d9cb4af-3d8c-4574-acee-07de9e997545",
+  "dagu_sn": 64461
+ },
+ {
+  "op": "concept",
+  "name": "Oxygen Mask with Reservoir bag 1000ml",
+  "uuid": "da68b096-76ef-48c4-82d0-f5c33baba6db"
+ },
+ {
+  "op": "insert",
+  "name": "Oxygen Mask with Reservoir bag 1000ml-Transparent Mask 5.5mm + 2m Tube Latex green elastic strap L (114 x 83x60mm) Non- sterile in (Each)",
+  "uuid": "7686c523-7a2b-40ea-8d58-c68b0330cfb6",
+  "dagu_sn": 64463
+ },
+ {
+  "op": "concept",
+  "name": "Endotracheal Tube Sterile Cuffed",
+  "uuid": "469594d1-5e27-448a-a00e-55b5799b6655"
+ },
+ {
+  "op": "insert",
+  "name": "Endotracheal Tube Sterile Cuffed-7CH in (Each)",
+  "uuid": "a38e9e0b-95ad-482a-b335-9da681dda5eb",
+  "dagu_sn": 64466
+ },
+ {
+  "op": "concept",
+  "name": "COVID-19 Vaccine Suspension (With out VVM)",
+  "uuid": "c2a0084b-75e7-4619-8c36-114e0fb7fb9c"
+ },
+ {
+  "op": "insert",
+  "name": "COVID-19 Vaccine Suspension (With out VVM)- in (Dose)",
+  "uuid": "e9ad2681-f3c3-43fe-8ef5-a3524d5c69f6",
+  "dagu_sn": 64473
+ },
+ {
+  "op": "insert",
+  "name": "Mersilk Braided Black- in (Each)",
+  "uuid": "dbb43e7e-7a9e-4e5a-9dc7-b7dc478f1e16",
+  "dagu_sn": 64483
+ },
+ {
+  "op": "concept",
+  "name": "Tracheostomy Tube",
+  "uuid": "c2eaeeec-b1a7-4d15-8c3e-cebf73ba3d3a"
+ },
+ {
+  "op": "insert",
+  "name": "Tracheostomy Tube- in (Each)",
+  "uuid": "2ede33b2-1566-4927-8464-fa1ea34bb4fb",
+  "dagu_sn": 64491
+ },
+ {
+  "op": "insert",
+  "name": "Metoprolol Tartrate-1mg/ml in 1ml ampoule in (Each)",
+  "uuid": "a1a57e14-3c52-4d8d-9930-eca1ca8f3107",
+  "dagu_sn": 64500
+ },
+ {
+  "op": "insert",
+  "name": "Face Mask-N95/FPP2 (Non-medical) in (Each)",
+  "uuid": "0b6db96a-97a0-4392-a20c-8ed92ee3dc77",
+  "dagu_sn": 64552
+ },
+ {
+  "op": "insert",
+  "name": "Mask-Venturi Large for oxygen supply in (Each)",
+  "uuid": "f940c32d-8de7-407e-b001-906d029db7c5",
+  "dagu_sn": 65600
+ },
+ {
+  "op": "concept",
+  "name": "Chloramphenicol + Dexamethasone",
+  "uuid": "4bc62952-b12b-47c3-aaec-6979d703afe6"
+ },
+ {
+  "op": "insert",
+  "name": "Chloramphenicol + Dexamethasone-(0.1% + 0.1%) in (Each)",
+  "uuid": "4e5fe679-d576-4486-ae9c-b472cc44dbaf",
+  "dagu_sn": 65604
+ },
+ {
+  "op": "insert",
+  "name": "Tracheostomy Tube-Plastic With 90 Degree Curvature Size 6 in (Each)",
+  "uuid": "9f13f33d-6c3b-4a73-a069-a7be3099d1a9",
+  "dagu_sn": 65790
+ },
+ {
+  "op": "insert",
+  "name": "Chloramphenicol + Dexamethasone-(1% + 0.1%) in (Each)",
+  "uuid": "5f36d409-e370-4755-9e2c-1956cb2c65e5",
+  "dagu_sn": 65797
+ },
+ {
+  "op": "insert",
+  "name": "Gown-Isolation - Non woven, Disposable extra large in (Each)",
+  "uuid": "33655984-4592-4274-a6e7-4c867359dea6",
+  "dagu_sn": 66229
+ },
+ {
+  "op": "insert",
+  "name": "Gown-Isolation - Non woven, Disposable, Medium in (Each)",
+  "uuid": "fb464305-df60-49ff-ba72-b1a4e52504d9",
+  "dagu_sn": 67302
+ },
+ {
+  "op": "concept",
+  "name": "Halogen Lamp 12V/20 watt for A25",
+  "uuid": "184044f2-f0da-4e4a-a016-76527649a09e"
+ },
+ {
+  "op": "insert",
+  "name": "Halogen Lamp 12V/20 watt for A25- in (Each)",
+  "uuid": "56d6937f-8ee4-42e1-8297-a373e9864111",
+  "dagu_sn": 67624
+ },
+ {
+  "op": "insert",
+  "name": "Adhesive Tape-10cm x 5m in (Each)",
+  "uuid": "512bf0fe-57b3-4c47-8c6d-c81ee16b579a",
+  "dagu_sn": 67910
+ },
+ {
+  "op": "insert",
+  "name": "Glycerin-1.2gm in (Suppository)",
+  "uuid": "2deba0a9-8870-4762-8c48-d565012b678a",
+  "dagu_sn": 68176
+ },
+ {
+  "op": "insert",
+  "name": "Amiodarone-50mg/ml in 5ml Ampoule in (Each)",
+  "uuid": "9e9c9693-aedc-43de-a1b6-9489267e9864",
+  "dagu_sn": 68356
+ },
+ {
+  "op": "insert",
+  "name": "Ringer’s Lactate Solution-Each contains Na+ 130mEq + K+ 4mEq Cl-109mEq + Lactate 28mEq + Ca++ 3mEq - Intarvenous Infusion with giving set in (Each)",
+  "uuid": "f9c9aea7-6ec7-4021-b63f-d29a07347a85",
+  "dagu_sn": 68821
+ },
+ {
+  "op": "insert",
+  "name": "Frusemide-20mg in (Each)",
+  "uuid": "43cbe68e-4077-4062-b8c2-859b3d8dc9b9",
+  "dagu_sn": 68874
+ },
+ {
+  "op": "insert",
+  "name": "Fluconazole-0.3% eye drope in (Each)",
+  "uuid": "88756f4e-672e-4ad0-a026-c6e6d81147c5",
+  "dagu_sn": 68987
+ },
+ {
+  "op": "retire",
+  "name": "Nitrous oxide",
+  "uuid": "64cd6551-eae9-4e4e-b7a9-0e6f2dbdce7e"
+ },
+ {
+  "op": "retire",
+  "name": "Sevoflurane",
+  "uuid": "3e7635aa-7f0c-4e75-874c-cee155428982"
+ },
+ {
+  "op": "retire",
+  "name": "Glycopyrrolate 0.2 mg/ml",
+  "uuid": "cf4fb32b-721a-4b67-b58d-4dc7ebd24b8e"
+ },
+ {
+  "op": "retire",
+  "name": "Midazolam 7.5 mg",
+  "uuid": "2edbc5b4-28ab-4e02-85b3-b6163b74c7b4"
+ },
+ {
+  "op": "retire",
+  "name": "Midazolam 15 mg",
+  "uuid": "52587be7-d749-4608-ae3d-8e1685295d09"
+ },
+ {
+  "op": "retire",
+  "name": "Midazolam 2 mg/ml",
+  "uuid": "3be06880-83da-491c-a9e7-92f59f10a74d"
+ },
+ {
+  "op": "retire",
+  "name": "Midazolam 1 mg/ml",
+  "uuid": "bf9e2db9-ee3d-47da-84f0-8e966fbd3af3"
+ },
+ {
+  "op": "retire",
+  "name": "Midazolam 5 mg/ml",
+  "uuid": "99a0ac8b-8dbe-43aa-9b6b-5773493333b6"
+ },
+ {
+  "op": "retire",
+  "name": "Mefenamic acid 250 mg",
+  "uuid": "f60322b3-c6a8-448b-adbc-789ceb965112"
+ },
+ {
+  "op": "retire",
+  "name": "Mefenamic acid 500 mg",
+  "uuid": "d04d8dc1-32c5-41cf-9699-23888aa421e5"
+ },
+ {
+  "op": "retire",
+  "name": "Colchicine 0.5 mg",
+  "uuid": "f7f0532e-ae2b-42a6-a8be-047593e9076a"
+ },
+ {
+  "op": "retire",
+  "name": "Azathioprine 50 mg",
+  "uuid": "b8dc5486-8433-42bf-8508-095af15a2a03"
+ },
+ {
+  "op": "retire",
+  "name": "Leflunomide 10 mg",
+  "uuid": "4616b1d0-6839-4ca1-9d9a-b2786b0d4d05"
+ },
+ {
+  "op": "retire",
+  "name": "Leflunomide 20 mg",
+  "uuid": "8e3a0358-a914-46cb-b1b8-8ea2cbfc6ba5"
+ },
+ {
+  "op": "retire",
+  "name": "Sulfasalazine 500 mg",
+  "uuid": "84ee8614-ca04-4131-b3ad-da7478ab8a79"
+ },
+ {
+  "op": "retire",
+  "name": "Activated charcoal",
+  "uuid": "986f591c-170b-481b-9a9c-b271a5e482e4"
+ },
+ {
+  "op": "retire",
+  "name": "Deferoxamine 500 mg",
+  "uuid": "d1988856-166f-4990-90fd-ceaf3af90bd5"
+ },
+ {
+  "op": "retire",
+  "name": "Snake antivenom, polyvalent injection",
+  "uuid": "16ff4107-bfff-4c8b-81ec-301edacd60f4"
+ },
+ {
+  "op": "retire",
+  "name": "Snake antivenom, polyvalent powder for injection",
+  "uuid": "6d5d78b4-59ef-44f5-9b9c-3d9779d1b108"
+ },
+ {
+  "op": "retire",
+  "name": "Pralidoxime chloride 25 mg/ml",
+  "uuid": "009edc23-e83e-4299-be29-6fc2f4377850"
+ },
+ {
+  "op": "retire",
+  "name": "Sodium nitrite 30 mg/ml",
+  "uuid": "3822e486-41d3-4b3b-a0cb-36ef4fcb7cf5"
+ },
+ {
+  "op": "retire",
+  "name": "Sodium thiosulfate 100 mg/ml",
+  "uuid": "8fc04017-66ca-4e11-9818-82b333d80d13"
+ },
+ {
+  "op": "retire",
+  "name": "Diethylcarbamazine 50 mg",
+  "uuid": "d266d1f7-83cc-426f-a5ac-208c7cf82b36"
+ },
+ {
+  "op": "retire",
+  "name": "Diethylcarbamazine 100 mg",
+  "uuid": "da5d48e4-6dd7-4538-a111-72bdd94b4ceb"
+ },
+ {
+  "op": "retire",
+  "name": "Diethylcarbamazine 120 mg/5 ml",
+  "uuid": "19b318b1-a756-4031-b969-cd97606812d3"
+ },
+ {
+  "op": "retire",
+  "name": "Penicillin G 10 lac units",
+  "uuid": "07a3fcf0-9dfc-48d9-b8b2-2b7dba353559"
+ },
+ {
+  "op": "retire",
+  "name": "Cefadroxil 500 mg",
+  "uuid": "50922b15-8f7d-4ca6-8a04-6c90a773e627"
+ },
+ {
+  "op": "retire",
+  "name": "Cefadroxil 1 g",
+  "uuid": "00932930-b758-40b4-b267-145b4d83fe4c"
+ },
+ {
+  "op": "retire",
+  "name": "Cefadroxil 125 mg/5 ml",
+  "uuid": "7cc17ffb-65a3-4259-8995-6461b52f34e2"
+ },
+ {
+  "op": "retire",
+  "name": "Cefazolin 500 mg",
+  "uuid": "bc77f341-2b64-4294-a89e-31f27f719887"
+ },
+ {
+  "op": "retire",
+  "name": "Cefazolin 1 g",
+  "uuid": "063e64c7-a29b-4a7f-badf-a7f1b96c0cac"
+ },
+ {
+  "op": "retire",
+  "name": "Dapsone 25 mg",
+  "uuid": "1de1198d-d564-4303-ba09-e513dae11db3"
+ },
+ {
+  "op": "retire",
+  "name": "Dapsone 50 mg",
+  "uuid": "a445d097-f167-4f41-b5ac-d8d48d721214"
+ },
+ {
+  "op": "retire",
+  "name": "Dapsone 100 mg",
+  "uuid": "ec51f187-9682-40eb-b79a-e8c2075b3922"
+ },
+ {
+  "op": "retire",
+  "name": "Rifampicin 150 mg",
+  "uuid": "f95d1111-e032-4bd5-9293-796d61a3201f"
+ },
+ {
+  "op": "retire",
+  "name": "Rifampicin 300 mg",
+  "uuid": "7ff5f473-7120-4015-a922-ea52e6def16e"
+ },
+ {
+  "op": "retire",
+  "name": "Capreomycin 1 g",
+  "uuid": "d7384c84-f359-42df-84d1-54e887b84ab1"
+ },
+ {
+  "op": "retire",
+  "name": "Entecavir 0.5 mg",
+  "uuid": "4e13faf1-bc40-4d4f-b6a9-62af0d9246f5"
+ },
+ {
+  "op": "retire",
+  "name": "Entecavir 1 mg",
+  "uuid": "4f2c08c5-3927-4e00-8569-7cf29b2a8032"
+ },
+ {
+  "op": "retire",
+  "name": "Peginterferon alfa-2a 180 mcg",
+  "uuid": "ee55dc94-bc38-4b55-afad-ea7f11d9d325"
+ },
+ {
+  "op": "retire",
+  "name": "Peginterferon alfa-2a 80 mcg",
+  "uuid": "32e477a8-ba76-4dd9-9483-3bdeb79efbf0"
+ },
+ {
+  "op": "retire",
+  "name": "Peginterferon alfa-2a 100 mcg",
+  "uuid": "29326bb6-3238-47da-b740-a3e2665da349"
+ },
+ {
+  "op": "retire",
+  "name": "Peginterferon alfa-2a 120 mcg",
+  "uuid": "7ec24797-7a0c-4386-861f-ea7ee62e6f40"
+ },
+ {
+  "op": "retire",
+  "name": "Ribavirin 200 mg",
+  "uuid": "3ca93870-35f8-4717-9b25-62ba2c92febc"
+ },
+ {
+  "op": "retire",
+  "name": "Sofosbuvir 400 mg",
+  "uuid": "32b88fa5-95ec-452b-8d96-639d780c9034"
+ },
+ {
+  "op": "retire",
+  "name": "Sulphadoxine - Pyrimethamine (250 mg + 12.5 mg)",
+  "uuid": "843b2b6c-1063-4a2d-a7b7-eec62bfb02e0"
+ },
+ {
+  "op": "retire",
+  "name": "Sulphadoxine - Pyrimethamine (500 mg + 25 mg)",
+  "uuid": "1567ad9c-d98e-45a3-9aa7-d280ca43a30b"
+ },
+ {
+  "op": "retire",
+  "name": "Sulphadoxine - Pyrimethamine (750 mg + 37.5 mg)",
+  "uuid": "4f4d93d7-a30a-4925-a55a-1d8c50604cf8"
+ },
+ {
+  "op": "retire",
+  "name": "Flunarizine 5 mg",
+  "uuid": "6a7adc52-b5bb-4832-b567-0fc1cb90da6c"
+ },
+ {
+  "op": "retire",
+  "name": "Flunarizine 10 mg",
+  "uuid": "0d8e9fba-30a5-487b-ba95-d7cb23fb61e7"
+ },
+ {
+  "op": "retire",
+  "name": "Epoetin alfa 2000 IU/ml",
+  "uuid": "4fa14132-a463-468d-8fb5-79038461428e"
+ },
+ {
+  "op": "retire",
+  "name": "Epoetin alfa 10000 IU/ml",
+  "uuid": "48b130b4-c132-482b-b1c5-278b0fa17689"
+ },
+ {
+  "op": "retire",
+  "name": "Hydroxocobalamin 1 mg/ml",
+  "uuid": "de48e426-0ddf-4b07-a6f4-a731945e7a93"
+ },
+ {
+  "op": "retire",
+  "name": "Hydroxyurea 500 mg",
+  "uuid": "a84ac251-8d20-44c6-9e6d-1d710f930c81"
+ },
+ {
+  "op": "retire",
+  "name": "Enoxaparin 40 mg/0.4 ml",
+  "uuid": "91fe7ff9-0e63-4e15-816e-87f601db9840"
+ },
+ {
+  "op": "retire",
+  "name": "Enoxaparin 60 mg/0.6 ml",
+  "uuid": "87dd0966-df66-4adb-95e8-0a7041025e41"
+ },
+ {
+  "op": "retire",
+  "name": "Protamines 10 mg/ml",
+  "uuid": "88b0741d-a174-4bd5-9854-ed66c349df03"
+ },
+ {
+  "op": "retire",
+  "name": "Diltiazem 30 mg",
+  "uuid": "5911e11d-4734-4291-81ce-cda38301d757"
+ },
+ {
+  "op": "retire",
+  "name": "Diltiazem 60 mg",
+  "uuid": "0c63b40a-ea86-4342-ad62-3d4fdddf2761"
+ },
+ {
+  "op": "retire",
+  "name": "Diltiazem 90 mg",
+  "uuid": "3f796c01-7337-4128-9a88-ea16f8082796"
+ },
+ {
+  "op": "retire",
+  "name": "Diltiazem 5 mg/ml",
+  "uuid": "9975554b-9625-4b19-b75d-d7104e1971b2"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide mononitrate 10 mg",
+  "uuid": "aa622ef0-2aee-4e65-bba1-2e6bad8eed1c"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide mononitrate 20 mg",
+  "uuid": "29a45d74-7cc1-46f1-aab7-23e3d223b32a"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide mononitrate 30 mg",
+  "uuid": "d2afb1f0-716f-4e08-ac4e-c7c1ef95bf46"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide mononitrate 60 mg",
+  "uuid": "5b4d870a-1438-440d-b257-ee577f437bc7"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide dinitrate 5 mg",
+  "uuid": "e6182628-250d-4567-a6bd-39f174dd81d3"
+ },
+ {
+  "op": "retire",
+  "name": "Isosorbide dinitrate 10 mg",
+  "uuid": "72875e4d-0691-4b57-9b5f-583f63ac0001"
+ },
+ {
+  "op": "retire",
+  "name": "Adenosine 3 mg/ml",
+  "uuid": "3d50ed18-e63b-43aa-8e8b-63092b4b3597"
+ },
+ {
+  "op": "retire",
+  "name": "Verapamil 40 mg",
+  "uuid": "1ab07e4f-084d-4847-966c-8a63ecd12cbe"
+ },
+ {
+  "op": "retire",
+  "name": "Verapamil 80 mg",
+  "uuid": "23f586a9-b008-4ada-a969-cfb052be6613"
+ },
+ {
+  "op": "retire",
+  "name": "Verapamil 2.5 mg/ml",
+  "uuid": "0865a184-a1f4-4ff7-9b7a-6051ab25d86c"
+ },
+ {
+  "op": "retire",
+  "name": "Dobutamine 50 mg/ml",
+  "uuid": "113e95b6-f87c-43a2-909d-5083ca969d60"
+ },
+ {
+  "op": "retire",
+  "name": "Ramipril 2.5 mg",
+  "uuid": "2adc1fb4-da0b-4af8-9452-65e19c524dfe"
+ },
+ {
+  "op": "retire",
+  "name": "Ramipril 5 mg",
+  "uuid": "a247b8dd-7906-4858-91b4-cc7b17de4b24"
+ },
+ {
+  "op": "retire",
+  "name": "Telmisartan 20 mg",
+  "uuid": "56ba914f-898d-4fb1-a18a-0c32e3706c01"
+ },
+ {
+  "op": "retire",
+  "name": "Telmisartan 40 mg",
+  "uuid": "6acca15e-e398-4d32-adc2-4f5b9bfb91b1"
+ },
+ {
+  "op": "retire",
+  "name": "Telmisartan 80 mg",
+  "uuid": "9baee6b8-3bd1-4cf3-8fae-f751b0bcdd03"
+ },
+ {
+  "op": "retire",
+  "name": "Streptokinase 750,000 IU",
+  "uuid": "b3c19920-9fbf-426a-a2d2-7ed1f21a941e"
+ },
+ {
+  "op": "retire",
+  "name": "Streptokinase 15,00,000 IU",
+  "uuid": "42b05409-ab56-4dbd-8fc9-5fba2578685b"
+ },
+ {
+  "op": "retire",
+  "name": "Gentian violet 0.25%",
+  "uuid": "48603c16-95f1-4b6a-b145-e01daea87abd"
+ },
+ {
+  "op": "retire",
+  "name": "Gentian violet 2%",
+  "uuid": "2bd716a1-318a-49ce-ba72-6e7223c6d071"
+ },
+ {
+  "op": "retire",
+  "name": "Benzoyl peroxide 2.50%",
+  "uuid": "084c24d9-ad7c-476b-8799-2de27f09f55c"
+ },
+ {
+  "op": "retire",
+  "name": "Coal tar 5%",
+  "uuid": "6e079cb6-656e-46b9-b173-d5c0333cd19c"
+ },
+ {
+  "op": "retire",
+  "name": "Fluorescein 1%",
+  "uuid": "3093dc5e-1b95-4d58-b72e-8a4ae211dab3"
+ },
+ {
+  "op": "retire",
+  "name": "Barium sulfate 100% w/v",
+  "uuid": "aacc300b-69b4-4dac-a888-363e065281b1"
+ },
+ {
+  "op": "retire",
+  "name": "Barium sulfate 250% w/v",
+  "uuid": "508a2e06-e599-4233-9506-0bcb79c182b8"
+ },
+ {
+  "op": "retire",
+  "name": "Iohexol 140 mg iodine/ml",
+  "uuid": "a91a9c1e-72ff-4662-9fe1-9a529caed8d0"
+ },
+ {
+  "op": "retire",
+  "name": "Iohexol 350 mg iodine/ml",
+  "uuid": "b4e2b00c-737e-41ae-896a-c45e5de2e7d9"
+ },
+ {
+  "op": "retire",
+  "name": "Cetrimide 20%",
+  "uuid": "4145c865-23be-46b6-820a-1a3516c08e56"
+ },
+ {
+  "op": "retire",
+  "name": "Denatured ethanol 70%",
+  "uuid": "d4f35d72-6202-4aa4-abc7-d4eee06e687f"
+ },
+ {
+  "op": "retire",
+  "name": "Glutaral 2%",
+  "uuid": "1e2baf4b-d7fa-4b8d-843e-d9eff4b11301"
+ },
+ {
+  "op": "retire",
+  "name": "Potassium permanganate",
+  "uuid": "0136e218-2e9f-4cc5-bef2-5c23456f571a"
+ },
+ {
+  "op": "retire",
+  "name": "Ranitidine 150 mg",
+  "uuid": "3bfc0a0a-9de2-4b3f-a344-02edaf5cea05"
+ },
+ {
+  "op": "retire",
+  "name": "Ranitidine 75 mg/5 ml",
+  "uuid": "bd0e4691-514a-4a9e-860d-7290ec57a621"
+ },
+ {
+  "op": "retire",
+  "name": "Ranitidine 25 mg/ml",
+  "uuid": "1b8407db-667f-46a1-8e03-c27455ef6320"
+ },
+ {
+  "op": "retire",
+  "name": "Domperidone 10 mg",
+  "uuid": "719bfc1b-5122-48e7-a404-f2d7b9dcb183"
+ },
+ {
+  "op": "retire",
+  "name": "Domperidone 1 mg/ml",
+  "uuid": "b0221215-fde6-4565-ac3d-5e0049d42890"
+ },
+ {
+  "op": "retire",
+  "name": "Ondansetron 4 mg",
+  "uuid": "eb7f981e-0748-4da0-bd42-c49dbd153c0d"
+ },
+ {
+  "op": "retire",
+  "name": "Ondansetron 2 mg/5 ml",
+  "uuid": "8dc830aa-769c-4fb2-9d4e-b6a3acefa5a1"
+ },
+ {
+  "op": "retire",
+  "name": "Ondansetron 2 mg/ml",
+  "uuid": "081dab88-0929-4148-98e7-f9143a760e8d"
+ },
+ {
+  "op": "retire",
+  "name": "Dicyclomine 10 mg",
+  "uuid": "c30b3eb7-87cd-4f2e-989b-4f797357b6d9"
+ },
+ {
+  "op": "retire",
+  "name": "Dicyclomine 10mg/5ml",
+  "uuid": "3bfdddbf-3e7f-43a9-bbeb-84083c25ae2f"
+ },
+ {
+  "op": "retire",
+  "name": "Dicyclomine 10 mg/ml",
+  "uuid": "bb6f3d84-f9b6-4a9d-b7cf-2c27757c4e9b"
+ },
+ {
+  "op": "retire",
+  "name": "Lactulose 10 g/15 ml",
+  "uuid": "ee7fb75f-c246-44b1-8dda-9aa48355500d"
+ },
+ {
+  "op": "retire",
+  "name": "Ethinylestradiol 0.035 mg + Norethisterone 1 mg",
+  "uuid": "b6a3aba1-2521-404a-9e34-703bd719f5e4"
+ },
+ {
+  "op": "retire",
+  "name": "Ethinyl estradiol 0.01 mg",
+  "uuid": "f7a5e424-5fc2-48bc-a6e1-6d8d916e0e16"
+ },
+ {
+  "op": "retire",
+  "name": "Ethinyl estradiol 0.05 mg",
+  "uuid": "fe2c7d3e-dd49-406c-b4f4-5fdc4ceb69bf"
+ },
+ {
+  "op": "retire",
+  "name": "Insulin, regular 40 IU/ml",
+  "uuid": "930511d2-c8fc-4d53-b1fb-c749675a11ba"
+ },
+ {
+  "op": "retire",
+  "name": "Insulin 70/30 40 IU/ml",
+  "uuid": "95ed5337-6478-437c-b047-4c17f9c8cff3"
+ },
+ {
+  "op": "retire",
+  "name": "Norethindrone 5 mg",
+  "uuid": "8d22eea2-5032-48d8-b66e-5d19e882225b"
+ },
+ {
+  "op": "retire",
+  "name": "Atracurium 10 mg/ml",
+  "uuid": "24ca4247-d6ab-45cb-b264-9581786f1ed1"
+ },
+ {
+  "op": "retire",
+  "name": "Lung surfactant suspension",
+  "uuid": "4c926b63-d614-4183-974c-b9992fac7520"
+ },
+ {
+  "op": "retire",
+  "name": "Lung surfactant",
+  "uuid": "2444d1eb-2d68-4fef-bf30-8bd9d9d85c0b"
+ },
+ {
+  "op": "retire",
+  "name": "Proxymetacaine 0.50%",
+  "uuid": "d42af9de-9112-4f28-8647-f5153f2c26f6"
+ },
+ {
+  "op": "retire",
+  "name": "Pilocarpine 2%",
+  "uuid": "83213149-ea62-4436-aa3c-1273f36220aa"
+ },
+ {
+  "op": "retire",
+  "name": "Pilocarpine 4%",
+  "uuid": "32b56b8c-eb1f-4ed0-92dc-f11977a8deff"
+ },
+ {
+  "op": "retire",
+  "name": "Dinoprostone 0.5 mg tablet",
+  "uuid": "c0dbf23a-58b7-4dd5-a752-994932c75d03"
+ },
+ {
+  "op": "retire",
+  "name": "Dinoprostone 0.5 mg gel",
+  "uuid": "8d192495-0d58-4cd7-9328-186b8bb91ef9"
+ },
+ {
+  "op": "retire",
+  "name": "Methylergonovine 0.125 mg",
+  "uuid": "aae2c6ce-56dd-423d-8703-0678a4102492"
+ },
+ {
+  "op": "retire",
+  "name": "Methylergonovine 0.2 mg/ml",
+  "uuid": "8a0d2327-1a8c-431d-bc57-781d4eb8dbc7"
+ },
+ {
+  "op": "retire",
+  "name": "Mifepristone 200 mg",
+  "uuid": "b4a48496-c69b-4193-b4f2-5acb839595d1"
+ },
+ {
+  "op": "retire",
+  "name": "Escitalopram 5 mg",
+  "uuid": "8c1eb265-6a92-4372-876c-9fa8300dc57d"
+ },
+ {
+  "op": "retire",
+  "name": "Escitalopram 10 mg",
+  "uuid": "e3bbd2c4-54ef-4b56-b594-c3a603f190aa"
+ },
+ {
+  "op": "retire",
+  "name": "Escitalopram 20 mg",
+  "uuid": "48e1b3d5-5141-4dde-8095-22a3fd2e296a"
+ },
+ {
+  "op": "retire",
+  "name": "Lithium 300 mg",
+  "uuid": "1319b9fb-59e5-4a6c-814a-cb830862b13f"
+ },
+ {
+  "op": "retire",
+  "name": "Clomipramine 10 mg",
+  "uuid": "85dfe87b-9e09-47e6-b19e-1a83d6d94c16"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 100 mcg/dose",
+  "uuid": "8bf2e184-2cdc-481d-a45e-9c13d7c5a000"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 200 mcg/dose",
+  "uuid": "28a0a761-4758-4ab1-9190-c9453e6951db"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 0.5 mg/ml",
+  "uuid": "6be61cc8-4fb8-433c-a166-42f4412232b6"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 1 mg/ml",
+  "uuid": "53574345-6cfd-408b-b57c-8db9a18b4672"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 100 mcg + Formoterol 6 mcg",
+  "uuid": "e93bfbc9-627e-4c3e-b9ff-f96793799442"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 200 mcg + Formoterol 6 mcg",
+  "uuid": "f45a1340-5d07-4ba6-b8e9-f327be893e54"
+ },
+ {
+  "op": "retire",
+  "name": "Budesonide 400 mcg + Formoterol 6 mcg",
+  "uuid": "ca31d5e8-0c5d-49b0-887c-b7e7a2db3733"
+ },
+ {
+  "op": "retire",
+  "name": "Ipratropium 250 mcg/ml",
+  "uuid": "195d0951-671b-486f-b62e-c84fb1495604"
+ },
+ {
+  "op": "retire",
+  "name": "Ipratropium 20 mcg/dose",
+  "uuid": "416735ab-e8a0-4fcf-a14e-f6d1927bdb64"
+ },
+ {
+  "op": "retire",
+  "name": "Tiotropium 9 mcg/dose",
+  "uuid": "4d5caf1b-ee9a-4e8e-9641-674a7ae90909"
+ },
+ {
+  "op": "retire",
+  "name": "Tiotropium 18 mcg/dose",
+  "uuid": "dcc5cd32-f3a7-4d92-ae51-26d0c26a5327"
+ },
+ {
+  "op": "retire",
+  "name": "Sodium bicarbonate as per IP",
+  "uuid": "d969e5ee-178c-40b1-a61e-09c0c9321782"
+ },
+ {
+  "op": "retire",
+  "name": "Ascorbic acid 100 mg",
+  "uuid": "a6a7bf66-5c27-4a5c-b179-c15797d80036"
+ },
+ {
+  "op": "retire",
+  "name": "Ascorbic acid 500 mg",
+  "uuid": "862167d3-dace-4439-9038-4e70c97c5782"
+ },
+ {
+  "op": "retire",
+  "name": "Calcium carbonate 500 mg",
+  "uuid": "5869b9a5-3f2e-4e8d-9d8e-460c54057726"
+ },
+ {
+  "op": "retire",
+  "name": "Niacinamide 50 mg",
+  "uuid": "64bc45de-af5b-411e-983e-bbf7818b6268"
+ },
+ {
+  "op": "retire",
+  "name": "Pyridoxine 10 mg",
+  "uuid": "45b86e7e-23c7-468c-b793-9af59acb2ce9"
+ },
+ {
+  "op": "retire",
+  "name": "Pyridoxine 50 mg",
+  "uuid": "31cc0bfb-618c-4656-ad32-6eeab81ddd0f"
+ },
+ {
+  "op": "retire",
+  "name": "Pyridoxine 100 mg",
+  "uuid": "d58ca389-42ef-44ca-aff3-6100f073b3c6"
+ },
+ {
+  "op": "retire",
+  "name": "Riboflavin 5 mg",
+  "uuid": "179b7880-5437-4547-884f-dddcc31681b8"
+ },
+ {
+  "op": "retire",
+  "name": "Thiamine 100 mg",
+  "uuid": "0792ae04-57f1-463e-b205-91a794dba821"
+ },
+ {
+  "op": "retire",
+  "name": "Thiamine 100 mg/ml",
+  "uuid": "ee3a116d-9b55-45e8-b959-768ecfb54a6c"
+ },
+ {
+  "op": "retire",
+  "name": "Aripiprazole 10 mg",
+  "uuid": "9f63c146-c566-4ae4-b16d-2f9f0c0fc569"
+ },
+ {
+  "op": "retire",
+  "name": "Aripiprazole 15 mg",
+  "uuid": "82164239-41f9-4ba5-9bb8-4c34d7396f27"
+ },
+ {
+  "op": "retire",
+  "name": "Aripiprazole 20 mg",
+  "uuid": "302beb72-cb89-4d4e-b1a9-9d60cec66454"
+ },
+ {
+  "op": "retire",
+  "name": "Clozapine 50 mg",
+  "uuid": "e7b1ff6d-f1dd-45d3-aed6-694d1c3568e9"
+ },
+ {
+  "op": "retire",
+  "name": "Clozapine 100 mg",
+  "uuid": "0d1d0d36-c202-4272-a247-377ebdc4ad98"
+ },
+ {
+  "op": "retire",
+  "name": "Clozapine 200 mg",
+  "uuid": "7b9440d6-f930-4a0e-a317-7963ed0fd74b"
+ },
+ {
+  "op": "retire",
+  "name": "Fenofibrate 200 mg",
+  "uuid": "bf2dab0d-a30e-443a-98ac-300180c21e28"
+ },
+ {
+  "op": "retire",
+  "name": "Sitagliptin 50 mg",
+  "uuid": "645523d6-b681-4f82-86f1-ca1208d318c5"
+ },
+ {
+  "op": "retire",
+  "name": "Topiramate 50 mg",
+  "uuid": "e06b8ed6-a747-4cc6-a276-3537a122719b"
+ },
+ {
+  "op": "retire",
+  "name": "Amisulpride 50 mg",
+  "uuid": "8d128389-c3be-44c9-8c2c-85141ec48804"
+ },
+ {
+  "op": "retire",
+  "name": "Amisulpride 100 mg",
+  "uuid": "900ff722-fbe7-460a-a305-67ae15f1e09b"
+ },
+ {
+  "op": "retire",
+  "name": "Amisulpride 200 mg",
+  "uuid": "9c08bdc7-50aa-422b-a54d-5255cc0d0458"
+ },
+ {
+  "op": "retire",
+  "name": "Paroxetine 12.5 mg",
+  "uuid": "2277a540-2590-4ae2-9d9c-dc8bce4c9c27"
+ },
+ {
+  "op": "retire",
+  "name": "Paroxetine 25 mg",
+  "uuid": "43a71a05-71e6-47d1-aac7-6c0e5f3b033b"
+ },
+ {
+  "op": "retire",
+  "name": "Paroxetine 37.5 mg",
+  "uuid": "16565c3c-4ea6-4470-b2ec-77e5b300d778"
+ },
+ {
+  "op": "retire",
+  "name": "Donepezil 5 mg",
+  "uuid": "df995144-ae5a-43a6-8dc8-99dca8699454"
+ },
+ {
+  "op": "retire",
+  "name": "Donepezil 10 mg",
+  "uuid": "b4acb56d-7c2d-4bd9-82e0-3f9ec71a93ff"
+ },
+ {
+  "op": "retire",
+  "name": "Memantine 5 mg",
+  "uuid": "ec9a669b-d82f-4178-85e4-26cdaab21972"
+ },
+ {
+  "op": "retire",
+  "name": "Memantine 10 mg",
+  "uuid": "a69c062c-efb1-4f64-8047-906ec6ea81a8"
+ },
+ {
+  "op": "retire",
+  "name": "Darifenacin 7.5 mg",
+  "uuid": "ae703039-e04e-4588-bf2a-2a2bf82609bb"
+ },
+ {
+  "op": "retire",
+  "name": "Darifenacin 15 mg",
+  "uuid": "96f242fc-1c56-4f69-87cd-1c92580f1f28"
+ },
+ {
+  "op": "retire",
+  "name": "Apron-in (Each)",
+  "uuid": "b8c197a8-b9b3-4a8a-960f-6eff512e8906"
+ },
+ {
+  "op": "retire",
+  "name": "Salbutamol (Albuterol)-0.1mg/dose in (200metered doses)",
+  "uuid": "80daa25a-d28c-45a0-9816-2adbd9374975"
+ },
+ {
+  "op": "retire",
+  "name": "Syringe(AD)-0.5ml in (Each)",
+  "uuid": "4508f40d-f989-4074-9fd0-f2edf1fefe74"
+ },
+ {
+  "op": "retire",
+  "name": "Case-in (Each)",
+  "uuid": "f28b14bc-d69d-45d9-bc27-01ea9fa583e8"
+ },
+ {
+  "op": "retire",
+  "name": "Bandage jersey tubular-10cm x 4m in (Roll)",
+  "uuid": "ef7a182f-535c-478a-affb-4dcee1f92be3"
+ },
+ {
+  "op": "retire",
+  "name": "Heater-in (Each)",
+  "uuid": "ef9f5dd8-cb90-44cb-8722-1033daa204a1"
+ },
+ {
+  "op": "retire",
+  "name": "Rack-in (Each)",
+  "uuid": "8b0c39ae-ec36-4628-a3db-6f50aab58a78"
+ },
+ {
+  "op": "retire",
+  "name": "RH (Rifampicin + Isoniazid)-75mg + 50mg in (Tablet)",
+  "uuid": "0bf8ec68-b606-4111-98eb-35eb3452be72"
+ },
+ {
+  "op": "retire",
+  "name": "Slit lamp-in (Each)",
+  "uuid": "12ba93e3-62ff-4455-8883-0b120d5db50c"
+ },
+ {
+  "op": "retire",
+  "name": "Infusion Stand-in (Each)",
+  "uuid": "36f39cd0-7e2b-4680-8a72-8ea76f056be8"
+ },
+ {
+  "op": "retire",
+  "name": "Scale-in (Each)",
+  "uuid": "f8bb9c3c-cb2e-447d-93a7-42f6f0c1bd82"
+ },
+ {
+  "op": "retire",
+  "name": "Stand-in (Each)",
+  "uuid": "84f1f4ca-9919-41c0-8385-3a3c7f7c4635"
+ },
+ {
+  "op": "retire",
+  "name": "Levonorgestrel-75 mg/rod of 2rods in (Each)",
+  "uuid": "0431ee21-20f0-41c2-aaa4-155bc4da97ce"
+ },
+ {
+  "op": "retire",
+  "name": "stretcher-in (Each)",
+  "uuid": "f9ae4814-925c-41df-9a67-60d088ef9e48"
+ },
+ {
+  "op": "retire",
+  "name": "Plates-in (Each)",
+  "uuid": "c0b6aa54-db48-4970-8c16-aa5d25c9a4e3"
+ },
+ {
+  "op": "retire",
+  "name": "Autoclave-in (Each)",
+  "uuid": "736a723f-ad0e-4714-8135-9b3b11619cd2"
+ },
+ {
+  "op": "retire",
+  "name": "ICU Bed-in (Each)",
+  "uuid": "e36594b1-a93c-4a47-b85d-1c3bc11ee0e1"
+ },
+ {
+  "op": "retire",
+  "name": "Syringe-1ml in (Each)",
+  "uuid": "b7029ee7-c00b-4294-a5cb-58d2426bf437"
+ },
+ {
+  "op": "retire",
+  "name": "Tray-in (Each)",
+  "uuid": "4547dd11-f01c-4280-9668-8192be895e1a"
+ },
+ {
+  "op": "retire",
+  "name": "Speculum-in (Each)",
+  "uuid": "a966044a-af96-419d-ab22-190de8538e93"
+ },
+ {
+  "op": "retire",
+  "name": "IUCD (Intrauterine Contraceptive Device)-in (Each)",
+  "uuid": "c035c425-348f-4f17-8f6e-d92ff21cb18f"
+ },
+ {
+  "op": "retire",
+  "name": "Water For Injection-5ml in (Ampoule)",
+  "uuid": "f2bb93a7-0549-4b10-a438-bb04906f5e4c"
+ },
+ {
+  "op": "retire",
+  "name": "Glyceryl Trinitrate (Nitroglycerine)-0.4mg in (Each)",
+  "uuid": "8d8fe75f-8006-4e99-a0a6-e45ef8be1e84"
+ },
+ {
+  "op": "retire",
+  "name": "Model-in (Each)",
+  "uuid": "4e57eb3f-1955-4f5a-9428-a4918e9b4c5b"
+ },
+ {
+  "op": "retire",
+  "name": "Analyzer-in (Each)",
+  "uuid": "0e045ac7-e10a-4ab7-94a2-44af1a4175e8"
+ },
+ {
+  "op": "retire",
+  "name": "Levonorgestrel (D-Norgestrel)-75mg/rod of 2 rods in (Each)",
+  "uuid": "dabbacdc-99f7-4da2-813f-7114b3f9da7f"
+ },
+ {
+  "op": "retire",
+  "name": "Bandage crepe-10cm x 4m in (Roll)",
+  "uuid": "979f6604-8bee-4524-bb81-2fc33bcb9278"
+ },
+ {
+  "op": "retire",
+  "name": "Stool-in (Each)",
+  "uuid": "316d760a-ae13-4d39-b962-a38d44415cf1"
+ },
+ {
+  "op": "retire",
+  "name": "Warmer-in (Each)",
+  "uuid": "00ac2e87-e422-423c-9fab-1ce1291cd471"
+ },
+ {
+  "op": "retire",
+  "name": "Stove-in (Each)",
+  "uuid": "d9c18978-7ac5-4dc2-99cd-3977380d7319"
+ },
+ {
+  "op": "retire",
+  "name": "Water For Injection-10ml in (Ampoule)",
+  "uuid": "f351dcef-f1bb-43ab-996f-89eeb685ec51"
+ },
+ {
+  "op": "retire",
+  "name": "X-Ray-in (Each)",
+  "uuid": "a3541bc7-8dd1-4654-a159-2e531456bb84"
+ },
+ {
+  "op": "retire",
+  "name": "Balance-in (Each)",
+  "uuid": "ee7768b7-6c66-48f9-8f18-9bc43a23759e"
+ }
+]

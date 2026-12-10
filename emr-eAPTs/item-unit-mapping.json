@@ -1,0 +1,1447 @@
+{
+  "5b33c979-2072-4596-9bd9-4bc186727250": {
+    "daguRowguid": "2e7bf8ac-7fb8-4e91-ac91-d46bbea6ca27",
+    "drugName": "Ciprofloxacin 500 mg",
+    "updatedAt": "2026-12-05T12:03:26.459Z"
+  },
+  "3b777d92-747c-4717-94f9-de002e521ed3": {
+    "daguRowguid": "59110423-ca2b-425a-80ea-bd45cb82fdbb",
+    "drugName": "Amoxicillin+Clavulanic 200+28.5mg/5ml",
+    "updatedAt": "2026-12-05T12:03:27.144Z"
+  },
+  "99095f72-fc61-49e1-bd1a-9a0e0ba34f0d": {
+    "daguRowguid": "198bb1b8-dc95-4a65-9803-122dc3a4c656",
+    "drugName": "Metronidazole 400 mg",
+    "updatedAt": "2026-12-05T12:03:27.795Z"
+  },
+  "931926be-266f-4775-9317-300e4f815a0e": {
+    "daguRowguid": "20a02e2c-2c9a-42aa-9065-2981c34fb119",
+    "drugName": "Cloxacillin 500 mg",
+    "updatedAt": "2026-12-05T12:03:28.774Z"
+  },
+  "e12eec97-f8ef-463c-b63d-42da2ce76cef": {
+    "daguRowguid": "44091382-20bc-429f-a640-b7d289599bfb",
+    "drugName": "Sodium valproate 200 mg",
+    "updatedAt": "2026-12-05T12:03:29.729Z"
+  },
+  "1cdc4c03-5df4-49be-b279-3430c325bb18": {
+    "daguRowguid": "b71f133a-c8fd-4b35-b425-4e8a632650cd",
+    "drugName": "Phenytoin 100 mg",
+    "updatedAt": "2026-12-05T12:03:30.509Z"
+  },
+  "ca603456-9c5b-4d5d-9d9e-0cc0aa35b59d": {
+    "daguRowguid": "3735c2b1-42a0-452e-8e5c-7b98490fd429",
+    "drugName": "Amitriptyline 25 mg",
+    "updatedAt": "2026-12-05T12:03:31.321Z"
+  },
+  "f0b8cd78-602b-44fe-829f-64ae07ddec25": {
+    "daguRowguid": "375de188-bd26-43cc-a113-dfbb0932ce71",
+    "drugName": "Amlodipine 10 mg",
+    "updatedAt": "2026-12-05T12:03:32.207Z"
+  },
+  "e8265115-66d3-459c-852e-b9963b2e38eb": {
+    "daguRowguid": "f3387f1a-e77a-493d-bc59-8b88539439f5",
+    "drugName": "Paracetamol 500 mg",
+    "updatedAt": "2026-12-05T12:03:33.095Z"
+  },
+  "4fad8b2c-3ff3-4864-813d-b28e9e3d14e0": {
+    "daguRowguid": "e517a033-bf43-4d9d-9cf2-ca067e3fb941",
+    "drugName": "Pantoprazole 40 mg",
+    "updatedAt": "2026-12-05T12:03:34.055Z"
+  },
+  "4717e7d6-58d1-495d-86fa-535cfe3363d9": {
+    "daguRowguid": "0e77cc78-2967-4073-9b7f-40d641259af6",
+    "drugName": "Albendazole 400 mg",
+    "updatedAt": "2026-12-05T12:03:34.971Z"
+  },
+  "00096cef-17fe-4255-bb2d-e06c4204af3c": {
+    "daguRowguid": "5ab679fd-9148-4065-8fb1-92e41278bc52",
+    "drugName": "Doxycycline 100 mg",
+    "updatedAt": "2026-12-05T12:52:22.726Z"
+  },
+  "429bb3cd-df02-4554-a9ca-2a15172ae5a5": {
+    "daguRowguid": "6092bf43-269a-44bb-8eca-b83079ec2ee8",
+    "drugName": "Ibuprofen 400 mg",
+    "updatedAt": "2026-12-05T12:03:36.719Z"
+  },
+  "340f11f1-974f-4dda-9e65-597be80923d0": {
+    "daguRowguid": "ac4bcde4-708d-443b-904e-db7bfbedadb0",
+    "drugName": "Ibuprofen 100 mg/5 ml",
+    "updatedAt": "2026-12-05T12:03:37.713Z"
+  },
+  "db095cfa-9482-4f83-9ce9-19b8d8e38a96": {
+    "daguRowguid": "1735bb05-8092-4a43-82de-70e7619e3d04",
+    "drugName": "Tramadol 50 mg",
+    "updatedAt": "2026-12-05T12:03:38.414Z"
+  },
+  "7d7d0245-7391-4acd-b8ce-d4bb7f8a8738": {
+    "daguRowguid": "528036a0-39e7-4d20-86ba-3b7ee5cd4a83",
+    "drugName": "Furosemide 40 mg",
+    "updatedAt": "2026-12-05T12:05:20.584Z"
+  },
+  "4558be7c-2440-413f-822b-9dbb2b3a4f1f": {
+    "daguRowguid": "a960ac50-c8d5-4aee-903d-670a2d78bddd",
+    "drugName": "Thiopental 0.5 g 0.5 g",
+    "updatedAt": "2026-12-05T12:50:28.616Z"
+  },
+  "79b7cc24-1e1f-4945-ab67-dd3642049e42": {
+    "daguRowguid": "d7a94c95-92c2-45bf-b8e4-32c07e12e4c5",
+    "drugName": "Thiopental 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:28.666Z"
+  },
+  "3be06880-83da-491c-a9e7-92f59f10a74d": {
+    "daguRowguid": "ed17f339-11ff-4429-86df-61e195f2486e",
+    "drugName": "Midazolam 2 mg/ml 2 mg/ml",
+    "updatedAt": "2026-12-05T12:50:28.711Z"
+  },
+  "bf9e2db9-ee3d-47da-84f0-8e966fbd3af3": {
+    "daguRowguid": "051edaf9-140c-4685-b274-079f2f7de184",
+    "drugName": "Midazolam 1 mg/ml 1 mg/ml",
+    "updatedAt": "2026-12-05T12:50:28.748Z"
+  },
+  "99a0ac8b-8dbe-43aa-9b6b-5773493333b6": {
+    "daguRowguid": "40af5584-0af3-42b2-af12-cec1a4ac5f8a",
+    "drugName": "Midazolam 5 mg/ml 5 mg/ml",
+    "updatedAt": "2026-12-05T12:50:28.794Z"
+  },
+  "56d6bb77-3612-4163-8162-249a8eb0c569": {
+    "daguRowguid": "e98a41ea-b80e-4b33-a0dd-8ce913397128",
+    "drugName": "Acetylsalicylic Acid 300 mg tablet 300 mg",
+    "updatedAt": "2026-12-05T12:50:28.838Z"
+  },
+  "8d7fcb92-bf3e-4c28-8b30-c31cdccdd023": {
+    "daguRowguid": "a9730f31-cd1d-4190-ab32-9a755367d384",
+    "drugName": "Acetylsalicylic Acid 500 mg enteric-coated tablet 500 mg",
+    "updatedAt": "2026-12-05T12:50:28.880Z"
+  },
+  "a911f64a-e245-4a6a-a725-56a04e183861": {
+    "daguRowguid": "c8c0d27d-6f22-49c3-a4e2-3e73a2d8cbff",
+    "drugName": "Diclofenac 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:28.917Z"
+  },
+  "07008991-8d7e-4527-9d02-8af31fc5ebfc": {
+    "daguRowguid": "252fb520-589b-48df-82b3-05b6e5bad7d9",
+    "drugName": "Ibuprofen 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:28.962Z"
+  },
+  "92beae3e-35ee-44e0-8360-ad402b08120d": {
+    "daguRowguid": "d7479f36-2211-45a5-bc3c-62898794f2c7",
+    "drugName": "Tramadol 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:28.998Z"
+  },
+  "be116e12-4c92-4ba0-9076-dd2a17c5b11c": {
+    "daguRowguid": "f5d40fdf-33ba-4977-ba8f-aa69bf3c59b2",
+    "drugName": "Allopurinol 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:29.039Z"
+  },
+  "f7f0532e-ae2b-42a6-a8be-047593e9076a": {
+    "daguRowguid": "40129164-125b-4931-9aeb-c8ff90b13cf2",
+    "drugName": "Colchicine 0.5 mg 0.5 mg",
+    "updatedAt": "2026-12-05T12:50:29.076Z"
+  },
+  "b8dc5486-8433-42bf-8508-095af15a2a03": {
+    "daguRowguid": "dd082cd4-85eb-41c2-87cf-8b3941dad1b0",
+    "drugName": "Azathioprine 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:29.119Z"
+  },
+  "4616b1d0-6839-4ca1-9d9a-b2786b0d4d05": {
+    "daguRowguid": "a256a8d7-d96c-460a-b702-7b54fee4aa5a",
+    "drugName": "Leflunomide 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:29.171Z"
+  },
+  "8e3a0358-a914-46cb-b1b8-8ea2cbfc6ba5": {
+    "daguRowguid": "6340d2db-1521-4414-a5e0-95bb8effc2be",
+    "drugName": "Leflunomide 20 mg 20 mg",
+    "updatedAt": "2026-12-05T12:50:29.216Z"
+  },
+  "f3132d8b-049a-45dc-9aaf-209f4d475378": {
+    "daguRowguid": "c67b7ed1-a365-4e7a-b07a-a9d7bafc2188",
+    "drugName": "Methotrexate 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:29.446Z"
+  },
+  "b7c42b3a-4d94-4d3d-8aa5-132964589859": {
+    "daguRowguid": "ca655bdb-020a-4751-bd77-70cad41144da",
+    "drugName": "Methotrexate 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:29.495Z"
+  },
+  "f4e37b99-c608-410d-a463-0ff077683cd7": {
+    "daguRowguid": "0554d85e-9973-4c75-80f7-66b09edc35a7",
+    "drugName": "Chlorpheniramine maleate 4 mg 4 mg",
+    "updatedAt": "2026-12-05T12:50:29.545Z"
+  },
+  "5395931a-6aca-4355-b499-75f6b59401fe": {
+    "daguRowguid": "b7bba141-2c85-41e8-853b-9f642d06e771",
+    "drugName": "Chlorpheniramine maleate 2 mg/5 ml 2 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:29.603Z"
+  },
+  "507ae6ec-f329-4683-b41e-dd11ad84ea4c": {
+    "daguRowguid": "49b1aa6b-72a8-4655-ae71-c67837506e1e",
+    "drugName": "Dexamethasone 0.5 mg 0.5 mg",
+    "updatedAt": "2026-12-05T12:50:29.673Z"
+  },
+  "bab493be-c1f1-4642-a239-a1d84a19b1a6": {
+    "daguRowguid": "ea383b1d-a86e-489a-90cf-6fe6b19a7b0e",
+    "drugName": "Dexamethasone 4 mg/ml 4 mg/ml",
+    "updatedAt": "2026-12-05T12:50:29.733Z"
+  },
+  "72423b6c-ae42-4324-95a8-318d0387d0b4": {
+    "daguRowguid": "a54736e1-7ce1-4e71-a739-ad49ff98b339",
+    "drugName": "Hydrocortisone 100 mg powder for injection 100 mg",
+    "updatedAt": "2026-12-05T12:50:29.789Z"
+  },
+  "33909372-fedf-4e0e-99d8-1c93f0e3e920": {
+    "daguRowguid": "4f665cf1-e8e8-4c33-89c3-ad195ab9185f",
+    "drugName": "Prednisolone 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:29.848Z"
+  },
+  "d270bfb9-4be6-4fa6-a1f3-2b9e2441cc82": {
+    "daguRowguid": "0f3bad35-139f-46ee-935c-5c0f862fff67",
+    "drugName": "Prednisolone 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:29.929Z"
+  },
+  "1d5c34d7-ac22-4918-898e-7937c85ef4af": {
+    "daguRowguid": "68c439e5-8b02-4268-a974-6cd8ab54c85b",
+    "drugName": "Carbamazepine 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:29.991Z"
+  },
+  "530f567e-427f-4542-a51c-472894e77453": {
+    "daguRowguid": "e2b20e4d-9c5f-4a46-8ea3-d9c87c066b11",
+    "drugName": "Carbamazepine 100 mg/5 ml 100 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:30.050Z"
+  },
+  "c2f09043-6675-4a29-bc12-85b1d003bba2": {
+    "daguRowguid": "3ca0813f-86bd-4686-81f5-84533b7ab4fb",
+    "drugName": "Diazepam 2 mg/5 ml 2 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:30.130Z"
+  },
+  "2f1cd12a-557b-4965-b758-453a9cd5dd2f": {
+    "daguRowguid": "e1d5c3d4-7635-4d7e-8f0b-3269d63be2f4",
+    "drugName": "Diazepam 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:30.209Z"
+  },
+  "cbbb56f2-41e4-4d9b-a044-0ce9208f54e4": {
+    "daguRowguid": "30ade83f-313c-4e9b-8a85-4af186fd9829",
+    "drugName": "Lorazepam 1 mg 1 mg",
+    "updatedAt": "2026-12-05T12:50:30.267Z"
+  },
+  "1df76a93-4aa0-4a7c-a977-f84ff2fe853d": {
+    "daguRowguid": "0f312df0-4cfd-4774-9666-a05f3da7a35d",
+    "drugName": "Phenytoin 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:30.321Z"
+  },
+  "cd0cd4fe-81b6-4e59-898f-abd6e767e7a7": {
+    "daguRowguid": "0c78ced3-2ea1-4913-beeb-b172fd5afc87",
+    "drugName": "Sodium valproate 200 mg/5ml 200 mg/5ml",
+    "updatedAt": "2026-12-05T12:50:30.375Z"
+  },
+  "985f32ee-3c97-4ebb-80f1-486bda1aa159": {
+    "daguRowguid": "d37a00af-7079-410d-91f4-25ccaa796ded",
+    "drugName": "Mebendazole 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:30.434Z"
+  },
+  "eab1348b-57d9-441a-96ab-74408c64277d": {
+    "daguRowguid": "bd801d9e-9914-49e1-9b72-435298aad7bb",
+    "drugName": "Mebendazole 100 mg/5 ml 100 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:30.497Z"
+  },
+  "e4474bf3-2a60-4666-80e3-62f194e932b5": {
+    "daguRowguid": "e1239202-65c9-41e9-b6e2-e2a3432d4680",
+    "drugName": "Praziquantel 600 mg 600 mg",
+    "updatedAt": "2026-12-05T12:50:30.556Z"
+  },
+  "160f92c8-2b26-4407-b120-d6851bfacf37": {
+    "daguRowguid": "8dd8a15a-e2c1-41c5-a9d0-288f17dbb175",
+    "drugName": "Amoxicillin 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:30.613Z"
+  },
+  "347bc9dc-2ded-44dd-b8e7-b6ce3968d3a1": {
+    "daguRowguid": "f2685d28-267c-4899-99b2-d7580546ba00",
+    "drugName": "Amoxicillin 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:30.675Z"
+  },
+  "11fced95-e9a0-459a-9f5f-2d58f7f9bb65": {
+    "daguRowguid": "4f119f61-938f-4e37-893a-450b9edca202",
+    "drugName": "Amoxicillin 250 mg/5 ml 250 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:30.734Z"
+  },
+  "e8866dd2-5f1e-4b5e-bdf9-53f74c3dfe5c": {
+    "daguRowguid": "cd1d6c7c-e723-4b33-988c-f46352e47fc9",
+    "drugName": "Amoxicillin 500 mg + Clavulanic acid 125 mg",
+    "updatedAt": "2026-12-05T12:50:30.797Z"
+  },
+  "88726d99-86e4-4349-b688-d3e492469e23": {
+    "daguRowguid": "05ea04bc-27fd-4c8b-af26-eb3ea4930439",
+    "drugName": "Amoxicillin 125 mg + Clavulanic acid 31.25mg /5 ml",
+    "updatedAt": "2026-12-05T12:50:30.850Z"
+  },
+  "a5630e19-1ecb-4853-bc20-81501db65a59": {
+    "daguRowguid": "ebda7ded-1882-4419-9c01-6350cc8f7f8d",
+    "drugName": "Amoxicillin 1g + Clavulanic acid 200 mg",
+    "updatedAt": "2026-12-05T12:50:30.909Z"
+  },
+  "a23736ee-c550-4ac4-97e0-79b86fc580da": {
+    "daguRowguid": "ac6f5a10-2fd3-46be-8e30-85f3a10527e6",
+    "drugName": "Amoxicillin 500mg + Clavulanic acid 100mg",
+    "updatedAt": "2026-12-05T12:50:30.967Z"
+  },
+  "a29d7032-2314-489e-8d73-db57f30123ae": {
+    "daguRowguid": "1e80310c-dac9-4bdd-9793-c60fa6c9fce9",
+    "drugName": "Ampicillin 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:31.028Z"
+  },
+  "50922b15-8f7d-4ca6-8a04-6c90a773e627": {
+    "daguRowguid": "ed6fe524-879e-4fe0-b60f-271f4440264d",
+    "drugName": "Cefadroxil 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:31.081Z"
+  },
+  "00932930-b758-40b4-b267-145b4d83fe4c": {
+    "daguRowguid": "344e4a71-f85e-4220-ba8e-ad3f4c97467b",
+    "drugName": "Cefadroxil 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:31.138Z"
+  },
+  "7cc17ffb-65a3-4259-8995-6461b52f34e2": {
+    "daguRowguid": "1d778d37-23c0-43e1-87a9-3e74f1868783",
+    "drugName": "Cefadroxil 125 mg/5 ml 125 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:31.181Z"
+  },
+  "4df70204-c7ad-4a6e-8ea0-c2730b4557e0": {
+    "daguRowguid": "7ee986b4-ec4d-441a-b0c0-ae59b9fe3b5b",
+    "drugName": "Cefixime 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:31.237Z"
+  },
+  "0b12f42a-682f-4898-b25c-92722cfd3bc3": {
+    "daguRowguid": "7cc5f5b0-140a-4d90-b386-234af28168c0",
+    "drugName": "Cefixime 400 mg 400 mg",
+    "updatedAt": "2026-12-05T12:50:31.287Z"
+  },
+  "7435fea1-5284-4391-a174-305f556de90c": {
+    "daguRowguid": "fd245099-e280-484a-a2ae-ac27579b173d",
+    "drugName": "Cefixime 100 mg/5 ml 100 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:31.329Z"
+  },
+  "58784e43-5a92-4364-9fd7-d36639ac910e": {
+    "daguRowguid": "fdcac0df-1cf0-4ef0-8641-4fdbd5fc6cfa",
+    "drugName": "Cefotaxime 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:31.382Z"
+  },
+  "73736189-e699-4b12-8036-e0968198932f": {
+    "daguRowguid": "b3a81b94-04fb-421b-b9fb-7b97c4df619b",
+    "drugName": "Ceftazidime 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:31.425Z"
+  },
+  "ed9522e7-2b08-4e86-8401-1de9d8727fbd": {
+    "daguRowguid": "87fa814f-224c-42b6-9b1a-6e929d274b49",
+    "drugName": "Ceftriaxone 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:31.476Z"
+  },
+  "63b98dde-e7c6-47d5-8edd-39fbf55e7321": {
+    "daguRowguid": "930a90d3-d609-4e61-aba2-7b7dff80000d",
+    "drugName": "Ceftriaxone 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:31.518Z"
+  },
+  "9d5bf06c-162d-4f97-84fd-c4db87bf5efc": {
+    "daguRowguid": "02021418-af9b-449b-996e-b35dd78e1955",
+    "drugName": "Cloxacillin 250 mg oral capsule 250 mg",
+    "updatedAt": "2026-12-05T12:50:31.562Z"
+  },
+  "8ad17755-0e7f-48d6-9630-bfe6b9e5d75b": {
+    "daguRowguid": "dcd27a83-65b3-46ff-a548-2c8ab5b3999f",
+    "drugName": "Cloxacillin 250 mg powder for injection 250 mg",
+    "updatedAt": "2026-12-05T12:50:31.629Z"
+  },
+  "a69fbd96-bf87-40e5-839b-9da491d04a1b": {
+    "daguRowguid": "5b9a63de-e8a3-4d49-b6a9-f87253eab97e",
+    "drugName": "Azithromycin 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:31.690Z"
+  },
+  "d0cc4ae3-f0fc-4875-831c-49d2b1da87c4": {
+    "daguRowguid": "5b14a966-1db6-4ec2-b504-2bda9035b66a",
+    "drugName": "Azithromycin 500 mg tablet 500 mg",
+    "updatedAt": "2026-12-05T12:50:31.746Z"
+  },
+  "e0dedd9c-27cb-41d6-b599-65e1c23dbe2f": {
+    "daguRowguid": "c68801bc-2ad5-4ea5-b007-1de879621fea",
+    "drugName": "Azithromycin 200 mg/5ml 200 mg/5ml",
+    "updatedAt": "2026-12-05T12:50:31.799Z"
+  },
+  "335181fb-e1a0-4a69-8f8c-482640055216": {
+    "daguRowguid": "4e0cd7ea-2b95-4698-a484-b54c57c8d6d2",
+    "drugName": "Ciprofloxacin 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:31.856Z"
+  },
+  "7a8050ab-f49c-42c2-8966-4a968948bb4a": {
+    "daguRowguid": "b4caafdb-98ed-47e0-8170-0ba6b7a17172",
+    "drugName": "Nitrofurantoin 25 mg/5 ml 25 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:31.909Z"
+  },
+  "bdeed4b7-502d-4441-893f-3f00ecfcae8a": {
+    "daguRowguid": "8b6744ec-4079-43f3-8a2d-be776d915458",
+    "drugName": "Clofazimine 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:31.963Z"
+  },
+  "fcdf3e2a-79f7-416a-a333-10a67c4def83": {
+    "daguRowguid": "128629d0-acc8-4f5c-98b0-7ea8f367be9f",
+    "drugName": "Clofazimine 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:32.021Z"
+  },
+  "1de1198d-d564-4303-ba09-e513dae11db3": {
+    "daguRowguid": "fac8ac04-b411-43b9-985d-e704127691ce",
+    "drugName": "Dapsone 25 mg 25 mg",
+    "updatedAt": "2026-12-05T12:50:32.086Z"
+  },
+  "a445d097-f167-4f41-b5ac-d8d48d721214": {
+    "daguRowguid": "0be4b7fc-ff20-4f75-ba63-1944b71061ed",
+    "drugName": "Dapsone 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:32.142Z"
+  },
+  "ec51f187-9682-40eb-b79a-e8c2075b3922": {
+    "daguRowguid": "b2cb52d7-22bd-41f8-a1ae-cd5637c57138",
+    "drugName": "Dapsone 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:32.200Z"
+  },
+  "7ff5f473-7120-4015-a922-ea52e6def16e": {
+    "daguRowguid": "8fd8ad51-3132-49fc-bde4-001bc138c550",
+    "drugName": "Rifampicin 300 mg 300 mg",
+    "updatedAt": "2026-12-05T12:50:32.257Z"
+  },
+  "d7384c84-f359-42df-84d1-54e887b84ab1": {
+    "daguRowguid": "fe230ddb-e5cf-424f-a00e-efe83667edf0",
+    "drugName": "Capreomycin 1 g 1 g",
+    "updatedAt": "2026-12-05T12:50:32.311Z"
+  },
+  "a72f9ab1-0248-41be-b38b-43f23facb377": {
+    "daguRowguid": "19facbfe-6165-4766-8502-ed902c3c3198",
+    "drugName": "Fluconazole 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:32.368Z"
+  },
+  "a15d41e7-3a9b-479e-a644-8bef1765f28d": {
+    "daguRowguid": "67b454dd-9b20-4623-962a-10ab498affec",
+    "drugName": "Fluconazole 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:32.424Z"
+  },
+  "6ecb723b-ca98-46f3-818e-c93ca417f84c": {
+    "daguRowguid": "126657c7-71d4-4eb2-ba0b-3602d0b45412",
+    "drugName": "Fluconazole 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:32.477Z"
+  },
+  "626d5a50-b392-421e-a97f-af6d97443f4c": {
+    "daguRowguid": "1eba60cd-36a7-43d0-a047-c81cafa40897",
+    "drugName": "Fluconazole 50 mg/5 ml 50 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:32.532Z"
+  },
+  "bab40269-aa01-4783-b174-e70064dc7a3e": {
+    "daguRowguid": "913621d1-f5a9-4339-ad0e-5b90d747c845",
+    "drugName": "Griseofulvin 125 mg 125 mg",
+    "updatedAt": "2026-12-05T12:50:32.591Z"
+  },
+  "3bdc94b7-0301-413f-8189-c7e5c4e596ed": {
+    "daguRowguid": "fe94593c-5304-49d2-b0f1-f328d35625ad",
+    "drugName": "Griseofulvin 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:32.645Z"
+  },
+  "54ec23f3-8fc8-4a8b-89f6-cbf2299a65e4": {
+    "daguRowguid": "5ee5bf00-6246-4af4-8a53-8c361902ea41",
+    "drugName": "Acyclovir 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:32.702Z"
+  },
+  "3b8b73f1-1050-4021-b53d-2eedc8cfb0c1": {
+    "daguRowguid": "0eb899ed-b39f-4d96-891d-afdea7b4bab6",
+    "drugName": "Acyclovir 400 mg 400 mg",
+    "updatedAt": "2026-12-05T12:50:32.759Z"
+  },
+  "b9e85f4e-db0b-49fd-aded-ad99f7a18ac9": {
+    "daguRowguid": "2083847f-34b2-42a9-9e82-5d663945b49c",
+    "drugName": "Acyclovir 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:32.811Z"
+  },
+  "4dbf0acf-5f09-475d-b342-9850bcdc971a": {
+    "daguRowguid": "3b2bef8f-dbe8-4871-8c97-d4d9d7a54e81",
+    "drugName": "Acyclovir 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:32.875Z"
+  },
+  "4f2c08c5-3927-4e00-8569-7cf29b2a8032": {
+    "daguRowguid": "e50b754a-f958-4cd7-9c7f-de57c24448c7",
+    "drugName": "Entecavir 1 mg 1 mg",
+    "updatedAt": "2026-12-05T12:50:32.938Z"
+  },
+  "32b88fa5-95ec-452b-8d96-639d780c9034": {
+    "daguRowguid": "d5aef225-f8eb-4503-8c7e-5b23605f4ce4",
+    "drugName": "Sofosbuvir 400 mg 400 mg",
+    "updatedAt": "2026-12-05T12:50:32.998Z"
+  },
+  "7470a1ef-06a9-4c2c-8e16-4d80a719d6eb": {
+    "daguRowguid": "49514de9-7cc3-4e65-b196-197237ff4b71",
+    "drugName": "Artesunate 200 mg",
+    "updatedAt": "2026-12-05T12:50:33.058Z"
+  },
+  "77d87f82-1dd3-4332-9ce9-30d5f558c3e5": {
+    "daguRowguid": "becc772b-5140-4c27-b53c-1910ab6b927c",
+    "drugName": "Propranolol 40 mg 40 mg",
+    "updatedAt": "2026-12-05T12:50:33.118Z"
+  },
+  "e5b4cac6-c099-4a3d-98b7-2ce11ecbdd47": {
+    "daguRowguid": "e6795b4a-f976-4af1-8a1d-54c371644c6d",
+    "drugName": "Propranolol 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:33.184Z"
+  },
+  "4fa14132-a463-468d-8fb5-79038461428e": {
+    "daguRowguid": "e68773f3-3525-4f57-84c7-74fddc753ced",
+    "drugName": "Epoetin alfa 2000 IU/ml 2000 IU/ml",
+    "updatedAt": "2026-12-05T12:50:33.242Z"
+  },
+  "1efacdb4-efde-4f96-9095-1168573ede29": {
+    "daguRowguid": "e2ec78c3-a56a-474a-a0cc-e51426f3d990",
+    "drugName": "Folic acid 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:33.307Z"
+  },
+  "a84ac251-8d20-44c6-9e6d-1d710f930c81": {
+    "daguRowguid": "03cd0cd0-22d4-4c4e-b43c-5bb4e1795188",
+    "drugName": "Hydroxyurea 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:33.365Z"
+  },
+  "319e7f86-b715-4e0e-b7e0-fa6958e2e8ad": {
+    "daguRowguid": "0e3cd249-174b-4486-a590-fa9dc080f42e",
+    "drugName": "Tranexamic acid 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:33.422Z"
+  },
+  "9cfd0b0b-e61e-45b6-8a42-d9b30440149b": {
+    "daguRowguid": "834db5df-363e-4ab5-ad36-04a21eebaa48",
+    "drugName": "Warfarin 2 mg 2 mg",
+    "updatedAt": "2026-12-05T12:50:33.471Z"
+  },
+  "8a5d5a3e-4336-4cdb-8fe9-33e723300ce0": {
+    "daguRowguid": "67df59f2-0f33-47aa-8875-88021049b31e",
+    "drugName": "Warfarin 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:33.527Z"
+  },
+  "f1f5a044-e746-4ebc-ad18-6572c996b280": {
+    "daguRowguid": "f8119fbc-5cc0-4c49-95e8-c3e4f375287d",
+    "drugName": "Clopidogrel 75 mg 75 mg",
+    "updatedAt": "2026-12-05T12:50:33.578Z"
+  },
+  "0c63b40a-ea86-4342-ad62-3d4fdddf2761": {
+    "daguRowguid": "6e81ca2b-4f1f-43af-a9c5-92c44b5b296f",
+    "drugName": "Diltiazem 60 mg 60 mg",
+    "updatedAt": "2026-12-05T12:50:33.621Z"
+  },
+  "3f796c01-7337-4128-9a88-ea16f8082796": {
+    "daguRowguid": "5087297c-c8ca-4885-8767-1b9342c65f0e",
+    "drugName": "Diltiazem 90 mg 90 mg",
+    "updatedAt": "2026-12-05T12:50:33.675Z"
+  },
+  "aa622ef0-2aee-4e65-bba1-2e6bad8eed1c": {
+    "daguRowguid": "d38ee401-fe24-42b4-8110-7a8d8f25c553",
+    "drugName": "Isosorbide mononitrate 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:33.718Z"
+  },
+  "29a45d74-7cc1-46f1-aab7-23e3d223b32a": {
+    "daguRowguid": "43de8f6a-0451-4320-bf50-68e44d20e574",
+    "drugName": "Isosorbide mononitrate 20 mg 20 mg",
+    "updatedAt": "2026-12-05T12:50:33.770Z"
+  },
+  "5b4d870a-1438-440d-b257-ee577f437bc7": {
+    "daguRowguid": "9903e178-45f5-4fe0-b671-e76a1a5465f6",
+    "drugName": "Isosorbide mononitrate 60 mg 60 mg",
+    "updatedAt": "2026-12-05T12:50:33.813Z"
+  },
+  "e6182628-250d-4567-a6bd-39f174dd81d3": {
+    "daguRowguid": "6ae211ee-0cf8-47ac-a671-4d8c7ccf942c",
+    "drugName": "Isosorbide dinitrate 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:33.856Z"
+  },
+  "241c13e5-f390-4e50-a1dd-ae531880455f": {
+    "daguRowguid": "c588417e-6ace-4b28-9851-b8d3105e5dbe",
+    "drugName": "Metoprolol 25 mg tablet 25 mg",
+    "updatedAt": "2026-12-05T12:50:33.905Z"
+  },
+  "038e589b-23c3-4a21-a270-8fbb86d5dd73": {
+    "daguRowguid": "c5481e08-ead5-4902-ad64-9fef16a550be",
+    "drugName": "Metoprolol 50 mg tablet 50 mg",
+    "updatedAt": "2026-12-05T12:50:33.949Z"
+  },
+  "d8f82393-3b72-41eb-904a-8f927b4450e7": {
+    "daguRowguid": "b5483b70-f0b6-4e47-9b40-7909c2d06b7b",
+    "drugName": "Amiodarone 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:34.001Z"
+  },
+  "35e4283a-f8a6-4e77-b682-69fd44764a65": {
+    "daguRowguid": "fe55b0b8-30e6-4576-a5bc-01380adef28a",
+    "drugName": "Amiodarone 200 mg 200 mg",
+    "updatedAt": "2026-12-05T12:50:34.047Z"
+  },
+  "1ab07e4f-084d-4847-966c-8a63ecd12cbe": {
+    "daguRowguid": "10d47859-ba0e-4540-97d3-1c600229b7ef",
+    "drugName": "Verapamil 40 mg 40 mg",
+    "updatedAt": "2026-12-05T12:50:34.108Z"
+  },
+  "23f586a9-b008-4ada-a969-cfb052be6613": {
+    "daguRowguid": "03e15a66-1b9f-4692-abce-c1dcd8c33576",
+    "drugName": "Verapamil 80 mg 80 mg",
+    "updatedAt": "2026-12-05T12:50:34.158Z"
+  },
+  "4c5ac31c-805e-4249-811a-8a246a9e5e8d": {
+    "daguRowguid": "548d8d12-c924-480f-a273-28a13c932479",
+    "drugName": "Amlodipine 2.5 mg 2.5 mg",
+    "updatedAt": "2026-12-05T12:50:34.198Z"
+  },
+  "5d49c677-a735-477e-9bc6-54be323e4f2c": {
+    "daguRowguid": "3b30a543-d717-47e6-aaf1-ac72eac6bac9",
+    "drugName": "Amlodipine 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:34.245Z"
+  },
+  "7a850232-0034-4654-8dcd-8c218054b052": {
+    "daguRowguid": "88054c4c-1e75-46f6-95fc-7f22154adbdf",
+    "drugName": "Atenolol 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:34.285Z"
+  },
+  "a5737a12-235a-4d6b-8eed-3087dcfda713": {
+    "daguRowguid": "0a2424fe-36d5-4288-bcf1-1c5b20d55ac2",
+    "drugName": "Atenolol 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:34.336Z"
+  },
+  "3a24425b-6ece-407b-a999-ca591ad77617": {
+    "daguRowguid": "48247f48-061d-4e74-88dc-9580762e2b49",
+    "drugName": "Hydrochlorothiazide 25 mg 25 mg",
+    "updatedAt": "2026-12-05T12:50:34.385Z"
+  },
+  "6edee640-d473-4b29-8cfd-47b6f676a21b": {
+    "daguRowguid": "a0cc558d-3cba-483a-99aa-90765fb86f63",
+    "drugName": "Methyldopa 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:34.441Z"
+  },
+  "fd3448ee-3d10-4aec-8103-720a59705415": {
+    "daguRowguid": "d26aa997-6214-40f3-8588-6c5d56c414cc",
+    "drugName": "Methyldopa 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:34.505Z"
+  },
+  "7b6c6f32-c696-4c4b-adf8-a268270b67c4": {
+    "daguRowguid": "d81cb6aa-503e-47f8-9c6c-c4cf6fff0894",
+    "drugName": "Digoxin 0.25 mg 0.25 mg",
+    "updatedAt": "2026-12-05T12:50:34.547Z"
+  },
+  "8d6fcf4d-0ecb-408e-a10c-25c03a24ebfd": {
+    "daguRowguid": "2b1030bd-184f-429e-b140-061bfd004bf8",
+    "drugName": "Digoxin 0.05 mg/ml 0.05 mg/ml",
+    "updatedAt": "2026-12-05T12:50:34.600Z"
+  },
+  "1c485acb-7884-4bc2-a5d7-23b7fc74c94e": {
+    "daguRowguid": "01cbd6db-4377-4bc0-80b0-e4f02ce91720",
+    "drugName": "Acetylsalicylic acid 75 mg 75 mg",
+    "updatedAt": "2026-12-05T12:50:34.641Z"
+  },
+  "686ff6a4-0b78-43a7-9116-4ca6e2c3c1aa": {
+    "daguRowguid": "851f79ae-b0da-47d3-96b9-28d5b204d514",
+    "drugName": "Acetylsalicylic acid 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:34.687Z"
+  },
+  "00deea7d-4021-44d0-8d4e-4e96aa03608b": {
+    "daguRowguid": "983fa974-9e45-4854-b64c-4ad4b9ef5709",
+    "drugName": "Atorvastatin 40 mg 40 mg",
+    "updatedAt": "2026-12-05T12:50:34.727Z"
+  },
+  "084c24d9-ad7c-476b-8799-2de27f09f55c": {
+    "daguRowguid": "f19d4026-1bce-4e3b-b012-a9a9390de2fb",
+    "drugName": "Benzoyl peroxide 2.50% 2.50%",
+    "updatedAt": "2026-12-05T12:50:34.776Z"
+  },
+  "90cc1990-887c-431b-a0f9-15fdc15e136c": {
+    "daguRowguid": "b06ca9cb-773b-4eac-a3bd-6a058e793c32",
+    "drugName": "Furosemide 10 mg/ml 10 mg/ml",
+    "updatedAt": "2026-12-05T12:50:34.816Z"
+  },
+  "a47b7a5a-7d63-4d8c-a794-fd50367c6d64": {
+    "daguRowguid": "03586353-c9d1-423e-8340-acc88feea608",
+    "drugName": "Hydrochlorothiazide 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:34.863Z"
+  },
+  "bc05b168-40ad-43c5-8291-0147ca8e7b33": {
+    "daguRowguid": "1de0ed6b-9524-42dc-9e8d-2dc6627698b8",
+    "drugName": "Mannitol 20% 20%",
+    "updatedAt": "2026-12-05T12:50:34.903Z"
+  },
+  "85f569af-61eb-4561-9d3e-a1ff56df7950": {
+    "daguRowguid": "0e09edd4-a194-461c-a010-aa44bd1c50db",
+    "drugName": "Spironolactone 25 mg 25 mg",
+    "updatedAt": "2026-12-05T12:50:34.953Z"
+  },
+  "ae812a83-3675-4837-949b-54876c02ba4e": {
+    "daguRowguid": "92e04d1e-dede-4569-b623-a95303f580ef",
+    "drugName": "Spironolactone 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:34.994Z"
+  },
+  "f7975ff4-1786-4240-98b6-122c6b1d7c56": {
+    "daguRowguid": "100fe65e-a675-4290-b070-71d982532f2d",
+    "drugName": "Clotrimazole 1% drops 1%",
+    "updatedAt": "2026-12-05T12:50:35.044Z"
+  },
+  "3bfc0a0a-9de2-4b3f-a344-02edaf5cea05": {
+    "daguRowguid": "5301c5d0-2c20-4dac-91f4-a75e4366a177",
+    "drugName": "Ranitidine 150 mg 150 mg",
+    "updatedAt": "2026-12-05T12:50:35.084Z"
+  },
+  "bda7b069-551e-4056-8174-4f7fd782c5dd": {
+    "daguRowguid": "07b06f00-21cd-4ea5-aaed-6e611415372d",
+    "drugName": "Hyoscine butylbromide 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:35.129Z"
+  },
+  "85c0cb93-423f-4a2d-938f-3b84390becfd": {
+    "daguRowguid": "d665e354-f7f0-4e8e-b274-7bd510bd9778",
+    "drugName": "Hyoscine butylbromide 20 mg/ml 20 mg/ml",
+    "updatedAt": "2026-12-05T12:50:35.178Z"
+  },
+  "9bd253c7-0f04-4bef-a336-b84aaf125dce": {
+    "daguRowguid": "49e297b4-6f01-4b71-8ffb-bc014bb806f4",
+    "drugName": "Bisacodyl 5 mg tablet 5 mg",
+    "updatedAt": "2026-12-05T12:50:35.221Z"
+  },
+  "ee7fb75f-c246-44b1-8dda-9aa48355500d": {
+    "daguRowguid": "5df78254-7203-4184-ae13-fbc75bcf345e",
+    "drugName": "Lactulose 10 g/15 ml 10 g/15 ml",
+    "updatedAt": "2026-12-05T12:50:35.272Z"
+  },
+  "3917b185-6f5f-4c0f-afe2-df44b925fb35": {
+    "daguRowguid": "a87907ad-83f5-4969-80b5-d9466aa2bf3f",
+    "drugName": "Zinc sulphate 20 mg 20 mg",
+    "updatedAt": "2026-12-05T12:50:35.313Z"
+  },
+  "8aaaacde-8ad0-4581-bc1b-aee4bbb40ee8": {
+    "daguRowguid": "057b80f0-49a1-4527-b08f-720f46d114b3",
+    "drugName": "Levonorgestrel 0.75 mg 0.75 mg",
+    "updatedAt": "2026-12-05T12:50:35.359Z"
+  },
+  "3abcf60b-2401-4a3c-9a79-0f1061612752": {
+    "daguRowguid": "c2273e55-e980-4bb7-83bb-9fd771542bbc",
+    "drugName": "Metformin 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:35.399Z"
+  },
+  "523afd1f-e69a-4b2e-90b8-ae733a73666c": {
+    "daguRowguid": "156555e3-45b7-421a-858d-8be3198c7ddf",
+    "drugName": "Metformin 750 mg 750 mg",
+    "updatedAt": "2026-12-05T12:50:35.447Z"
+  },
+  "8d22eea2-5032-48d8-b66e-5d19e882225b": {
+    "daguRowguid": "5a233043-be07-4362-be5f-acc9a7981d5f",
+    "drugName": "Norethindrone 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:35.487Z"
+  },
+  "9e24573e-2c0f-407c-a870-2abac4da8d88": {
+    "daguRowguid": "257915ea-653c-440c-8e7f-426a54fceb26",
+    "drugName": "Carbimazole 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:35.535Z"
+  },
+  "950b18e0-5683-4d51-a9e6-b65166ae2334": {
+    "daguRowguid": "ace6bc04-2bba-4058-b5c7-21b66a366a37",
+    "drugName": "Acyclovir 3% 3%",
+    "updatedAt": "2026-12-05T12:50:35.573Z"
+  },
+  "066ec4e9-4927-4d42-8b7b-d46710dcd235": {
+    "daguRowguid": "e84f1938-aca7-4217-a99d-dbe879772273",
+    "drugName": "Ciprofloxacin 0.30% drops 0.30%",
+    "updatedAt": "2026-12-05T12:50:35.620Z"
+  },
+  "33a68d87-ef19-4281-b0bc-615e3a341d91": {
+    "daguRowguid": "2bb13684-dadd-4acf-9fe1-e671db334134",
+    "drugName": "Erythromycin 0.50% 0.50%",
+    "updatedAt": "2026-12-05T12:50:35.658Z"
+  },
+  "2f60b364-b772-4c5d-8ad4-f0e2f0cdf76e": {
+    "daguRowguid": "de4eed03-96dd-451b-a766-dd47bf98cda8",
+    "drugName": "Prednisolone 1% 1%",
+    "updatedAt": "2026-12-05T12:50:35.701Z"
+  },
+  "0d23b39b-cfc2-4a70-9b4b-f1ad5112dd3e": {
+    "daguRowguid": "4419d16e-3f7d-4da7-acd2-953ae0f80d79",
+    "drugName": "Acetazolamide 250 mg 250 mg",
+    "updatedAt": "2026-12-05T12:50:35.739Z"
+  },
+  "83213149-ea62-4436-aa3c-1273f36220aa": {
+    "daguRowguid": "5a73e92e-7bf5-4429-882e-486277894493",
+    "drugName": "Pilocarpine 2% 2%",
+    "updatedAt": "2026-12-05T12:50:35.786Z"
+  },
+  "32b56b8c-eb1f-4ed0-92dc-f11977a8deff": {
+    "daguRowguid": "11a9fabc-00df-4a1b-a2ff-36bd289999f9",
+    "drugName": "Pilocarpine 4% 4%",
+    "updatedAt": "2026-12-05T12:50:35.825Z"
+  },
+  "f6597910-380c-4074-b26b-0866b86c2842": {
+    "daguRowguid": "717a985a-c013-46e0-b233-68f55aebab5e",
+    "drugName": "Phenylephrine 5% 5%",
+    "updatedAt": "2026-12-05T12:50:35.869Z"
+  },
+  "6f2974cb-d876-468f-acfa-e6ae8642b499": {
+    "daguRowguid": "1371b729-783b-4524-b959-ee30f5cb4e23",
+    "drugName": "Misoprostol 200 mcg 200 mcg",
+    "updatedAt": "2026-12-05T12:50:35.908Z"
+  },
+  "af4d5253-42b9-47ab-86c1-9059e30812c5": {
+    "daguRowguid": "2117dacf-dc76-437f-b5f7-6c66559f9958",
+    "drugName": "Nifedipine 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:35.952Z"
+  },
+  "b7271e21-38ef-4273-86cd-2d53942d58c7": {
+    "daguRowguid": "928cef63-caa7-46ae-8e40-26b927afc2b8",
+    "drugName": "Risperidone 2 mg 2 mg",
+    "updatedAt": "2026-12-05T12:50:35.990Z"
+  },
+  "59f4e746-b3f0-44fb-af3c-12be6b56c853": {
+    "daguRowguid": "b5898672-10f7-40df-b514-38bb377bac22",
+    "drugName": "Risperidone 4 mg 4 mg",
+    "updatedAt": "2026-12-05T12:50:36.047Z"
+  },
+  "5a700d78-c9d9-4405-9b84-49ca1368ba68": {
+    "daguRowguid": "2dba0b60-ace0-421b-a8d9-9a226f7e9ac7",
+    "drugName": "Risperidone 1 mg 1 mg",
+    "updatedAt": "2026-12-05T12:50:36.086Z"
+  },
+  "c5f3888c-eaf0-4916-9bcc-83f54ded91b0": {
+    "daguRowguid": "48f38191-8add-4e45-90cc-8ab138184396",
+    "drugName": "Amitriptyline 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:36.134Z"
+  },
+  "4efe294c-8a24-4ad4-b7a1-42b0ca9f60b2": {
+    "daguRowguid": "ed53364e-e695-4e00-bc46-eeabb01d806d",
+    "drugName": "Amitriptyline 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:36.172Z"
+  },
+  "8c1eb265-6a92-4372-876c-9fa8300dc57d": {
+    "daguRowguid": "756f43a6-4fcf-4f43-b0c3-6d73446d2b00",
+    "drugName": "Escitalopram 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:36.213Z"
+  },
+  "e3bbd2c4-54ef-4b56-b594-c3a603f190aa": {
+    "daguRowguid": "2af62735-33f9-4948-8ab7-d2d2c4ed5631",
+    "drugName": "Escitalopram 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:36.250Z"
+  },
+  "48e1b3d5-5141-4dde-8095-22a3fd2e296a": {
+    "daguRowguid": "5c6de97f-6a09-4e8c-823d-715f80c8930f",
+    "drugName": "Escitalopram 20 mg 20 mg",
+    "updatedAt": "2026-12-05T12:50:36.302Z"
+  },
+  "113f3419-40a4-43e0-a06b-aa0de65033f2": {
+    "daguRowguid": "f8bc3de6-a540-4903-b553-db57b94a6da0",
+    "drugName": "Clonazepam 0.5 mg 0.5 mg",
+    "updatedAt": "2026-12-05T12:50:36.340Z"
+  },
+  "ee1cf8b1-efb2-4605-a049-6981b9eb3d46": {
+    "daguRowguid": "2c2ee3d9-7aad-4f55-8aa3-cdf281d37ee1",
+    "drugName": "Clonazepam 1 mg 1 mg",
+    "updatedAt": "2026-12-05T12:50:36.392Z"
+  },
+  "85dfe87b-9e09-47e6-b19e-1a83d6d94c16": {
+    "daguRowguid": "18926ec0-bee3-44fe-a016-70bc21c685b2",
+    "drugName": "Clomipramine 10 mg 10 mg",
+    "updatedAt": "2026-12-05T12:50:36.438Z"
+  },
+  "c775912a-88a3-4a7a-9081-9d0c674b5a14": {
+    "daguRowguid": "bdd73303-016b-4a3c-b9c0-ed4953c22232",
+    "drugName": "Clomipramine 25 mg 25 mg",
+    "updatedAt": "2026-12-05T12:50:36.491Z"
+  },
+  "be521ad1-fc6b-4cc6-8c5a-e97698bf7d55": {
+    "daguRowguid": "3a9116dc-309b-42b5-bb8e-c1a97178f820",
+    "drugName": "Fluoxetine 20 mg 20 mg",
+    "updatedAt": "2026-12-05T12:50:36.534Z"
+  },
+  "08f6701c-dea7-4874-b6e4-c07dd2ae81fc": {
+    "daguRowguid": "a54736e1-7ce1-4e71-a739-ad49ff98b339",
+    "drugName": "Hydrocortisone 100 mg injection 100 mg",
+    "updatedAt": "2026-12-05T12:50:36.577Z"
+  },
+  "c4210edf-98af-431b-ac26-efcfdb423c91": {
+    "daguRowguid": "36721b44-3dc5-4436-8609-a15d3cb1d757",
+    "drugName": "Salbutamol 2 mg 2 mg",
+    "updatedAt": "2026-12-05T12:50:36.636Z"
+  },
+  "dc4968f7-c79a-4583-92bc-98621cf28629": {
+    "daguRowguid": "dd7145a4-ac5a-4ece-bc35-7fd1b8aa528a",
+    "drugName": "Salbutamol 4 mg 4 mg",
+    "updatedAt": "2026-12-05T12:50:36.680Z"
+  },
+  "e579a24d-41b6-4e93-a62f-a2c3a0532475": {
+    "daguRowguid": "5d6d9573-6284-4672-8e5f-2a1bf620a6a7",
+    "drugName": "Salbutamol 2 mg/5 ml 2 mg/5 ml",
+    "updatedAt": "2026-12-05T12:50:36.733Z"
+  },
+  "5869b9a5-3f2e-4e8d-9d8e-460c54057726": {
+    "daguRowguid": "73a46bfb-e821-4c65-9334-93e38191acd6",
+    "drugName": "Calcium carbonate 500 mg 500 mg",
+    "updatedAt": "2026-12-05T12:50:36.775Z"
+  },
+  "ba5fd159-adaf-41e8-ab6a-7d15f600ba1d": {
+    "daguRowguid": "0a1f5b38-78ad-447e-8a2a-3efcb4222193",
+    "drugName": "Vitamin A 50000 IU 50000 IU",
+    "updatedAt": "2026-12-05T12:50:36.830Z"
+  },
+  "0d1d0d36-c202-4272-a247-377ebdc4ad98": {
+    "daguRowguid": "85def005-4fa9-4bd9-afab-8f757ddbc7ac",
+    "drugName": "Clozapine 100 mg 100 mg",
+    "updatedAt": "2026-12-05T12:50:36.872Z"
+  },
+  "e06b8ed6-a747-4cc6-a276-3537a122719b": {
+    "daguRowguid": "c048b339-e0ba-4e3a-a2d0-06954c1cdc58",
+    "drugName": "Topiramate 50 mg 50 mg",
+    "updatedAt": "2026-12-05T12:50:36.928Z"
+  },
+  "df995144-ae5a-43a6-8dc8-99dca8699454": {
+    "daguRowguid": "2419d7c2-e158-484d-b40b-624526f84cdc",
+    "drugName": "Donepezil 5 mg 5 mg",
+    "updatedAt": "2026-12-05T12:50:36.972Z"
+  },
+  "f62d4935-04c3-4efb-9860-c2d1c4548ad3": {
+    "daguRowguid": "ebc8b388-c7ad-413d-8686-290d629d0682",
+    "drugName": "Ketamine 10 mg/ml",
+    "updatedAt": "2026-12-05T12:53:41.268Z"
+  },
+  "64cd6551-eae9-4e4e-b7a9-0e6f2dbdce7e": {
+    "daguRowguid": "b378a278-24a9-4835-aff5-6cf3cea3bee6",
+    "drugName": "Nitrous oxide",
+    "updatedAt": "2026-12-05T12:53:42.133Z"
+  },
+  "63ee95ed-6502-419e-924c-6360986f8bdb": {
+    "daguRowguid": "8e9c9b7c-fc52-4051-8839-b5665e9f0183",
+    "drugName": "Propofol 10 mg/ml",
+    "updatedAt": "2026-12-05T12:53:43.020Z"
+  },
+  "3e7635aa-7f0c-4e75-874c-cee155428982": {
+    "daguRowguid": "eb67604f-48e1-40aa-92ad-6aba2ce644b2",
+    "drugName": "Sevoflurane",
+    "updatedAt": "2026-12-05T12:53:43.780Z"
+  },
+  "b96be2c3-5152-4933-8e18-77d547f3a7a6": {
+    "daguRowguid": "bac38dde-212f-4979-9281-30802fd0e50f",
+    "drugName": "Bupivacaine 0.5%",
+    "updatedAt": "2026-12-05T12:53:44.551Z"
+  },
+  "9955bdfa-2d4d-4c08-8ef7-aefc70c1036b": {
+    "daguRowguid": "f551352a-af5d-415d-9faa-7a7a2ef11fee",
+    "drugName": "Morphine 10 mg/ml",
+    "updatedAt": "2026-12-05T12:53:45.650Z"
+  },
+  "20294aae-0884-412d-99d2-90588c828177": {
+    "daguRowguid": "139a2255-09a1-4dd2-80c7-fc9a0eb0be8d",
+    "drugName": "Hydroxychloroquine 200 mg",
+    "updatedAt": "2026-12-05T12:55:46.677Z"
+  },
+  "08a402a1-3b9f-4a9b-9dc2-b7f5d1fc5673": {
+    "daguRowguid": "261d2cc5-1419-481e-b17e-7eea768abd48",
+    "drugName": "Fentanyl 50 mcg/ml",
+    "updatedAt": "2026-12-05T12:55:47.489Z"
+  },
+  "26c669d9-c872-4b2e-aa33-014980e2b036": {
+    "daguRowguid": "d21d85ee-4c10-49b4-8c59-5e0b30b5e526",
+    "drugName": "Atropine 1 mg/ml",
+    "updatedAt": "2026-12-05T12:55:48.197Z"
+  },
+  "e5e46d92-f99e-4a32-9f7f-d14e34df8b5d": {
+    "daguRowguid": "657ab055-0a53-4255-97f6-f24831427222",
+    "drugName": "Ketamine 50 mg/ml 50 mg/ml",
+    "updatedAt": "2026-12-05T15:58:36.672Z"
+  },
+  "77672e19-79aa-485a-ab27-3be79fc221ed": {
+    "daguRowguid": "cec907ee-fda6-4786-b6fd-deb0387a38f0",
+    "drugName": "Lidocaine 1% 1%",
+    "updatedAt": "2026-12-05T15:58:36.725Z"
+  },
+  "7dc6972f-8370-412d-9657-02a226c2ab22": {
+    "daguRowguid": "35911190-c26c-4d5e-9428-9af949edbff7",
+    "drugName": "Lidocaine 2% 2%",
+    "updatedAt": "2026-12-05T15:58:36.774Z"
+  },
+  "091c75de-02f4-4beb-9eb0-d579ebceba87": {
+    "daguRowguid": "170dc6a9-97d3-44a2-952e-2de54ddc52ce",
+    "drugName": "Lidocaine 5% with 7.5% Glucose 5% with 7.5% Glucose",
+    "updatedAt": "2026-12-05T15:58:36.858Z"
+  },
+  "66fd447d-0019-4976-98a6-a4550523cf40": {
+    "daguRowguid": "746136e8-b223-47bd-927a-93e6b195cd37",
+    "drugName": "Lignocaine 2% +Adrenaline 1:200000 (5mcg/ml)",
+    "updatedAt": "2026-12-05T15:58:36.909Z"
+  },
+  "c1c4ef59-76a4-4a1c-84c0-2c87372b2f04": {
+    "daguRowguid": "32e586b5-174a-4690-970e-9e40599ff2ba",
+    "drugName": "Diclofenac 25 mg/ml 25 mg/ml",
+    "updatedAt": "2026-12-05T15:58:36.967Z"
+  },
+  "d11e7921-aafe-468a-b828-7bc5561f9180": {
+    "daguRowguid": "09ef94fe-269a-449c-a4bb-6dd03a441bab",
+    "drugName": "Morphine 10 mg 10 mg",
+    "updatedAt": "2026-12-05T15:58:37.026Z"
+  },
+  "9362396a-d9b3-47af-ad50-72addf0cbbb4": {
+    "daguRowguid": "b093d92f-48d4-477a-8d47-aa498a743fe5",
+    "drugName": "Tramadol 50 mg/ml 50 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.127Z"
+  },
+  "0bf93d07-6526-4b65-9fda-7d549930a8ba": {
+    "daguRowguid": "7f45af69-1e67-45f9-bd60-c4a9e8cc170b",
+    "drugName": "Methotrexate 25 mg/ ml 25 mg/ ml",
+    "updatedAt": "2026-12-05T15:58:37.190Z"
+  },
+  "479baccd-beb7-492d-84ab-8326ab434ca4": {
+    "daguRowguid": "8c690c34-0324-4a81-914e-4668f539d152",
+    "drugName": "Epinephrine 1 mg/ml 1 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.251Z"
+  },
+  "ebc4db1f-4a50-41a6-b657-d946461ffe89": {
+    "daguRowguid": "c9316f13-ff68-453a-ad4e-8fa47e1f97e8",
+    "drugName": "Cetirizine 5 mg/5 ml 5 mg/5 ml",
+    "updatedAt": "2026-12-05T15:58:37.314Z"
+  },
+  "b1bb4704-dff8-4b57-afad-45f92995911b": {
+    "daguRowguid": "81c4572f-2520-4222-8f90-e9c191bbf6b4",
+    "drugName": "Calcium gluconate 100 mg/ml 100 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.380Z"
+  },
+  "99ad49a0-2898-4a65-aba5-576b12fd9a84": {
+    "daguRowguid": "9d913022-e7a4-408b-b6f6-0e12b8b098b9",
+    "drugName": "Naloxone 0.4 mg/ml 0.4 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.454Z"
+  },
+  "4846f680-31f0-4f14-99df-447bd6c376f3": {
+    "daguRowguid": "9a931775-7834-4583-868e-312ae8280bcb",
+    "drugName": "Neostigmine 0.5 mg/ml 0.5 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.514Z"
+  },
+  "3822e486-41d3-4b3b-a0cb-36ef4fcb7cf5": {
+    "daguRowguid": "14f66fd5-6135-45d1-a155-12e23d314d86",
+    "drugName": "Sodium nitrite 30 mg/ml 30 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.613Z"
+  },
+  "ce773581-3384-40b7-a538-4201f4a942e5": {
+    "daguRowguid": "cb857cde-7ecf-4f6b-ad3d-0bfd01674654",
+    "drugName": "Carbamazepine 100 mg 100 mg",
+    "updatedAt": "2026-12-05T15:58:37.673Z"
+  },
+  "ccfa14b8-2dbf-4bed-b39d-7d72f130d148": {
+    "daguRowguid": "7191326b-7bad-4c5c-ba91-00c6c7d46f44",
+    "drugName": "Diazepam 5 mg/ml 5 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.741Z"
+  },
+  "a5e66df6-d1e1-4ba6-9a22-d1bc09e99cd5": {
+    "daguRowguid": "c8016db8-3851-4b4b-9832-868eea7cd875",
+    "drugName": "Lorazepam 2 mg/ml 2 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.803Z"
+  },
+  "d14ef315-01c5-40ae-b8cd-1d737ab88502": {
+    "daguRowguid": "2bd30295-7ab9-482a-9965-378a02b41648",
+    "drugName": "Magnesium sulfate 500 mg/ml 500 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.863Z"
+  },
+  "10a3d238-2dc4-4342-a9bd-af0048cbfce2": {
+    "daguRowguid": "64306f7f-cacb-4d4c-980d-4a9a2d727d9b",
+    "drugName": "Phenytoin 50 mg/ml 50 mg/ml",
+    "updatedAt": "2026-12-05T15:58:37.916Z"
+  },
+  "07febffe-ea67-483f-833f-d00ac04905cc": {
+    "daguRowguid": "802cef9c-3d67-4cb2-aebc-434017bcf083",
+    "drugName": "Albendazole 200 mg/5 ml 200 mg/5 ml",
+    "updatedAt": "2026-12-05T15:58:37.984Z"
+  },
+  "d266d1f7-83cc-426f-a5ac-208c7cf82b36": {
+    "daguRowguid": "d8f9f90c-487f-40f3-a24e-6b40853f8b35",
+    "drugName": "Diethylcarbamazine 50 mg 50 mg",
+    "updatedAt": "2026-12-05T15:58:38.037Z"
+  },
+  "f67e3942-1f8b-47b4-8829-6f31a301fb81": {
+    "daguRowguid": "6012eed4-aed1-4c3b-a369-5c70d5859ae5",
+    "drugName": "Penicillin G, benzathine 6 lac units 6 lac units",
+    "updatedAt": "2026-12-05T15:58:38.111Z"
+  },
+  "c7b6481d-754b-41fa-bf63-e1ba326b67d8": {
+    "daguRowguid": "751818ec-22e3-491b-8241-740d3938e00f",
+    "drugName": "Penicillin G, benzathine 12 lac units 12 lac units",
+    "updatedAt": "2026-12-05T15:58:38.211Z"
+  },
+  "07a3fcf0-9dfc-48d9-b8b2-2b7dba353559": {
+    "daguRowguid": "c3ed4649-b4b8-4c1a-9c4d-c5b7701c1a51",
+    "drugName": "Penicillin G 10 lac units 10 lac units",
+    "updatedAt": "2026-12-05T15:58:38.275Z"
+  },
+  "063e64c7-a29b-4a7f-badf-a7f1b96c0cac": {
+    "daguRowguid": "dbd05565-31d9-439c-a3b0-92a89c4a1084",
+    "drugName": "Cefazolin 1 g 1 g",
+    "updatedAt": "2026-12-05T15:58:38.336Z"
+  },
+  "0f1f86e3-2c16-40cf-b8b1-098a14b6d55f": {
+    "daguRowguid": "e92e52d1-7865-430d-9bde-c7d71c176116",
+    "drugName": "Cefotaxime 500 mg 500 mg",
+    "updatedAt": "2026-12-05T15:58:38.423Z"
+  },
+  "e2b57bf1-2755-4355-85ae-b86f1d6d938e": {
+    "daguRowguid": "6787dadb-c3ae-4394-be38-fff510d6d058",
+    "drugName": "Ceftriaxone 250 mg 250 mg",
+    "updatedAt": "2026-12-05T15:58:38.504Z"
+  },
+  "71b400b6-ff68-442d-98c8-fab4530f61e3": {
+    "daguRowguid": "7f556295-e3b7-4149-b85c-807fa82dd21e",
+    "drugName": "Cloxacillin 125 mg/5 ml 125 mg/5 ml",
+    "updatedAt": "2026-12-05T15:58:38.566Z"
+  },
+  "deca37f0-a1ea-4874-8fb5-1867bd8c442a": {
+    "daguRowguid": "9855abb2-701d-4106-b313-0a458ae0d879",
+    "drugName": "Ciprofloxacin 200 mg/100 ml 200 mg/100 ml",
+    "updatedAt": "2026-12-05T15:58:38.635Z"
+  },
+  "375c73bd-f8d0-4a0d-8585-2814dc930f68": {
+    "daguRowguid": "724cb7f1-2d81-4339-b16b-bc6eff41b27c",
+    "drugName": "Co-trimoxazole [Sulphamethoxazole 400 mg + Trimethoprim 80 mg]",
+    "updatedAt": "2026-12-05T15:58:38.680Z"
+  },
+  "2e4cb5e7-a843-460b-890f-053233882739": {
+    "daguRowguid": "20c66d34-5a48-482b-b132-5ba37c7a65e8",
+    "drugName": "Co-trimoxazole [Sulphamethoxazole 800 mg + Trimethoprim 160 mg]",
+    "updatedAt": "2026-12-05T15:58:38.740Z"
+  },
+  "8757fe23-3dd9-406f-9fed-7b5f0c30758f": {
+    "daguRowguid": "f6edf14e-2aca-458f-8fff-413f829af1e0",
+    "drugName": "Co-trimoxazole [Sulphamethoxazole 200 mg + Trimethoprim 40 mg /5 ml]",
+    "updatedAt": "2026-12-05T15:58:38.815Z"
+  },
+  "0cacd5d3-e16f-49e6-866b-ed75e1edcab7": {
+    "daguRowguid": "3f126a01-64dd-4674-80a2-f48077645c34",
+    "drugName": "Gentamicin 10 mg/ml 10 mg/ml",
+    "updatedAt": "2026-12-05T15:58:39.106Z"
+  },
+  "9c0c3b07-0b1c-450b-8585-00c91eb57fd8": {
+    "daguRowguid": "c6dea830-cfca-4967-9253-571561d92dd6",
+    "drugName": "Gentamicin 40 mg/ml 40 mg/ml",
+    "updatedAt": "2026-12-05T15:58:39.212Z"
+  },
+  "0d5c0549-ee04-4f9f-82f9-6acbc673cfbb": {
+    "daguRowguid": "dcf283fe-6e22-49a4-9428-ca75fe3ef75a",
+    "drugName": "Metronidazole 500 mg/100 ml 500 mg/100 ml",
+    "updatedAt": "2026-12-05T15:58:39.269Z"
+  },
+  "1e4bc8d4-f91e-41d0-9257-528b03f083b0": {
+    "daguRowguid": "cc3e9f2d-9ce0-4cfe-8eae-6a2f5406c8b6",
+    "drugName": "Clotrimazole 100 mg 100 mg",
+    "updatedAt": "2026-12-05T15:58:39.323Z"
+  },
+  "74d7cbc3-02ab-4b0d-9e33-ece7e4639cf6": {
+    "daguRowguid": "ee195bf5-7462-4d46-9e02-433f71df87b1",
+    "drugName": "Fluconazole 200 mg /100 ml 200 mg /100 ml",
+    "updatedAt": "2026-12-05T15:58:39.419Z"
+  },
+  "9bff876b-4a93-42a8-b6e9-c6b075fb9b68": {
+    "daguRowguid": "b19052ac-6863-4544-b999-a866db95890c",
+    "drugName": "Tenofovir 300 mg 300 mg",
+    "updatedAt": "2026-12-05T15:58:39.480Z"
+  },
+  "1f589c1a-4b9f-4d5f-bb3b-a1ecd673af17": {
+    "daguRowguid": "d807b543-4a87-4f86-a8ee-11f287e3ad26",
+    "drugName": "Amphotericin B 50 mg 50 mg",
+    "updatedAt": "2026-12-05T15:58:39.537Z"
+  },
+  "87a4d68f-2d51-41fb-aee9-3ba1f63e2a69": {
+    "daguRowguid": "2b1480cd-4f79-457b-9fe7-5f78f6ddf310",
+    "drugName": "Amphotericin B, liposomal 50 mg 50 mg",
+    "updatedAt": "2026-12-05T15:58:39.601Z"
+  },
+  "20645ef9-4c72-4036-b210-7bd515e27ebc": {
+    "daguRowguid": "16cf30d5-24b4-4b3e-88ce-19ec1ea19772",
+    "drugName": "Artesunate 60 mg 60 mg",
+    "updatedAt": "2026-12-05T15:58:39.648Z"
+  },
+  "1567ad9c-d98e-45a3-9aa7-d280ca43a30b": {
+    "daguRowguid": "c05cffbc-dad3-4a76-8c14-e5606828be4c",
+    "drugName": "Sulphadoxine - Pyrimethamine (500 mg + 25 mg)",
+    "updatedAt": "2026-12-05T15:58:39.709Z"
+  },
+  "8cbeb423-06d8-468e-ac34-f8eb65507e59": {
+    "daguRowguid": "1d9e1df4-8aea-4973-a82e-cf781fe6019f",
+    "drugName": "Chloroquine 150 mg 150 mg",
+    "updatedAt": "2026-12-05T15:58:39.753Z"
+  },
+  "b8ac6e69-ebcf-4a04-bcc0-4e8678bf5887": {
+    "daguRowguid": "823aa61c-145e-4f84-b66a-ce0b861d06c9",
+    "drugName": "Chloroquine 50 mg/5 ml 50 mg/5 ml",
+    "updatedAt": "2026-12-05T15:58:39.844Z"
+  },
+  "e294b8de-3215-4959-855f-d4879fd979e6": {
+    "daguRowguid": "12c84b53-f884-42df-83a9-14d32808d233",
+    "drugName": "Primaquine 7.5 mg 7.5 mg",
+    "updatedAt": "2026-12-05T15:58:39.888Z"
+  },
+  "d847ff29-9dac-4f12-ab00-cf72a2a9fb8d": {
+    "daguRowguid": "dc3471fc-31e6-4756-9a3b-67dd4b794b25",
+    "drugName": "Quinine 300 mg/ml 300 mg/ml",
+    "updatedAt": "2026-12-05T15:58:39.943Z"
+  },
+  "87458402-360f-4486-9948-4df79540a1b3": {
+    "daguRowguid": "eeb6718d-796b-49d7-8b84-38271c4ce10a",
+    "drugName": "Iron 20 mg/ml 20 mg/ml",
+    "updatedAt": "2026-12-05T15:58:39.985Z"
+  },
+  "5f32d503-1def-4b74-b084-bac26298fbec": {
+    "daguRowguid": "8bce18c0-acdf-45dc-812d-a91d1afba659",
+    "drugName": "Heparin 5000 IU/ml 5000 IU/ml",
+    "updatedAt": "2026-12-05T15:58:40.063Z"
+  },
+  "e31d2bc2-4924-4fb0-a422-bd80896373fd": {
+    "daguRowguid": "2199ac27-83ac-4f82-98a7-cee0f87a6128",
+    "drugName": "Vitamin K 1 10 mg/ml 10 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.121Z"
+  },
+  "f32dc979-7c2f-440b-9d7e-78e3ac27a799": {
+    "daguRowguid": "010eed40-b715-4992-83cc-245bcb93e87e",
+    "drugName": "Tranexamic acid 100 mg/ml 100 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.204Z"
+  },
+  "d58af4a6-0f20-458f-8af2-48ab08cc9d92": {
+    "daguRowguid": "1bfdbc7a-96a5-42e4-9aab-c45b94750949",
+    "drugName": "Metoprolol 25 mg sustained-release tablet 25 mg",
+    "updatedAt": "2026-12-05T15:58:40.260Z"
+  },
+  "3584c76b-b01b-4ca1-8686-2469b9fd1e7d": {
+    "daguRowguid": "dbb78422-75b7-4b38-a14e-f61bb4e2eba2",
+    "drugName": "Metoprolol 50 mg sustained-release tablet 50 mg",
+    "updatedAt": "2026-12-05T15:58:40.366Z"
+  },
+  "3d50ed18-e63b-43aa-8e8b-63092b4b3597": {
+    "daguRowguid": "37fd5a8b-38bd-4d64-b247-20efc63fd7a1",
+    "drugName": "Adenosine 3 mg/ml 3 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.427Z"
+  },
+  "5365a0da-d8e9-4be8-b326-f376511bbfa1": {
+    "daguRowguid": "8f16db74-8e5d-4697-9895-3b364d192a2a",
+    "drugName": "Amiodarone 50 mg/ml 50 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.505Z"
+  },
+  "0865a184-a1f4-4ff7-9b7a-6051ab25d86c": {
+    "daguRowguid": "42be99d8-652f-47d3-8169-ee8673fbb140",
+    "drugName": "Verapamil 2.5 mg/ml 2.5 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.577Z"
+  },
+  "8df4dc9c-cbb0-4ed5-ab93-e255045e6531": {
+    "daguRowguid": "9a84cb32-2104-4674-94d8-973dbc621438",
+    "drugName": "Dopamine 40 mg/ml 40 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.633Z"
+  },
+  "49b1750d-3d91-4ad8-8e08-fb8f3a23a5a0": {
+    "daguRowguid": "f3cbc623-ba37-43b7-836c-0af937c0afa7",
+    "drugName": "Enalapril 2.5 mg 2.5 mg",
+    "updatedAt": "2026-12-05T15:58:40.724Z"
+  },
+  "668f45dd-0556-4ccd-8e04-e7d4e8ae80c2": {
+    "daguRowguid": "897cb91e-d33b-4a97-81d4-f35ada6e301d",
+    "drugName": "Enalapril 5 mg 5 mg",
+    "updatedAt": "2026-12-05T15:58:40.784Z"
+  },
+  "92f7020f-da5b-4f5c-83e0-72fef826cf67": {
+    "daguRowguid": "d03ee941-58a1-4f29-9d66-1f8921153cbd",
+    "drugName": "Labetalol 5 mg/ml 5 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.843Z"
+  },
+  "64ab1960-aa1b-492f-8a9e-1e1216f56873": {
+    "daguRowguid": "ef2cd6cc-d89c-4a17-81b9-91c704e0bb58",
+    "drugName": "Digoxin 0.25 mg/ml 0.25 mg/ml",
+    "updatedAt": "2026-12-05T15:58:40.898Z"
+  },
+  "91c7ef04-034a-4641-a3b5-8e061f8a0e81": {
+    "daguRowguid": "85a9663c-df4d-4aed-9f0a-43753a55ac4c",
+    "drugName": "Heparin 1000 IU/ml 1000 IU/ml",
+    "updatedAt": "2026-12-05T15:58:40.966Z"
+  },
+  "42b05409-ab56-4dbd-8fc9-5fba2578685b": {
+    "daguRowguid": "6170bd9d-539d-432a-ace6-b16844ab34ae",
+    "drugName": "Streptokinase 15,00,000 IU 15,00,000 IU",
+    "updatedAt": "2026-12-05T15:58:41.028Z"
+  },
+  "2500144c-ed9d-4471-8e67-aaab02dd7031": {
+    "daguRowguid": "999a70ad-3444-44e3-8ed6-fa2abc59982f",
+    "drugName": "Clotrimazole 1% cream 1%",
+    "updatedAt": "2026-12-05T15:58:41.095Z"
+  },
+  "21ee75db-0016-4c43-aa0d-67791e441d7b": {
+    "daguRowguid": "8746ad48-084c-4b27-b3c8-1c0998253c9e",
+    "drugName": "Povidone-iodine 10% 10%",
+    "updatedAt": "2026-12-05T15:58:41.153Z"
+  },
+  "d03f0fff-c652-4f3a-af99-be5466381d29": {
+    "daguRowguid": "2a1d6cc1-97d3-4e6f-a964-ce177266ae22",
+    "drugName": "Calamine",
+    "updatedAt": "2026-12-05T15:58:41.221Z"
+  },
+  "f14f1283-8abc-49ab-bb67-9af9c6769db2": {
+    "daguRowguid": "8cbf0b08-7c1c-4e22-825a-a88145966b1b",
+    "drugName": "Petrolatum, white",
+    "updatedAt": "2026-12-05T15:58:41.288Z"
+  },
+  "440c7753-379b-40db-90bd-c0afefae984a": {
+    "daguRowguid": "95672a6b-e839-442c-a497-53d71e59b496",
+    "drugName": "Tropicamide 1% eye drop 1%",
+    "updatedAt": "2026-12-05T15:58:41.370Z"
+  },
+  "b4e2b00c-737e-41ae-896a-c45e5de2e7d9": {
+    "daguRowguid": "d516d8df-e48b-4e00-a43d-ccac3d833074",
+    "drugName": "Iohexol 350 mg iodine/ml 350 mg iodine/ml",
+    "updatedAt": "2026-12-05T15:58:41.435Z"
+  },
+  "d4f35d72-6202-4aa4-abc7-d4eee06e687f": {
+    "daguRowguid": "e5b64443-e335-401d-b728-1ff4deb906ed",
+    "drugName": "Denatured ethanol 70% 70%",
+    "updatedAt": "2026-12-05T15:58:41.615Z"
+  },
+  "d32bdae3-360e-46ef-9dde-94adfcee850a": {
+    "daguRowguid": "bab78997-5923-4677-89b5-0e6aa8983fa2",
+    "drugName": "Furosemide 10 mg/ ml 10 mg/ ml",
+    "updatedAt": "2026-12-05T15:58:41.674Z"
+  },
+  "f6f9e03c-82af-444b-8e90-ca1c1696b3cb": {
+    "daguRowguid": "8d676b7a-c03b-4f73-af98-61d91dce87e2",
+    "drugName": "Mannitol 10% 10%",
+    "updatedAt": "2026-12-05T15:58:41.741Z"
+  },
+  "a0e64947-8a9a-46e9-9dba-1dfff97235fd": {
+    "daguRowguid": "306eba74-c52c-49f6-9300-3ea96a684e00",
+    "drugName": "Xylometazoline 0.05% 0.05%",
+    "updatedAt": "2026-12-05T15:58:41.798Z"
+  },
+  "6d928d23-3a59-42bc-a56b-61be32663d05": {
+    "daguRowguid": "3cc7a34e-21fc-4f93-8531-9a966edb3429",
+    "drugName": "Xylometazoline 0.10% 0.10%",
+    "updatedAt": "2026-12-05T15:58:41.878Z"
+  },
+  "1b8407db-667f-46a1-8e03-c27455ef6320": {
+    "daguRowguid": "1c0ab462-0a44-4c76-b03e-a54f2b52cdef",
+    "drugName": "Ranitidine 25 mg/ml 25 mg/ml",
+    "updatedAt": "2026-12-05T15:58:41.958Z"
+  },
+  "238133e8-b133-4962-b2b7-be6a6a84b5f3": {
+    "daguRowguid": "3484fd5e-a8df-4c70-addb-d2a1d69c29ba",
+    "drugName": "Oral rehydration salts",
+    "updatedAt": "2026-12-05T15:58:42.023Z"
+  },
+  "2d1817b5-1676-4cbd-8e2b-0389060e2108": {
+    "daguRowguid": "b660e4af-ce29-4052-b41c-9b5c3cd1f211",
+    "drugName": "Hydrocortisone 5 mg 5 mg",
+    "updatedAt": "2026-12-05T15:58:42.084Z"
+  },
+  "28308f22-f44e-449d-b2db-056836fd9bf2": {
+    "daguRowguid": "a82ddb02-3fe2-4132-b8fc-82ac9286ca37",
+    "drugName": "Hydrocortisone 10 mg 10 mg",
+    "updatedAt": "2026-12-05T15:58:42.145Z"
+  },
+  "bf14e2f3-8899-489f-8577-6465bc0b2591": {
+    "daguRowguid": "a54736e1-7ce1-4e71-a739-ad49ff98b339",
+    "drugName": "Hydrocortisone 100 mg/ml 100 mg/ml",
+    "updatedAt": "2026-12-05T15:58:42.214Z"
+  },
+  "484b15b7-1ffb-4f83-9a15-b45be8673be4": {
+    "daguRowguid": "bb3f365f-4328-447a-aeff-d11d8a198bab",
+    "drugName": "Metformin 1000 mg 1000 mg",
+    "updatedAt": "2026-12-05T15:58:42.272Z"
+  },
+  "14ee0277-6924-40f5-902b-3697d1f8fcbb": {
+    "daguRowguid": "2e84ebb1-00d9-4b8f-8987-428a8293cee9",
+    "drugName": "Clomiphene 50 mg 50 mg",
+    "updatedAt": "2026-12-05T15:58:42.361Z"
+  },
+  "24ca4247-d6ab-45cb-b264-9581786f1ed1": {
+    "daguRowguid": "d8413185-ae38-4db5-bf8f-dc1be5a94182",
+    "drugName": "Atracurium 10 mg/ml 10 mg/ml",
+    "updatedAt": "2026-12-05T15:58:42.422Z"
+  },
+  "f53e802c-8d72-4ec2-bd3c-38b1d69da328": {
+    "daguRowguid": "9682f14c-3dbd-479f-8043-47270e272c8b",
+    "drugName": "Neostigmine 15 mg 15 mg",
+    "updatedAt": "2026-12-05T15:58:42.481Z"
+  },
+  "aa4c5063-ca4e-4b9c-9fbe-78dba218d014": {
+    "daguRowguid": "3a52076c-d186-4aae-9d7a-901e52b27998",
+    "drugName": "Gentamicin 0.30% 0.30%",
+    "updatedAt": "2026-12-05T15:58:42.542Z"
+  },
+  "2f0bb081-ea96-4410-9f07-4f1348fa9d1b": {
+    "daguRowguid": "39ce735b-ea4a-47be-9ab0-329e4c8925a8",
+    "drugName": "Timolol 0.25% 0.25%",
+    "updatedAt": "2026-12-05T15:58:42.602Z"
+  },
+  "f4dd9b99-e719-4c8a-9f54-f68a8660f00a": {
+    "daguRowguid": "0af6739f-2914-44f5-acd0-acac6b686727",
+    "drugName": "Timolol 0.50% 0.50%",
+    "updatedAt": "2026-12-05T15:58:42.660Z"
+  },
+  "5b3f704d-179f-482e-8e63-8551b8b717c4": {
+    "daguRowguid": "6d2abca2-2166-45e0-bb32-0a297d089f99",
+    "drugName": "Atropine 1% drops 1%",
+    "updatedAt": "2026-12-05T15:58:42.763Z"
+  },
+  "ad4249ab-0527-4017-9970-15f85cd866d8": {
+    "daguRowguid": "862bff83-5fa1-48af-897f-c8e07904e822",
+    "drugName": "Atropine 1% ointment 1%",
+    "updatedAt": "2026-12-05T15:58:42.827Z"
+  },
+  "b94f5eee-8659-4869-b5a2-4ba50ed72e62": {
+    "daguRowguid": "60960093-e872-4f39-8609-52668041a37f",
+    "drugName": "Homatropine 2% 2%",
+    "updatedAt": "2026-12-05T15:58:42.896Z"
+  },
+  "c0304323-1620-4915-bc12-053bd5785822": {
+    "daguRowguid": "d7f0873f-276f-45f5-97d5-9c1e934383db",
+    "drugName": "Phenylephrine 10% 10%",
+    "updatedAt": "2026-12-05T15:58:42.951Z"
+  },
+  "0acd7fb1-53fe-4039-a565-570b3629007c": {
+    "daguRowguid": "95672a6b-e839-442c-a497-53d71e59b496",
+    "drugName": "Tropicamide 1% drops 1%",
+    "updatedAt": "2026-12-05T15:58:43.031Z"
+  },
+  "bb5c437e-bcd1-4079-ac87-e9ade156b4ac": {
+    "daguRowguid": "0277fe6c-fdb1-4f3d-82e7-465277200e6f",
+    "drugName": "Oxytocin 5 IU/ml 5 IU/ml",
+    "updatedAt": "2026-12-05T15:58:43.092Z"
+  },
+  "ecb840de-19a4-45e9-8215-28177dafb0ca": {
+    "daguRowguid": "34d13384-9ba1-41bc-8798-b7854e389bd3",
+    "drugName": "Oxytocin 10 IU/ml 10 IU/ml",
+    "updatedAt": "2026-12-05T15:58:43.152Z"
+  },
+  "02933b20-669f-4ab3-abf3-2837000e1adf": {
+    "daguRowguid": "3e3a1c7a-546f-42ca-9d52-1c208cc24768",
+    "drugName": "Risperidone 1 mg/ml 1 mg/ml",
+    "updatedAt": "2026-12-05T15:58:43.237Z"
+  },
+  "1319b9fb-59e5-4a6c-814a-cb830862b13f": {
+    "daguRowguid": "17561dbc-e735-4802-a851-e2ab49fb9ae1",
+    "drugName": "Lithium 300 mg 300 mg",
+    "updatedAt": "2026-12-05T15:58:43.286Z"
+  },
+  "e0e2f694-b7f6-4a13-8335-0d6d7e970964": {
+    "daguRowguid": "8783df7f-8ef0-4c96-afb8-58ffc4cc0739",
+    "drugName": "Sodium valproate 500 mg 500 mg",
+    "updatedAt": "2026-12-05T15:58:43.366Z"
+  },
+  "80d6135c-e4dc-4079-8edd-69feec2886a1": {
+    "daguRowguid": "14b66baf-d341-450e-b4be-eb6f1e23bcc6",
+    "drugName": "Glucose 50% 50%",
+    "updatedAt": "2026-12-05T15:58:43.434Z"
+  },
+  "63006a09-6d11-406b-b048-c42a02f0cc2f": {
+    "daguRowguid": "d73a2e2a-ab23-4fe9-9780-973786f8715a",
+    "drugName": "Potassium chloride 150 mg/ml 150 mg/ml",
+    "updatedAt": "2026-12-05T15:58:43.489Z"
+  },
+  "309fa7af-2766-4edb-94eb-fbcbf326ac21": {
+    "daguRowguid": "2a2e6ef6-eb07-427b-9da2-df9e0b55f052",
+    "drugName": "Ringer's lactate as per IP as per IP",
+    "updatedAt": "2026-12-05T15:58:43.654Z"
+  },
+  "862167d3-dace-4439-9038-4e70c97c5782": {
+    "daguRowguid": "c7df773d-97d1-4603-981e-760c4e39a5ca",
+    "drugName": "Ascorbic acid 500 mg 500 mg",
+    "updatedAt": "2026-12-05T15:58:43.737Z"
+  },
+  "ef6be3cd-47eb-4735-b045-b3fcb7552c73": {
+    "daguRowguid": "0ed5534d-b776-4e39-b6c1-31945371424d",
+    "drugName": "Vitamin A 100000 IU 100000 IU",
+    "updatedAt": "2026-12-05T15:58:43.792Z"
+  },
+  "7e0766e1-b679-4eb3-ab93-d63910ad6eb4": {
+    "daguRowguid": "e33977f1-034e-41b8-9fba-41c6e3763a5e",
+    "drugName": "Cetirizine 10 mg 10 mg",
+    "updatedAt": "2026-12-05T16:29:19.691Z"
+  }
+}
