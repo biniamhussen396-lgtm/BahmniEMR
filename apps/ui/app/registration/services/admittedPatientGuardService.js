@@ -129,24 +129,26 @@ angular.module('bahmni.registration')
                                 return;
                             }
                             modalScope.changeLoc.saving = true;
-                            var vtReq = $http.get('/openmrs/ws/rest/v1/bahmnicore/sql', {
-                                params: { q: 'emrapi.sqlSearch.getVisitTypeFromEntityMapping', uuid: target.uuid },
+                            var vtReq = $http.get('/openmrs/ws/rest/v1/visittype', {
+                                cache: true,
+                                params: { v: 'custom:(uuid,name)' },
                                 headers: { 'Disable-Error-Interceptor': 'true' }
-                            }).then(function (r) {
-                                return (Array.isArray(r.data) && r.data[0] && r.data[0].entity2_uuid) || null;
-                            }).catch(function () { return null; }).then(function (vtUuid) {
-                                if (vtUuid) return vtUuid;
-                                return $http.get('/openmrs/ws/rest/v1/visittype', {
-                                    cache: true,
-                                    params: { v: 'custom:(uuid,name)' },
+                            }).then(function (vtResp) {
+                                var list = (vtResp.data && vtResp.data.results) || [];
+                                var targetLower = (target.display || '').trim().toLowerCase();
+                                var match = list.find(function (x) { return x.name && x.name.trim().toLowerCase() === targetLower; });
+                                if (match && match.uuid) return match.uuid;
+                                if ($rootScope._hasEntityMappingSql === false) return null;
+                                return $http.get('/openmrs/ws/rest/v1/bahmnicore/sql', {
+                                    params: { q: 'emrapi.sqlSearch.getVisitTypeFromEntityMapping', uuid: target.uuid },
                                     headers: { 'Disable-Error-Interceptor': 'true' }
-                                }).then(function (vtResp) {
-                                    var list = (vtResp.data && vtResp.data.results) || [];
-                                    var targetLower = (target.display || '').trim().toLowerCase();
-                                    var match = list.find(function (x) { return x.name && x.name.trim().toLowerCase() === targetLower; });
-                                    return (match && match.uuid) || null;
-                                }).catch(function () { return null; });
-                            });
+                                }).then(function (r) {
+                                    return (Array.isArray(r.data) && r.data[0] && r.data[0].entity2_uuid) || null;
+                                }).catch(function () {
+                                    $rootScope._hasEntityMappingSql = false;
+                                    return null;
+                                });
+                            }).catch(function () { return null; });
 
                             var encTypeReq = $rootScope._cachedRegEncTypeUuid
                                 ? $q.when($rootScope._cachedRegEncTypeUuid)
