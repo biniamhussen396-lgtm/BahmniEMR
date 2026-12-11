@@ -3524,31 +3524,36 @@ var getPatientUuid = function () {
 
             function resolveVisitUuid() {
                 if ($stateParams && $stateParams.visitUuid) {
-                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent($stateParams.visitUuid))
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent($stateParams.visitUuid), {
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    })
                         .then(function (r) {
                             $scope.depositInfo = r.data;
                             $rootScope.admissionDepositInfo = r.data;
                             $rootScope.admissionDepositExhausted = !!(r.data && r.data.is_exhausted);
-                        });
+                        }).catch(function () { $scope.depositInfo = null; });
                 }
                 if (!$scope.patient || !$scope.patient.uuid) {
                     return;
                 }
                 return $http.get('/openmrs/ws/rest/v1/visit', {
-                    params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' }
+                    params: { patient: $scope.patient.uuid, includeInactive: false, v: 'custom:(uuid)' },
+                    headers: { 'Disable-Error-Interceptor': 'true' }
                 }).then(function (vResp) {
                     var visits = (vResp.data && vResp.data.results) || [];
                     if (!visits.length) {
                         $scope.depositInfo = null;
                         return;
                     }
-                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(visits[0].uuid))
+                    return $http.get('/billing-bridge/api/admission-balance/' + encodeURIComponent(visits[0].uuid), {
+                        headers: { 'Disable-Error-Interceptor': 'true' }
+                    })
                         .then(function (r) {
                             $scope.depositInfo = r.data;
                             $rootScope.admissionDepositInfo = r.data;
                             $rootScope.admissionDepositExhausted = !!(r.data && r.data.is_exhausted);
-                        });
-                });
+                        }).catch(function () { $scope.depositInfo = null; });
+                }).catch(function () { $scope.depositInfo = null; });
             }
 
             $scope.refreshDeposit = function () {
