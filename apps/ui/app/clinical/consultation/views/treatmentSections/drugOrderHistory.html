@@ -161,7 +161,7 @@
                                                 <label class="control-label">{{ ::'DRUG_DETAILS_STOP_DATE' | translate }}</label>
                                             </div>
                                             <div class="field-value">
-                                                <input id="date-stopped" type="date" min="{{getMinDateForDiscontinue(drugOrder)}}"
+                                                <input id="date-stopped" type="date" eth-date-picker min="{{getMinDateForDiscontinue(drugOrder)}}"
                                                        max="{{scheduledDate}}" ng-model="drugOrder.dateStopped"
                                                        required="required">
                                             </div>
