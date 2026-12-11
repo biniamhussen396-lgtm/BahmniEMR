@@ -85,6 +85,9 @@ async function daguIdFor(cat, daguRowguid) {
     for (const m of Object.values(cfg[CATEGORIES[cat].cfg] || {})) if (m && String(m.daguRowguid).toLowerCase() === String(daguRowguid).toLowerCase()) return Number(m.daguId)
     for (const m of ((cfg.daguCatalog || {})[CATEGORIES[cat].cfg] || [])) if (m && String(m.rowguid).toLowerCase() === String(daguRowguid).toLowerCase()) return Number(m.id)
   } catch (e) {}
+  if (cat === 'diagnosis') {
+    try { const id = await require('./diagnoses').daguIdForRowguid(daguRowguid); if (id) return Number(id) } catch (e) {}
+  }
   return null
 }
 

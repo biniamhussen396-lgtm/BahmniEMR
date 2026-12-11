@@ -632,6 +632,10 @@ function getPatientSponsors() {
   return requestWithRetry('GET', '/api/Patient/Sponsor');
 }
 
+function getDiagnosisTypes() {
+  return requestWithRetry('GET', '/api/Lookup/DiagnosisType', null, { timeout: 60000 });
+}
+
 // ==================== Helpers ====================
 
 function buildQuery(params) {
@@ -767,6 +771,7 @@ module.exports = {
   getDuItems,
   getAdministrativeUnit,
   getPatientSponsors,
+  getDiagnosisTypes,
 
   // Utility
   buildQuery

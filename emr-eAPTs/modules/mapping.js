@@ -365,9 +365,17 @@ async function applyDaguKeysAndSponsor(sendData) {
         if (d.frequencyTypeId) d.frequencyTypeId = await daguKeys.resolveKey('frequency', d.frequencyTypeId);
         if (d.administrationId) d.administrationId = await daguKeys.resolveKey('administration', d.administrationId);
       }
+      // Diagnoses from the OpenMRS encounter (or visit): coded and free-text.
+      await require('./diagnoses').applyToItem(item);
+      const keptDx = [];
+      const droppedDx = [];
       for (const d of item.prescriptionDiagnosis || []) {
-        if (d.diagnosisTypeId) d.diagnosisTypeId = await daguKeys.resolveKey('diagnosis', d.diagnosisTypeId);
+        if (!d.diagnosisTypeId) continue;
+        try { d.diagnosisTypeId = await daguKeys.resolveKey('diagnosis', d.diagnosisTypeId); keptDx.push(d); }
+        catch (e) { droppedDx.push(d.diagnosisTypeId); winston.warn('[diagnosis] not sent as a diagnosis (' + e.message + ')'); }
       }
+      item.prescriptionDiagnosis = keptDx;
+      if (droppedDx.length && item._meta.diagnoses) item._meta.diagnoses.dropped = droppedDx;
     } catch (e) {
       item._meta.holdReason = 'Not sent: ' + e.message;
       winston.warn('[dagu-keys] holding prescription ' + item.rowGuid + ': ' + e.message);
@@ -514,6 +522,7 @@ function mappingRequest(emrData, options = {}) {
         prescriptionDiagnosis: removeDuplicateJSON(DiagnosisDetail),
         prescriptionDate: head.prescriptionDate,
         _meta: {
+          encounterUuid: head.rowGuid,
           dispensingUnitName: resolveInstitutionName(institutionId),
           patientName: [head.firstName, head.middleName, head.lastName].filter(Boolean).join(' '),
           cardNumber: head.cardNumber || '',
