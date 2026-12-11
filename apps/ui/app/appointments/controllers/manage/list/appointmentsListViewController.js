@@ -559,7 +559,10 @@ angular.module('bahmni.appointments')
                     var visitTypeUuid = res[0];
                     var encTypeUuid = res[1];
                     var activeVisits = res[2];
-                    var nowIso = new Date().toISOString();
+                    var dNow = new Date();
+                    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+                    var nowIso = dNow.getUTCFullYear() + '-' + p2(dNow.getUTCMonth() + 1) + '-' + p2(dNow.getUTCDate()) +
+                        'T' + p2(dNow.getUTCHours()) + ':' + p2(dNow.getUTCMinutes()) + ':' + p2(dNow.getUTCSeconds()) + '.000+0000';
                     var providersArr = providerUuid ? [{ provider: providerUuid, encounterRole: 'a0b03050-c99b-11e0-9572-0800200c9a66' }] : [];
                     if (activeVisits.length > 0) {
                         var cur = activeVisits[0];

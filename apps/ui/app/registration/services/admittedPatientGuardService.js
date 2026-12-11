@@ -3,6 +3,13 @@
 angular.module('bahmni.registration')
     .factory('admittedPatientGuardService', ['$http', '$q', '$filter', '$rootScope', 'ngDialog',
         function ($http, $q, $filter, $rootScope, ngDialog) {
+            var toOpenmrsDate = function (dt) {
+                var d = dt instanceof Date ? dt : new Date();
+                var p = function (n) { return (n < 10 ? '0' : '') + n; };
+                return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +
+                    'T' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + '.000+0000';
+            };
+
             var formatDt = function (dt) {
                 if (!dt) { return 'N/A'; }
                 try {
@@ -127,7 +134,19 @@ angular.module('bahmni.registration')
                                 headers: { 'Disable-Error-Interceptor': 'true' }
                             }).then(function (r) {
                                 return (Array.isArray(r.data) && r.data[0] && r.data[0].entity2_uuid) || null;
-                            }).catch(function () { return null; });
+                            }).catch(function () { return null; }).then(function (vtUuid) {
+                                if (vtUuid) return vtUuid;
+                                return $http.get('/openmrs/ws/rest/v1/visittype', {
+                                    cache: true,
+                                    params: { v: 'custom:(uuid,name)' },
+                                    headers: { 'Disable-Error-Interceptor': 'true' }
+                                }).then(function (vtResp) {
+                                    var list = (vtResp.data && vtResp.data.results) || [];
+                                    var targetLower = (target.display || '').trim().toLowerCase();
+                                    var match = list.find(function (x) { return x.name && x.name.trim().toLowerCase() === targetLower; });
+                                    return (match && match.uuid) || null;
+                                }).catch(function () { return null; });
+                            });
 
                             var encTypeReq = $rootScope._cachedRegEncTypeUuid
                                 ? $q.when($rootScope._cachedRegEncTypeUuid)
@@ -154,14 +173,20 @@ angular.module('bahmni.registration')
                                         });
                                         if (!hasEncAtLoc && regEncUuid) {
                                             var provUuid = ($rootScope.currentProvider && $rootScope.currentProvider.uuid) || null;
-                                            return $http.post('/openmrs/ws/rest/v1/encounter', {
-                                                encounterDatetime: new Date().toISOString(),
+                                            var encBody = {
+                                                encounterDatetime: toOpenmrsDate(new Date()),
                                                 patient: patientUuid,
                                                 encounterType: regEncUuid,
                                                 location: target.uuid,
-                                                visit: activeVisit.uuid,
-                                                encounterProviders: provUuid ? [{ provider: provUuid, encounterRole: 'a0b03050-c99b-11e0-9572-0800200c9a66' }] : []
-                                            }, { withCredentials: true }).then(function () { return vUpdResp; });
+                                                visit: activeVisit.uuid
+                                            };
+                                            if (provUuid) {
+                                                encBody.encounterProviders = [{ provider: provUuid, encounterRole: 'a0b03050-c99b-11e0-9572-0800200c9a66' }];
+                                            }
+                                            return $http.post('/openmrs/ws/rest/v1/encounter', encBody, {
+                                                withCredentials: true,
+                                                headers: { 'Disable-Error-Interceptor': 'true' }
+                                            }).then(function () { return vUpdResp; });
                                         }
                                         return vUpdResp;
                                     });
@@ -174,7 +199,9 @@ angular.module('bahmni.registration')
                                 modalScope.changeLoc.msg = 'Active visit location changed to ' + target.display + '!';
                             }).catch(function (err) {
                                 modalScope.changeLoc.saving = false;
-                                modalScope.changeLoc.err = (err && err.data && err.data.error && err.data.error.message) || 'Failed to change active visit location.';
+                                var fe = err && err.data && err.data.error && err.data.error.fieldErrors;
+                                var feMsg = fe ? Object.keys(fe).map(function (k) { return k + ': ' + (fe[k] && fe[k][0] && fe[k][0].message || ''); }).join('; ') : '';
+                                modalScope.changeLoc.err = feMsg || (err && err.data && err.data.error && err.data.error.message) || 'Failed to change active visit location.';
                             });
                         };
                     }
