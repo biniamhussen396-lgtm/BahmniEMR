@@ -8,7 +8,10 @@ angular.module('bahmni.emr.eapts')
         $scope.active = null;
         $scope.data = null;
         $scope.loading = false;
-        $scope.filter = { text: '' };
+        $scope.filter = { text: '', kind: '' };
+        $scope.limit = 300;
+        $scope.showMore = function () { $scope.limit += 500; };
+        $scope.setKind = function (k) { $scope.filter.kind = k; $scope.limit = 300; };
         $scope.banner = null;
         $scope.form = null;
 
@@ -33,6 +36,8 @@ angular.module('bahmni.emr.eapts')
             $scope.active = t;
             $scope.form = null;
             $scope.filter.text = '';
+            $scope.filter.kind = '';
+            $scope.limit = 300;
             $scope.reload();
         };
 
@@ -51,16 +56,23 @@ angular.module('bahmni.emr.eapts')
             });
         };
 
+        function isProblem(r) {
+            return r.direct ? (r.omrsStatus === 'retired' || r.omrsStatus === 'missing') : ((!r.daguName && !r.unverified) || r.daguMissing);
+        }
         $scope.rows = function () {
             if (!$scope.data) return [];
             var q = ($scope.filter.text || '').toLowerCase().trim();
-            if (!q) return $scope.data.rows;
+            var kind = $scope.filter.kind;
+            if (!q && !kind) return $scope.data.rows;
             return $scope.data.rows.filter(function (r) {
-                return [r.emrName, r.key, r.daguName, r.daguRowguid, r.daguId].join(' ').toLowerCase().indexOf(q) !== -1;
+                if (kind === 'mapped' && r.direct) return false;
+                if (kind === 'direct' && !r.direct) return false;
+                if (kind === 'problem' && !isProblem(r)) return false;
+                return !q || [r.emrName, r.key, r.daguName, r.daguRowguid, r.daguId, r.omrsStatus].join(' ').toLowerCase().indexOf(q) !== -1;
             });
         };
         $scope.missingCount = function () {
-            return (($scope.data && $scope.data.rows) || []).filter(function (r) { return !r.daguName || r.daguMissing; }).length;
+            return (($scope.data && $scope.data.rows) || []).filter(function (r) { return !r.direct && ((!r.daguName && !r.unverified) || r.daguMissing); }).length;
         };
 
         // ----- add / edit form -----

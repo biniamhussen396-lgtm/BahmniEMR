@@ -41,7 +41,7 @@ const PRESC_TYPES = {
 const TYPES = [
   { key: 'dispensingUnits', label: 'Dispensing units', icon: 'fa-hospital-o', help: 'OpenMRS dispensing location name -> Dagu dispensing unit (institution). "Default" is used when nothing matches.' },
   { key: 'loginRules', label: 'Login location rules', icon: 'fa-sign-in', help: 'If the OpenMRS login location contains one of the keywords, the prescription goes to this dispensing unit.' },
-  { key: 'drugs', label: 'Drugs & supplies', icon: 'fa-medkit', help: 'OpenMRS drug -> Dagu item unit, for drugs whose OpenMRS id is not already a Dagu item unit id.' },
+  { key: 'drugs', label: 'Drugs & supplies', icon: 'fa-medkit', help: 'OpenMRS drug -> Dagu item unit. "Mapped" rows translate drugs whose OpenMRS id differs from Dagu. "Linked directly" rows have the same id in both systems and need no mapping; they are shown with their OpenMRS status.' },
   { key: 'sponsors', label: 'Sponsors', icon: 'fa-handshake-o', help: 'OpenMRS credit company -> Dagu sponsor. "Default" is used for credit patients with no mapped company.' },
   { key: 'paymentTypes', label: 'Payment types', icon: 'fa-credit-card', help: 'OpenMRS payment method concept -> Dagu payment type.' },
   { key: 'patientTypes', label: 'Patient types', icon: 'fa-user', help: 'OpenMRS patient type -> Dagu patient type.' },
@@ -137,6 +137,19 @@ async function daguItemUnits(where, args, limit) {
   return r.rows.map(x => ({ id: x.id, rowguid: x.rowguid, name: x.name + (x.unit ? ' [' + x.unit + ']' : '') }))
 }
 
+// Dagu item units from Dagu's API (works when the database link is down), cached 10 min.
+const daguItemUnitsApi = () => cached('iuApi', 10 * 60000, async () =>
+  (await daguGet('/api/Patient/ItemUnit')).map(x => ({
+    id: x.itemUnitId, rowguid: String(x.itemUnitRowguid || '').toLowerCase(),
+    name: (x.itemName || '') + (x.unitName ? ' [' + x.unitName + ']' : '')
+  })).filter(x => x.rowguid))
+async function searchItemUnits(q, fallback) {
+  try {
+    const words = normText(q).split(' ').filter(Boolean)
+    return (await daguItemUnitsApi()).filter(x => { const n = normText(x.name); return words.every(w => n.includes(w)) }).slice(0, 60)
+  } catch (e) { return fallback() }
+}
+
 // ---------- OpenMRS lists ----------
 const omrsDispensingLocations = () => cached('omrsLoc', 10 * 60000, async () =>
   ((await omrs('/location?tag=Drug+dispensing+unit&v=default&limit=100')).results || []).map(l => ({ uuid: l.uuid, name: l.display })))
@@ -147,6 +160,27 @@ const omrsCreditCompanies = () => cached('omrsCC', 10 * 60000, async () => {
   if (!at || !at.concept) return []
   const c = await omrs('/concept/' + (at.concept.uuid || at.concept) + '?v=full')
   return ((c.answers && c.answers.length ? c.answers : c.setMembers) || []).map(a => ({ uuid: a.uuid, name: a.display }))
+})
+
+
+// All OpenMRS drugs: uuid -> { name, retired }. Two passes (all, then active only) because the
+// default representation has no "retired" field. Cached 10 min.
+async function omrsDrugPages(extra) {
+  const out = new Map()
+  for (let start = 0; start < 50000; start += 100) {
+    const r = await omrs('/drug?v=default&limit=100&startIndex=' + start + extra)
+    const list = r.results || []
+    for (const d of list) out.set(String(d.uuid).toLowerCase(), d.name || d.display || '')
+    if (list.length < 100) break
+  }
+  return out
+}
+const omrsDrugs = () => cached('omrsDrugs', 10 * 60000, async () => {
+  const all = await omrsDrugPages('&includeAll=true')
+  const active = await omrsDrugPages('')
+  const out = new Map()
+  for (const [g, name] of all) out.set(g, { name, retired: !active.has(g) })
+  return out
 })
 
 // ---------- per-type read ----------
@@ -172,20 +206,43 @@ async function readType(type) {
   if (type === 'drugs') {
     const m = readJson(F.items, {})
     const keys = Object.keys(m)
-    let names = new Map()
-    let daguError = null
+    const notes = []
+    let units = []
+    try { units = await daguItemUnitsApi() } catch (e) { notes.push('Dagu item list could not be read from the API (' + e.message + ')') }
+    let names = new Map(units.map(x => [x.rowguid, x]))
     const gs = [...new Set(keys.map(k => String(m[k].daguRowguid).toLowerCase()))]
-    if (gs.length) {
+    // Mapped targets that are not in this facility's item list: look them up in Dagu's database.
+    const notListed = gs.filter(g => !names.has(g))
+    let dbChecked = !notListed.length
+    if (notListed.length) {
       try {
-        const list = await cached('itemNames:' + gs.length, 10 * 60000, () => daguItemUnits('lower(iu.rowguid::text) = any($1::text[])', [gs], 5000))
-        names = new Map(list.map(x => [x.rowguid, x]))
-      } catch (e) { daguError = e.message }
+        const list = await cached('itemNames:' + notListed.join(',').length + ':' + notListed.length, 10 * 60000, () => daguItemUnits('lower(iu.rowguid::text) = any($1::text[])', [notListed], 5000))
+        for (const x of list) names.set(x.rowguid, x)
+        dbChecked = true
+      } catch (e) { notes.push(notListed.length + ' mapped Dagu items are outside this facility\'s item list and Dagu\'s database is not reachable now (' + e.message + '), so their names are not shown') }
     }
+    let drugs = null
+    try { drugs = await omrsDrugs() } catch (e) { notes.push('OpenMRS drug list could not be read (' + e.message + ')') }
     const rows = keys.map(k => {
       const x = names.get(String(m[k].daguRowguid).toLowerCase())
-      return { key: k, emrName: m[k].drugName || '', daguRowguid: m[k].daguRowguid, daguName: x ? x.name : null, daguId: x ? x.id : null, updatedAt: m[k].updatedAt }
+      return { key: k, emrName: m[k].drugName || '', daguRowguid: m[k].daguRowguid, daguName: x ? x.name : null, daguId: x ? x.id : null, updatedAt: m[k].updatedAt, unverified: !x && !dbChecked }
     }).sort((a, b) => a.emrName.localeCompare(b.emrName))
-    return { rows, searchDagu: true, searchOpenmrs: true, note: daguError ? 'Dagu item names could not be read (' + daguError + '); ids are shown.' : null }
+    // Items linked directly: the OpenMRS drug uuid is the Dagu item unit rowguid, so no mapping is needed.
+    const mappedKeys = new Set(keys.map(k => k.toLowerCase()))
+    const direct = units.filter(u => !mappedKeys.has(u.rowguid)).map(u => {
+      const d = drugs && drugs.get(u.rowguid)
+      return {
+        key: u.rowguid, emrName: d ? d.name : '', daguRowguid: u.rowguid, daguName: u.name, daguId: u.id, direct: true,
+        omrsStatus: !drugs ? 'unknown' : !d ? 'missing' : d.retired ? 'retired' : 'active'
+      }
+    }).sort((a, b) => (a.emrName || a.daguName).localeCompare(b.emrName || b.daguName))
+    const cnt = (f) => direct.filter(f).length
+    const summary = {
+      mapped: rows.length, direct: direct.length,
+      directActive: cnt(r => r.omrsStatus === 'active'), directRetired: cnt(r => r.omrsStatus === 'retired'), directMissing: cnt(r => r.omrsStatus === 'missing'),
+      problems: rows.filter(r => !r.daguName && !r.unverified).length + cnt(r => r.omrsStatus === 'retired' || r.omrsStatus === 'missing')
+    }
+    return { rows: rows.concat(direct), summary, searchDagu: true, searchOpenmrs: true, note: notes.join('; ') || null }
   }
   if (type === 'sponsors') {
     const m = readJson(F.sponsors, {})
@@ -330,7 +387,7 @@ async function search(type, side, q) {
   q = String(q || '').replace(/[&#?=+%]/g, ' ').trim()
   if (q.length < 2) return []
   if (side === 'dagu') {
-    if (type === 'drugs') return daguItemUnits(`coalesce(iu.is_active,true) and coalesce(i.is_active,true) and concat_ws(' ', p.name, st.name, d.name) ilike $1`, ['%' + q.replace(/\s+/g, '%') + '%'])
+    if (type === 'drugs') return searchItemUnits(q, () => daguItemUnits(`coalesce(iu.is_active,true) and coalesce(i.is_active,true) and concat_ws(' ', p.name, st.name, d.name) ilike $1`, ['%' + q.replace(/\s+/g, '%') + '%']))
     if (type === 'diagnosisTypes' || type === 'diagnosisNames') {
       const n = normText(q)
       return (await daguDiagnoses()).filter(d => normText(d.name).includes(n)).sort((a, b) => a.name.length - b.name.length).slice(0, 60)
