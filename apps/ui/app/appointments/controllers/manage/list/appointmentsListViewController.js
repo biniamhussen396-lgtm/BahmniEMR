@@ -559,7 +559,7 @@ angular.module('bahmni.appointments')
                     var visitTypeUuid = res[0];
                     var encTypeUuid = res[1];
                     var activeVisits = res[2];
-                    var dNow = new Date();
+                    var dNow = new Date(Date.now() - 60000);
                     var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
                     var nowIso = dNow.getUTCFullYear() + '-' + p2(dNow.getUTCMonth() + 1) + '-' + p2(dNow.getUTCDate()) +
                         'T' + p2(dNow.getUTCHours()) + ':' + p2(dNow.getUTCMinutes()) + ':' + p2(dNow.getUTCSeconds()) + '.000+0000';

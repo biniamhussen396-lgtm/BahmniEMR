@@ -175,8 +175,10 @@ angular.module('bahmni.registration')
                                         });
                                         if (!hasEncAtLoc && regEncUuid) {
                                             var provUuid = ($rootScope.currentProvider && $rootScope.currentProvider.uuid) || null;
+                                            var srvDate = vUpdResp && vUpdResp.headers && vUpdResp.headers('Date');
+                                            var encDateObj = srvDate ? new Date(new Date(srvDate).getTime() - 2000) : new Date(Date.now() - 120000);
                                             var encBody = {
-                                                encounterDatetime: toOpenmrsDate(new Date()),
+                                                encounterDatetime: toOpenmrsDate(encDateObj),
                                                 patient: patientUuid,
                                                 encounterType: regEncUuid,
                                                 location: target.uuid,
