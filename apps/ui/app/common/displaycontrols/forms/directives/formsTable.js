@@ -86,7 +86,9 @@ angular.module('bahmni.common.displaycontrol.forms')
                 var init = function () {
                     $scope.formsNotFound = false;
                     return $q.all([getAllObservationTemplates(), obsFormData()]).then(function (results) {
-                        $scope.observationTemplates = results[0].data.results[0].setMembers;
+                        var allTemplates = results[0] && results[0].data && results[0].data.results && results[0].data.results[0];
+                        // empty when the concept search finds nothing (e.g. OpenMRS search index not built)
+                        $scope.observationTemplates = (allTemplates && allTemplates.setMembers) || [];
                         var sortedFormDataByDate = sortedFormDataByLatestDate(results[1].data.results);
                         if ($scope.isOnDashboard) {
                             $scope.formData = filterFormData(sortedFormDataByDate);

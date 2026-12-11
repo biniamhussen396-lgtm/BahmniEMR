@@ -284,5 +284,16 @@
         "icon": "fa-cubes",
         "order": 24,
         "requiredPrivilege": "app:admin"
+    },
+    "daguMappings": {
+        "id": "bahmni.admin.daguMappings",
+        "extensionPointId": "org.bahmni.admin.dashboard",
+        "type": "link",
+        "extensionParams": {},
+        "label": "Dagu Mappings",
+        "url": "/eapts/#!/dagu-mappings",
+        "icon": "fa-random",
+        "order": 25,
+        "requiredPrivilege": "app:admin"
     }
 }

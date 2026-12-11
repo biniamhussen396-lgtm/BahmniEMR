@@ -22,8 +22,11 @@ const TTL = 5 * 60 * 1000
 let cache = null
 let inFlight = null
 
+// Per-installation files (local profile): emr-eAPTs/local/ when it exists, see modules/envFile.js.
+let envFile
+try { envFile = require('../modules/envFile') } catch (e) { envFile = { file: (n) => path.join(__dirname, '..', n) } }
 function readJson (file, fallback) {
-  try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')) } catch (e) { return fallback }
+  try { return JSON.parse(fs.readFileSync(envFile.file(file), 'utf8')) } catch (e) { return fallback }
 }
 
 async function load () {

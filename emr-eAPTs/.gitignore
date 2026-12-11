@@ -134,3 +134,5 @@ location-mapping.backup-*.json
 
 # per-installation settings (local profile, see modules/envFile.js)
 /local/
+# cache of the Dagu diagnosis list (modules/diagnoses.js)
+dagu-diagnosis-types.json

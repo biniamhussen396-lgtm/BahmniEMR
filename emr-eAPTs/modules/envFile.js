@@ -28,6 +28,7 @@ const ENV_FILES = new Set([
   'item-unit-mapping.json',
   'dagu-config.json',
   'dagu-key-cache.json',
+  'dagu-diagnosis-types.json',
   'dagu-mappings-pushed.json',
   'orderNumber.json',
   'sent-prescriptions.json',
