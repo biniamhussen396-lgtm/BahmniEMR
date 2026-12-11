@@ -91,6 +91,12 @@ async function daguList() {
   }
 }
 
+/** Every Dagu DiagnosisType ({ id, rowguid, name, active }), for the Dagu Mappings page. */
+async function allDaguDiagnoses() {
+  const l = await daguList()
+  return l ? Object.values(l.byRowguid) : []
+}
+
 /** Dagu numeric id for a Dagu DiagnosisType rowguid (used by daguKeys when creating a mapping row). */
 async function daguIdForRowguid(rowguid) {
   const l = await daguList()
@@ -160,7 +166,11 @@ async function getForEncounter(encounterUuid) {
   const seen = new Set()
   found = found.filter(d => { const k = norm(d.name); if (!k || seen.has(k)) return false; seen.add(k); return true })
 
-  const cfgMap = readJson(MAPPING_FILE).diagnosisTypes || {}
+  const cfgAll = readJson(MAPPING_FILE)
+  const cfgMap = cfgAll.diagnosisTypes || {}
+  // typed-text aliases set on the Dagu Mappings page, e.g. "AD" -> Atopic dermatitis (keys: lower case, a-z0-9 and single spaces)
+  const aliases = cfgAll.diagnosisNames || {}
+  const aliasKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const l = await daguList()
   const matched = []
   const unmatched = []
@@ -168,6 +178,13 @@ async function getForEncounter(encounterUuid) {
     let hit = null
     const m = d.conceptUuid && cfgMap[d.conceptUuid]
     if (m && m.daguRowguid) hit = { daguRowguid: String(m.daguRowguid).toLowerCase(), daguName: m.daguName || m.name || '' }
+    if (!hit) {
+      const raw = String(d.name || '')
+      for (const k of [aliasKey(raw), aliasKey(raw.replace(/\([^)]*\)/g, ' '))]) {
+        const a = k && aliases[k]
+        if (a && a.daguRowguid) { hit = { daguRowguid: String(a.daguRowguid).toLowerCase(), daguName: a.daguName || '' }; break }
+      }
+    }
     if (!hit && l) {
       for (const v of variants(d.name)) { const rec = l.byName[v]; if (rec) { hit = { daguRowguid: rec.rowguid, daguName: rec.name }; break } }
     }
@@ -207,4 +224,4 @@ async function applyToItem(item) {
   }
 }
 
-module.exports = { getForEncounter, applyToItem, daguIdForRowguid, variants, norm, stripDxNote }
+module.exports = { getForEncounter, applyToItem, daguIdForRowguid, allDaguDiagnoses, variants, norm, stripDxNote }

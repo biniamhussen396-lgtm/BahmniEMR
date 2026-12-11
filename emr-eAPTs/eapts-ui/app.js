@@ -25,6 +25,11 @@ angular.module('bahmni.emr.eapts', ['ui.router'])
                 templateUrl: 'views/dispenseSync.html',
                 controller: 'EaptsDispenseSyncController'
             })
+            .state('daguMappings', {
+                url: '/dagu-mappings?tab',
+                templateUrl: 'views/daguMappings.html',
+                controller: 'EaptsDaguMappingsController'
+            })
             .state('sponsorMappings', {
                 url: '/sponsor-mappings',
                 templateUrl: 'views/sponsorMappings.html',

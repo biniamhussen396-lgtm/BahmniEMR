@@ -1,0 +1,157 @@
+<style>
+    .dm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 14px; }
+    .dm-head h2 { margin: 0 0 4px 0; }
+    .dm-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid #337ab7; margin-bottom: 0; }
+    .dm-tab { border: 1px solid #ddd; border-bottom: none; background: #f7f7f7; padding: 8px 12px; border-radius: 4px 4px 0 0; cursor: pointer; color: #333; font-size: 13px; }
+    .dm-tab:hover { background: #eef4fa; }
+    .dm-tab.active { background: #337ab7; border-color: #337ab7; color: #fff; }
+    .dm-tab .badge { margin-left: 6px; background: #999; }
+    .dm-tab.active .badge { background: #fff; color: #337ab7; }
+    .dm-panel { background: #fff; border: 1px solid #ddd; border-top: none; border-radius: 0 0 6px 6px; padding: 16px; }
+    .dm-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .dm-help { color: #666; margin: 0 0 12px 0; }
+    .dm-table-wrap { max-height: 560px; overflow-y: auto; border: 1px solid #eee; }
+    .dm-table { margin-bottom: 0; }
+    .dm-table th { position: sticky; top: 0; z-index: 1; background: #f9f9f9; }
+    .dm-id { font-family: monospace; font-size: 11px; color: #888; word-break: break-all; }
+    .dm-arrow { color: #337ab7; text-align: center; width: 30px; }
+    .dm-form { background: #f8fbfe; border: 1px solid #c9dcef; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+    .dm-results { list-style: none; padding: 0; margin: 4px 0 0 0; max-height: 220px; overflow-y: auto; border: 1px solid #ddd; background: #fff; }
+    .dm-results li { padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+    .dm-results li:hover { background: #eef4fa; }
+    .dm-picked { margin-top: 4px; font-size: 12px; color: #3c763d; }
+    .dm-unmapped { margin-top: 14px; }
+    .dm-unmapped .label { display: inline-block; margin: 0 4px 4px 0; cursor: pointer; font-size: 12px; padding: 4px 8px; }
+</style>
+
+<div class="dm-head">
+    <div>
+        <h2><i class="fa fa-random"></i> Dagu Mappings</h2>
+        <p class="text-muted" style="margin:0;">Every OpenMRS value eAPTs translates before sending a prescription to Dagu. Changes apply to the next prescription sent.</p>
+    </div>
+    <button type="button" class="btn btn-default btn-sm" ng-click="reload(); loadTypes()"><i class="fa fa-refresh"></i> Refresh</button>
+</div>
+
+<div ng-if="banner" class="alert" ng-class="banner.ok ? 'alert-success' : 'alert-danger'" style="margin-top:0;">
+    <button type="button" class="close" ng-click="banner = null">&times;</button>
+    {{banner.msg}}
+</div>
+
+<div class="dm-tabs">
+    <div class="dm-tab" ng-repeat="t in types" ng-class="{active: active.key === t.key}" ng-click="select(t)">
+        <i class="fa {{t.icon}}"></i> {{t.label}} <span class="badge">{{t.count}}</span>
+    </div>
+</div>
+
+<div class="dm-panel" ng-if="active">
+    <p class="dm-help"><i class="fa fa-info-circle"></i> {{active.help}}</p>
+
+    <div class="dm-toolbar">
+        <input type="text" class="form-control input-sm" style="max-width:320px;" ng-model="filter.text" placeholder="Filter {{active.label | lowercase}}...">
+        <div>
+            <span class="text-muted" ng-if="data" style="margin-right:10px;">
+                {{rows().length}} of {{data.rows.length}} shown
+                <span ng-if="missingCount()" class="text-danger"> &middot; {{missingCount()}} with no Dagu match</span>
+            </span>
+            <button type="button" class="btn btn-primary btn-sm" ng-click="openForm()" ng-disabled="!data"><i class="fa fa-plus"></i> Add mapping</button>
+        </div>
+    </div>
+
+    <div class="alert alert-warning" ng-if="data.note">{{data.note}}</div>
+
+    <!-- add / edit form -->
+    <div class="dm-form" ng-if="form">
+        <strong>{{form.editing ? 'Change mapping' : 'New mapping'}} &ndash; {{active.label}}</strong>
+        <div class="row" style="margin-top:10px;">
+            <div class="col-sm-5">
+                <label>OpenMRS</label>
+                <!-- fixed key (default rows, or editing an existing mapping) -->
+                <div ng-if="form.isDefault || (form.editing && active.key !== 'loginRules' && active.key !== 'diagnosisNames')" class="form-control-static">
+                    <strong>{{form.emrName}}</strong><div class="dm-id" ng-if="!form.isDefault">{{form.key}}</div>
+                </div>
+                <div ng-if="!form.isDefault && !(form.editing && active.key !== 'loginRules' && active.key !== 'diagnosisNames')">
+                    <!-- free text: login keywords, typed diagnoses -->
+                    <input ng-if="data.freeTextKey" type="text" class="form-control input-sm" ng-model="form.key"
+                           placeholder="{{active.key === 'loginRules' ? 'Keywords, separated by commas (e.g. ART, HIV)' : 'Text as doctors type it (e.g. AD)'}}">
+                    <!-- list -->
+                    <select ng-if="!data.freeTextKey && data.openmrsOptions && data.openmrsOptions.length" class="form-control input-sm"
+                            ng-model="form.key" ng-change="onOpenmrsSelect()"
+                            ng-options="(data.openmrsKey === 'name' ? o.name : o.uuid) as o.name for o in data.openmrsOptions | orderBy:'name'">
+                        <option value="">-- choose --</option>
+                    </select>
+                    <!-- search -->
+                    <div ng-if="!data.freeTextKey && !(data.openmrsOptions && data.openmrsOptions.length)">
+                        <input type="text" class="form-control input-sm" ng-model="form.omrsQuery" ng-change="search('openmrs')" placeholder="Search OpenMRS (2+ letters)">
+                        <ul class="dm-results" ng-if="form.omrsResults.length">
+                            <li ng-repeat="o in form.omrsResults" ng-click="pickOpenmrs(o)">{{o.name}} <span class="dm-id">{{o.uuid}}</span></li>
+                        </ul>
+                        <div class="text-muted" ng-if="form.openmrsSearching"><i class="fa fa-spinner fa-spin"></i> searching...</div>
+                        <div class="dm-picked" ng-if="form.key"><i class="fa fa-check"></i> {{form.emrName}} <span class="dm-id">{{form.key}}</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-1 text-center" style="padding-top:28px; color:#337ab7;"><i class="fa fa-long-arrow-right fa-2x"></i></div>
+            <div class="col-sm-6">
+                <label>Dagu</label>
+                <select ng-if="data.options" class="form-control input-sm" ng-model="form.target" ng-change="onDaguSelect()"
+                        ng-options="(data.idTarget ? (o.id + '') : o.rowguid) as o.name for o in data.options | orderBy:'name'">
+                    <option value="">-- choose --</option>
+                </select>
+                <div ng-if="!data.options">
+                    <input type="text" class="form-control input-sm" ng-model="form.daguQuery" ng-change="search('dagu')" placeholder="Search Dagu (2+ letters)">
+                    <ul class="dm-results" ng-if="form.daguResults.length">
+                        <li ng-repeat="o in form.daguResults" ng-click="pickDagu(o)">{{o.name}} <span class="dm-id">#{{o.id}}</span></li>
+                    </ul>
+                    <div class="text-muted" ng-if="form.daguSearching"><i class="fa fa-spinner fa-spin"></i> searching...</div>
+                    <div class="dm-picked" ng-if="form.target"><i class="fa fa-check"></i> {{form.targetName || form.target}}</div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <button type="button" class="btn btn-success btn-sm" ng-click="save()" ng-disabled="!canSave()">
+                <i class="fa" ng-class="form.saving ? 'fa-spinner fa-spin' : 'fa-check'"></i> Save
+            </button>
+            <button type="button" class="btn btn-default btn-sm" ng-click="closeForm()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="loading" ng-if="loading"><i class="fa fa-spinner fa-spin"></i> Loading {{active.label | lowercase}}...</div>
+
+    <div class="dm-table-wrap" ng-if="data && !loading">
+        <table class="table table-hover table-striped table-condensed dm-table">
+            <thead>
+                <tr>
+                    <th>OpenMRS</th>
+                    <th class="dm-arrow"></th>
+                    <th>Dagu</th>
+                    <th style="width:120px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="!rows().length"><td colspan="4" class="text-center text-muted" style="padding:24px;">No mappings{{filter.text ? ' match the filter' : ' yet'}}.</td></tr>
+                <tr ng-repeat="r in rows() track by r.key">
+                    <td>
+                        <strong ng-class="{'text-primary': r.isDefault}"><i class="fa fa-star" ng-if="r.isDefault"></i> {{r.emrName || r.key}}</strong>
+                        <div class="dm-id" ng-if="r.key !== r.emrName && !r.isDefault">{{r.key}}</div>
+                    </td>
+                    <td class="dm-arrow"><i class="fa fa-long-arrow-right"></i></td>
+                    <td>
+                        <span ng-if="r.daguName" ng-class="{'text-danger': r.daguMissing}">{{r.daguName}}</span>
+                        <span ng-if="r.daguMissing" class="label label-danger">not in Dagu</span>
+                        <span ng-if="!r.daguName" class="text-danger"><i class="fa fa-exclamation-triangle"></i> not found in Dagu</span>
+                        <div class="dm-id"><span ng-if="r.daguId">#{{r.daguId}} </span>{{r.daguRowguid}}</div>
+                    </td>
+                    <td class="text-right" style="white-space:nowrap;">
+                        <button type="button" class="btn btn-default btn-xs" ng-click="openForm(r)" title="Change"><i class="fa fa-pencil"></i> Change</button>
+                        <button type="button" class="btn btn-danger btn-xs" ng-if="!r.isDefault" ng-click="remove(r)" title="Remove"><i class="fa fa-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="dm-unmapped" ng-if="data.unmappedOpenmrs.length">
+        <strong>Not mapped yet ({{data.unmappedOpenmrs.length}}):</strong> <span class="text-muted">click one to map it</span><br>
+        <span class="label label-warning" ng-repeat="o in data.unmappedOpenmrs | orderBy:'name'" ng-click="mapUnmapped(o)">{{o.name}}</span>
+    </div>
+</div>
