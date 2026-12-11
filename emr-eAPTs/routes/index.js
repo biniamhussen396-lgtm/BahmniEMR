@@ -392,6 +392,7 @@ router.post('/sponsor-mappings/remove', async (req, res) => {
 });
 
 // ==================== Dagu Mappings (all mappings, one page) ====================
-router.use('/dagu-mappings', require('./daguMappings'));
+router.use('/dagu-mappings', require('./daguMappings'))
+router.use('/drug-stock', require('./drugStock'));
 
 module.exports = router;

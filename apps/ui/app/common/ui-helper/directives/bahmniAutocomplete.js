@@ -65,9 +65,19 @@ angular.module('bahmni.common.uiHelper')
             open: function(event, ui) {
                 // Apply the custom styling when the autocomplete dropdown is opened
                 $timeout(function() {
-                    angular.element('.ui-menu-item a').each(function() {
-                        if (angular.element(this).text().includes('out-of-stock')) {
-                            angular.element(this).closest('.ui-menu-item').addClass('out-of-stock');
+                    var menu = element.autocomplete('widget');
+                    menu.toggleClass('drug-search-menu', attrs.id === 'drug-name');
+                    menu.find('li.ui-menu-item').each(function() {
+                        var li = angular.element(this);
+                        var item = li.data('ui-autocomplete-item') || li.data('item.autocomplete');
+                        if (item && item.cssClass) {
+                            li.addClass(item.cssClass);
+                        }
+                        if (item && item.title) {
+                            li.attr('title', item.title);
+                        }
+                        if (li.find('a').text().indexOf('out-of-stock') !== -1) {
+                            li.addClass('out-of-stock');
                         }
                     });
                 }, 0);

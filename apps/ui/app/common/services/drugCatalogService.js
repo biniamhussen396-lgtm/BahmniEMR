@@ -221,6 +221,50 @@ angular.module('bahmni.common.services')
             return false;
         };
 
+        // Dagu stock (eAPTs /drug-stock): reloaded when older than 5 minutes.
+        var stockCache = null;
+        var stockPromise = null;
+        var STOCK_TTL = 5 * 60 * 1000;
+        var loadDaguStock = function (forceReload) {
+            if (stockCache && stockCache.loaded && !forceReload && (Date.now() - stockCache.at) < STOCK_TTL) {
+                return $q.when(stockCache);
+            }
+            if (stockPromise && !forceReload) {
+                return stockPromise;
+            }
+            stockPromise = $http.get('/eapts/drug-stock' + (forceReload ? '?refresh=1' : ''), { timeout: 15000 })
+                .then(function (res) {
+                    var d = res.data || {};
+                    stockCache = d.success
+                        ? { loaded: true, at: Date.now(), items: d.items || {}, holders: d.holders || [], updatedAt: d.updatedAt }
+                        : { loaded: false, at: Date.now(), items: {} };
+                    stockPromise = null;
+                    return stockCache;
+                })
+                .catch(function () {
+                    stockPromise = null;
+                    stockCache = { loaded: false, at: Date.now(), items: {} };
+                    return stockCache;
+                });
+            return stockPromise;
+        };
+
+        // { status: 'in' | 'out' | 'none', quantity, unit } or null when unknown.
+        // 'none' = in the Dagu list but never stocked.
+        var getDrugStock = function (drugUuid) {
+            if (!stockCache || !stockCache.loaded || !drugUuid) {
+                return null;
+            }
+            var s = stockCache.items[String(drugUuid).toLowerCase()];
+            if (s) {
+                return { status: s.q > 0 ? 'in' : 'out', quantity: s.q, unit: s.u || '' };
+            }
+            if (daguCache && daguCache.loaded && daguCache.uuidMap[drugUuid]) {
+                return { status: 'none', quantity: 0, unit: '' };
+            }
+            return null;
+        };
+
         return {
             loadCatalogConfig: loadCatalogConfig,
             saveCatalogConfig: saveCatalogConfig,
@@ -235,6 +279,8 @@ angular.module('bahmni.common.services')
             getExportCsvUrl: getExportCsvUrl,
             loadDaguCatalog: loadDaguCatalog,
             isDrugInDagu: isDrugInDagu,
+            loadDaguStock: loadDaguStock,
+            getDrugStock: getDrugStock,
             PHYSICIAN_ROLES: PHYSICIAN_ROLES,
             RESTRICTED_PRIVILEGE: RESTRICTED_PRIVILEGE
         };

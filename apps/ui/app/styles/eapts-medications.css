@@ -1,0 +1,155 @@
+/*
+ * eAPTs - Medications tab (Bahmni clinical > Medications)
+ * Fluid order form, responsive columns, drug search menu and Dagu stock badges.
+ * Loaded after clinical.css (see clinical/index.html). Everything is scoped to the
+ * medications page or to the drug search menu, so other pages are not affected.
+ */
+
+/* ---------- columns ---------- */
+@media screen and (min-width: 769px) {
+    .treatment-page-container .treatment-section-left {
+        width: 30%;
+        min-width: 330px;
+        max-width: 430px;
+        flex-shrink: 0;
+    }
+    .treatment-page-container .treatment-section-right {
+        max-width: none;
+        min-width: 0;
+    }
+}
+
+/* ---------- order drug form: fluid label / field rows ---------- */
+.treatment-page-container .treatment-section-left .order-section-container {
+    padding: 12px 14px 14px;
+}
+.treatment-page-container .treatment-section-left form .form-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    float: none;
+    margin: 0 0 8px;
+}
+.treatment-page-container .treatment-section-left form .form-field .field-attribute {
+    flex: 0 0 7.4em;
+    min-width: 0;
+}
+.treatment-page-container .treatment-section-left form .form-field .field-attribute label {
+    display: block;
+    float: none;
+    width: auto !important;
+    text-align: right;
+    line-height: 1.25;
+    padding-top: 2px;
+    color: #555;
+}
+.treatment-page-container .treatment-section-left form .form-field .field-value {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.treatment-page-container .treatment-section-left form .form-field .field-value input:not([type="checkbox"]):not([type="radio"]),
+.treatment-page-container .treatment-section-left form .form-field .field-value select,
+.treatment-page-container .treatment-section-left form .form-field .field-value textarea {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.treatment-page-container .treatment-section-left form .form-field .field-value textarea {
+    min-height: 32px;
+}
+/* "Accept" (free-text drug) sits under the drug name, right aligned */
+.treatment-page-container .treatment-section-left .edit-drug-order-container .accept-btn {
+    float: right;
+    width: auto;
+    margin: 6px 0 0 !important;
+    padding: 5px 14px;
+}
+.treatment-page-container .treatment-section-left .operations {
+    margin-top: 12px;
+}
+.treatment-page-container .treatment-section-left h3.orderSet-additional-info {
+    padding-top: 14px;
+}
+
+/* phones: label above field */
+@media screen and (max-width: 480px) {
+    .treatment-page-container .treatment-section-left form .form-field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+    }
+    .treatment-page-container .treatment-section-left form .form-field .field-attribute {
+        flex: none;
+    }
+    .treatment-page-container .treatment-section-left form .form-field .field-attribute label {
+        text-align: left;
+        padding-top: 0;
+    }
+    .treatment-page-container .treatment-section-right {
+        margin-top: 14px;
+    }
+}
+
+/* ---------- selected drug: Dagu status badges ---------- */
+.dagu-drug-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    clear: both;
+}
+.dagu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.dagu-badge-in   { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.dagu-badge-out  { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.dagu-badge-none { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+.dagu-badge-warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+
+/* ---------- drug search menu ---------- */
+.ui-autocomplete.drug-search-menu {
+    max-height: 380px;
+    max-width: min(760px, 94vw);
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+.ui-autocomplete.drug-search-menu .ui-menu-item a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 10px;
+    line-height: 1.35;
+    white-space: normal;
+}
+.ui-autocomplete.drug-search-menu .ui-menu-item a::after {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.ui-autocomplete .ui-menu-item.dagu-stock-in a::after   { content: "In stock";    background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.ui-autocomplete .ui-menu-item.dagu-stock-out a::after  { content: "Stock out";   background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.ui-autocomplete .ui-menu-item.dagu-stock-none a::after { content: "Not stocked"; background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+.ui-autocomplete .ui-menu-item.dagu-stock-out a { color: #991b1b; }
+
+/* kept from the old inline style in addTreatment.html */
+.out-of-stock a {
+    color: red !important;
+}

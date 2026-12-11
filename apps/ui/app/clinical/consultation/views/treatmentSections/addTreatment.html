@@ -1,8 +1,3 @@
-<style>
-    .out-of-stock a {
-        color: red !important; /* Change text color to red for out-of-stock items */
-    }
-</style
 <div class="treatment-data-container clearfix">
     <h2 class="section-title has-toggle" toggle="addTreatment">
         <i class="fa fa-caret-right" ng-hide="addTreatment"></i>
@@ -68,14 +63,21 @@
                     </button>
                 </span>
                         </div>
-                        <div ng-if="isSelectedDrugNotInDagu()" style="margin-top: 6px;">
-                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 3px 9px; border-radius: 4px; font-size: 12px; font-weight: 600;">
-                                <i class="fa fa-exclamation-triangle" style="color: #ea580c;"></i> Not in Dagu (eAPTs) List
+                        <div class="dagu-drug-status" ng-if="treatment.drug.uuid">
+                            <span class="dagu-badge dagu-badge-in" ng-if="selectedDrugStock().status === 'in'" title="Usable stock in Dagu">
+                                <i class="fa fa-check-circle"></i> In stock in Dagu &middot; {{selectedDrugStock().quantity | number}} {{selectedDrugStock().unit}}
                             </span>
-                        </div>
-                        <div ng-if="isSelectedDrugInDagu()" style="margin-top: 6px;">
-                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 3px 9px; border-radius: 4px; font-size: 12px; font-weight: 600;">
-                                <i class="fa fa-check-circle" style="color: #16a34a;"></i> Available in Dagu (eAPTs)
+                            <span class="dagu-badge dagu-badge-out" ng-if="selectedDrugStock().status === 'out'">
+                                <i class="fa fa-ban"></i> Stock out in Dagu &ndash; the pharmacy may not be able to dispense it
+                            </span>
+                            <span class="dagu-badge dagu-badge-none" ng-if="selectedDrugStock().status === 'none'">
+                                <i class="fa fa-info-circle"></i> In the Dagu list, not stocked yet
+                            </span>
+                            <span class="dagu-badge dagu-badge-in" ng-if="!selectedDrugStock() && isSelectedDrugInDagu()">
+                                <i class="fa fa-check-circle"></i> Available in Dagu (eAPTs)
+                            </span>
+                            <span class="dagu-badge dagu-badge-warn" ng-if="isSelectedDrugNotInDagu()">
+                                <i class="fa fa-exclamation-triangle"></i> Not in the Dagu (eAPTs) list
                             </span>
                         </div>
                     </div>

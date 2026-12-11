@@ -23,6 +23,14 @@ angular.module('bahmni.clinical')
             $scope.selectedDispensingUnit = null;
 
             drugCatalogService.loadDaguCatalog();
+            drugCatalogService.loadDaguStock();
+
+            $scope.selectedDrugStock = function () {
+                if (!$scope.treatment || !$scope.treatment.drug || !$scope.treatment.drug.uuid) {
+                    return null;
+                }
+                return drugCatalogService.getDrugStock($scope.treatment.drug.uuid);
+            };
 
             $scope.isSelectedDrugNotInDagu = function () {
                 if (!$scope.treatment || !$scope.treatment.drug || !$scope.treatment.drug.uuid) {
@@ -715,6 +723,11 @@ angular.module('bahmni.clinical')
                     return Bahmni.Clinical.DrugSearchResult.getAllMatchingSynonyms(drug, searchString);
                 });
                 var results = _.flatten(listOfDrugSynonyms);
+                // Offer only drugs and supplies that are in Dagu (eAPTs). When the Dagu list
+                // could not be loaded isDrugInDagu() is null and nothing is hidden.
+                results = _.filter(results, function (item) {
+                    return !(item && item.drug && drugCatalogService.isDrugInDagu(item.drug.uuid, item.drug.name) === false);
+                });
                 _.forEach(results, function (item) {
                     if (item && item.drug) {
                         var cls = drugCatalogService.getDrugClassification(item.drug.uuid, item.drug.name);
@@ -724,10 +737,15 @@ angular.module('bahmni.clinical')
                                 item.label = '🔒 [' + tag + '] ' + item.label;
                             }
                         }
-                        if (drugCatalogService.isDrugInDagu(item.drug.uuid, item.drug.name) === false) {
-                            if (item.label && item.label.indexOf('[Not in Dagu]') === -1) {
-                                item.label = '⚠️ [Not in Dagu] ' + item.label;
-                            }
+                        if (item.label) {
+                            item.label = item.label.replace(/\s*\(N\/A\)\s*$/, '');
+                        }
+                        var stock = drugCatalogService.getDrugStock(item.drug.uuid);
+                        if (stock) {
+                            item.cssClass = 'dagu-stock-' + stock.status;
+                            item.title = stock.status === 'in'
+                                ? 'In stock in Dagu: ' + stock.quantity + (stock.unit ? ' ' + stock.unit : '')
+                                : (stock.status === 'out' ? 'Stock out in Dagu' : 'In the Dagu list, not stocked yet');
                         }
                     }
                 });
