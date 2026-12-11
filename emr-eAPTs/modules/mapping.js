@@ -216,6 +216,76 @@ const DAGU_FREE_ROWGUID = '4a9afabb-f066-4267-a943-e489409368f3';
  *    Dagu try to create a nameless sponsor and crash).
  * If a value can't be resolved, the item gets _meta.holdReason and is NOT sent.
  */
+// ---- OpenMRS address -> Dagu woreda / kebele / house no; CBHI agreed woreda -> Dagu CBHI sponsor ----
+// Dagu shows Region and Zone from the woreda, so a correct woreda id fills all three.
+const PLACE_CACHE = { units: null, unitsAt: 0, sponsors: null, sponsorsAt: 0 };
+const PLACE_CACHE_MS = 6 * 3600 * 1000;
+const PLACE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function normPlace(s) {
+  return String(s || '').toLowerCase().replace(/[\u2019'`]/g, '')
+    .replace(/\b(regional state|region|zone|woreda|wereda|special|city administration|administration)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').replace(/\bwollo\b/g, 'wello').trim();
+}
+function isJunkValue(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t || /^(n\/?a|none|null|-|0)$/i.test(t)) return true;
+  try { return !!require('./paymentDetail').isJunk(t); } catch (e) { return false; }
+}
+async function daguAdminUnits() {
+  if (PLACE_CACHE.units && Date.now() - PLACE_CACHE.unitsAt < PLACE_CACHE_MS) return PLACE_CACHE.units;
+  const r = await require('./daguClient').getAdministrativeUnit();
+  const m = r && r.body && r.body.model;
+  if (Array.isArray(m) && m.length) { PLACE_CACHE.units = m; PLACE_CACHE.unitsAt = Date.now(); }
+  return PLACE_CACHE.units || [];
+}
+async function daguSponsorList() {
+  if (PLACE_CACHE.sponsors && Date.now() - PLACE_CACHE.sponsorsAt < 3600 * 1000) return PLACE_CACHE.sponsors;
+  const r = await require('./daguClient').getPatientSponsors();
+  const m = r && r.body && r.body.model;
+  if (Array.isArray(m)) { PLACE_CACHE.sponsors = m; PLACE_CACHE.sponsorsAt = Date.now(); }
+  return PLACE_CACHE.sponsors || [];
+}
+/** Dagu woreda rowguid for an OpenMRS address (by name; region, then zone, settle duplicates), or null. */
+async function resolveWoredaId(addr) {
+  if (!addr) return null;
+  const given = String(addr.woredaUuid || '').trim();
+  if (PLACE_UUID_RE.test(given)) return given;
+  const units = await daguAdminUnits();
+  for (const cand of [addr.woreda, addr.cityVillage]) {
+    if (isJunkValue(cand)) continue;
+    const w = normPlace(cand);
+    if (!w) continue;
+    let m = units.filter(u => normPlace(u.woredaName) === w);
+    if (m.length > 1 && addr.region) { const r = m.filter(u => normPlace(u.regionName) === normPlace(addr.region)); if (r.length) m = r; }
+    if (m.length > 1 && addr.zone) { const z = m.filter(u => normPlace(u.zoneName) === normPlace(addr.zone)); if (z.length) m = z; }
+    if (m.length > 1) { const raw = String(cand).trim().toLowerCase().replace(/\s+/g, ' '); const x = m.filter(u => String(u.woredaName).trim().toLowerCase().replace(/\s+/g, ' ') === raw); if (x.length) m = x; }
+    if (m.length === 1) return m[0].woredaRowGuid;
+  }
+  return null;
+}
+/** Dagu CBHI sponsor for an OpenMRS CBHIAgreedWoreda (sponsor linked to that woreda, or named '<woreda> CBHI'), or null. */
+async function resolveCbhiSponsor(woredaName) {
+  if (isJunkValue(woredaName)) return null;
+  const w = normPlace(woredaName);
+  if (!w) return null;
+  const list = (await daguSponsorList()).filter(x => x && x.isActive !== false && x.name);
+  const s = list.find(x => x.woreda && normPlace(x.woreda.name) === w) ||
+            list.find(x => /\bcbhi\b/i.test(x.name) && normPlace(String(x.name).replace(/\bcbhi\b/ig, ' ')) === w);
+  return s ? { id: s.id, name: s.name } : null;
+}
+/** Fill woreda id, kebele and house number on the Dagu patient from the OpenMRS address (never overwrites a value already set). */
+async function applyPatientAddress(pt, addr, meta) {
+  if (!pt || !addr) return;
+  try {
+    if (!pt.woredaId) {
+      pt.woredaId = await resolveWoredaId(addr);
+      if (!pt.woredaId && meta) meta.woredaUnmatched = [addr.region, addr.zone, addr.woreda || addr.cityVillage].filter(Boolean).join(' / ');
+    }
+  } catch (e) { winston.warn('[address] Dagu woreda lookup failed: ' + e.message); }
+  if (!pt.kebele && !isJunkValue(addr.kebele)) pt.kebele = String(addr.kebele).trim().slice(0, 50);
+  if (!pt.houseNumber && !isJunkValue(addr.houseNumber)) pt.houseNumber = String(addr.houseNumber).trim().slice(0, 50);
+}
+
 async function applyDaguKeysAndSponsor(sendData) {
   const daguKeys = require('./daguKeys');
   const emr = require('./emr');
@@ -235,16 +305,29 @@ async function applyDaguKeysAndSponsor(sendData) {
         const k = (await paymentDetail.children()).find(x => x.rowguid === ptRow);
         if (k) { parentCode = k.parent_code; preset = k; }
       }
+      let billing = {};
+      try { billing = (await emr.getPatientPaymentType(pt.rowGuid)) || {}; } catch (e) { billing = {}; }
+      await applyPatientAddress(pt, billing.address, item._meta);
       if (parentCode) {
-        let billing = {};
-        try { billing = (await emr.getPatientPaymentType(pt.rowGuid)) || {}; } catch (e) { billing = {}; }
         const detail = preset || await paymentDetail.resolve(parentCode, billing.attributes);
         if (parentCode === 'CRD') {
           // Dagu links a sponsor only when the type sent is plain Credit, so send Credit and
           // set the detail (CBHI, Staff, ...) on the patient right after a successful send.
-          let sponsor = sponsorMapping.lookup(billing.creditCompanyUuid);
           item._meta.creditCompanyUuid = billing.creditCompanyUuid;
-          if (!sponsor) sponsor = sponsorMapping.lookup('__default__');
+          const cbhiWoreda = billing.attributes && billing.attributes.CBHIAgreedWoreda;
+          let sponsor = null;
+          if (/cbhi/i.test(String(billing.creditType || ''))) {
+            sponsor = await resolveCbhiSponsor(cbhiWoreda);
+            if (sponsor) item._meta.sponsorSource = 'CBHI agreed woreda';
+          }
+          if (!sponsor) { sponsor = sponsorMapping.lookup(billing.creditCompanyUuid); if (sponsor) item._meta.sponsorSource = 'credit company'; }
+          if (!sponsor) {
+            sponsor = sponsorMapping.lookup('__default__');
+            if (sponsor) {
+              item._meta.sponsorSource = 'default';
+              winston.warn('[sponsor] card ' + pt.cardNumber + ': no Dagu sponsor from OpenMRS (credit type "' + (billing.creditType || '') + '", company "' + (billing.creditCompany || '') + '", CBHI woreda "' + (cbhiWoreda || '') + '") -> default ' + sponsor.name);
+            }
+          }
           if (!sponsor) {
             throw new Error('Credit patient ' + pt.cardNumber + ': credit company is not mapped to a Dagu sponsor (map it on the Sponsors page, or set a default Credit sponsor)');
           }
@@ -449,3 +532,6 @@ module.exports.resolveInstitutionId = resolveInstitutionId;
 module.exports.resolveInstitutionName = resolveInstitutionName;
 module.exports.computeDaguAge = computeDaguAge;
 module.exports.normalizePhone = normalizePhone;
+module.exports.resolveWoredaId = resolveWoredaId;
+module.exports.resolveCbhiSponsor = resolveCbhiSponsor;
+module.exports.applyPatientAddress = applyPatientAddress;

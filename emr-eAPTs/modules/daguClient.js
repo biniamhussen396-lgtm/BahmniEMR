@@ -628,6 +628,10 @@ function getAdministrativeUnit() {
   return requestWithRetry('GET', '/api/Patient/AdministrativeUnit');
 }
 
+function getPatientSponsors() {
+  return requestWithRetry('GET', '/api/Patient/Sponsor');
+}
+
 // ==================== Helpers ====================
 
 function buildQuery(params) {
@@ -762,6 +766,7 @@ module.exports = {
   getEMRIssuedPrescriptions,
   getDuItems,
   getAdministrativeUnit,
+  getPatientSponsors,
 
   // Utility
   buildQuery

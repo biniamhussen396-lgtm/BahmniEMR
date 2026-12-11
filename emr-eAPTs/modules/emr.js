@@ -117,6 +117,23 @@ const PAYMENT_UUID = {
 
 const DEFAULT_PAYMENT_UUID = PAYMENT_UUID.free;
 
+// Preferred OpenMRS address. Bahmni (Ethiopia) address hierarchy: Region = stateProvince, Zone = countyDistrict,
+// Woreda = address3 (older records: cityVillage), Kebele = address2, House No = address1, Dagu woreda id = address5.
+function pickAddress(person) {
+  const list = ((person && person.addresses) || []).filter(a => a && !a.voided);
+  const a = list.find(x => x.preferred) || (person && person.preferredAddress) || list[0] || null;
+  if (!a) return null;
+  return {
+    region: a.stateProvince || null,
+    zone: a.countyDistrict || null,
+    woreda: a.address3 || null,
+    cityVillage: a.cityVillage || null,
+    kebele: a.address2 || null,
+    houseNumber: a.address1 || null,
+    woredaUuid: a.address5 || null
+  };
+}
+
 async function getPatientPaymentType(personUuid) {
   try {
     const response = await get(`${OPENMRS_BASE}/person/${personUuid}?v=full`);
@@ -154,7 +171,7 @@ async function getPatientPaymentType(personUuid) {
     else if (paymentMethod === 'Cash') paymentTypeUuid = PAYMENT_UUID.cash;
     else if (paymentMethod === 'Free') paymentTypeUuid = PAYMENT_UUID.free;
 
-    return { paymentTypeUuid, creditCompanyUuid, referenceNumber, paymentMethod, creditType, creditCompany: creditCompanyDisplay, attributes };
+    return { paymentTypeUuid, creditCompanyUuid, referenceNumber, paymentMethod, creditType, creditCompany: creditCompanyDisplay, attributes, address: pickAddress(person) };
   } catch (err) {
     console.log('Failed to fetch patient billing info: ' + err.message);
     return { paymentTypeUuid: DEFAULT_PAYMENT_UUID, creditCompanyUuid: null, referenceNumber: '' };
