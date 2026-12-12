@@ -170,10 +170,15 @@
                       <div style="font-size: 13px; font-weight: 600;">{{ s.name }}</div>
                       <code>{{ s.privilege }}</code>
                       <div class="muted" ng-if="s.description && s.description !== s.privilege">{{ s.description }}</div>
+                      <div ng-if="needs(s).length" style="font-size: 11px; margin-top: 2px;">
+                        <span ng-if="!missingNeeds(s).length" style="color: #15803d;"><i class="fa fa-check-circle"></i> Has the {{ needs(s).length }} system privileges this action needs</span>
+                        <span ng-if="missingNeeds(s).length" style="color: #b45309;" title="{{ missingNeeds(s).join(', ') }}"><i class="fa fa-exclamation-triangle"></i> Missing {{ missingNeeds(s).length }} of {{ needs(s).length }} needed system privileges</span>
+                        <button type="button" class="btn2" ng-if="missingNeeds(s).length" ng-click="addNeeds(s)" ng-disabled="superUser" style="margin-left: 4px; padding: 1px 6px;">Add missing</button>
+                      </div>
                     </div>
                     <span ng-if="isInheritedOnly(s.privilege)" class="chip" style="background: #dbeafe; color: #1e40af;">via {{ source(s.privilege) }}</span>
                     <button type="button" class="switch sm" ng-class="{on: draft.privs[s.privilege], inh: !draft.privs[s.privilege] && isInheritedOnly(s.privilege)}"
-                            ng-click="toggle(s.privilege)" ng-disabled="superUser"></button>
+                            ng-click="toggleSub(a, s)" ng-disabled="superUser"></button>
                   </div>
                   <div ng-if="!has(a.privilege)" class="muted" style="color: #b45309; margin-top: 4px;"><i class="fa fa-info-circle"></i> The app itself is off, so these actions have no effect until it is granted.</div>
                 </div>

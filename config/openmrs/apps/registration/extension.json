@@ -7,7 +7,7 @@
         "url": "#/erSearch",
         "icon": "fa-wheelchair",
         "order":6,
-        "requiredPrivilege": "app:registration"
+        "requiredPrivilege": "app:homeTriage:emergencyTriage"
       },
       "central_triage": {
         "id": "bahmni.registration.crTriage",
@@ -17,7 +17,7 @@
         "url": "#/crSearch",
         "icon": "fa fa-user-plus",
         "order":2,
-        "requiredPrivilege": "app:registration"
+        "requiredPrivilege": "app:homeTriage:centralTriage"
       },
      
     "search":{

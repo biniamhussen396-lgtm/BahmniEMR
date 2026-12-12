@@ -310,7 +310,7 @@ angular.module('admin')
             };
             // ---- system privileges an app needs (config/openmrs/apps/admin/appPrivilegeRequirements.json) ----
             $scope.needs = function (a) {
-                var r = $scope.requirements && $scope.requirements[a.privilege];
+                var r = $scope.requirements && $scope.requirements[a.privilege || a];
                 if (!r || !r.privileges) { return []; }
                 return r.privileges.map(canon).filter(function (p, i, a) { return $scope.privs[p] && a.indexOf(p) === i; });
             };
@@ -320,7 +320,7 @@ angular.module('admin')
             $scope.addNeeds = function (a, quiet) {
                 var miss = $scope.missingNeeds(a);
                 if (!miss.length) { return; }
-                if (!quiet && !$window.confirm(a.title + ' needs these system privileges, which ' + $scope.selected.name +
+                if (!quiet && !$window.confirm((a.title || a.name || a.privilege) + ' needs these system privileges, which ' + $scope.selected.name +
                         ' does not have yet:\n\n' + miss.join(', ') + '\n\nAdd them? (Nothing is saved until you click Save.)')) { return; }
                 miss.forEach(function (p) { $scope.draft.privs[p] = true; });
                 recompute();
@@ -337,8 +337,19 @@ angular.module('admin')
                     }
                 }
             };
+            $scope.toggleSub = function (a, s) {
+                var on = !$scope.draft.privs[s.privilege];
+                $scope.toggle(s.privilege, on);
+                if (!on) { return; }
+                if (!$scope.has(a.privilege) && $window.confirm(s.name + ' only works when ' + (a.title || a.privilege) + ' is allowed. Switch it on too?')) {
+                    $scope.toggle(a.privilege, true);
+                }
+                if ($scope.missingNeeds(s).length) { $scope.addNeeds(s); }
+            };
             $scope.setAllSubs = function (a, on) {
-                a.subs.forEach(function (s) { if (on) { $scope.draft.privs[s.privilege] = true; } else { delete $scope.draft.privs[s.privilege]; } });
+                a.subs.forEach(function (s) {
+                    if (on) { $scope.draft.privs[s.privilege] = true; $scope.missingNeeds(s).forEach(function (p) { $scope.draft.privs[p] = true; }); } else { delete $scope.draft.privs[s.privilege]; }
+                });
                 recompute();
             };
             $scope.subCount = function (a) { return a.subs.filter(function (s) { return $scope.has(s.privilege); }).length; };

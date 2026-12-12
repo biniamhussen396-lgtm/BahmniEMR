@@ -41,4 +41,11 @@ for app, role in BUNDLES.items():
         print('skip', app, '<-', role, len(s), '(too broad)'); continue
     req[app] = {'fromRole': role, 'privileges': s}
     print(app, '<-', role, len(s))
+# Sub-action entries (app:x:y) are hand-written: keep them from the existing file.
+try:
+    old = json.load(open(out, encoding='utf-8'), object_pairs_hook=collections.OrderedDict)
+    for k, v in old.items():
+        if k.count(':') >= 2 and k not in req: req[k] = v
+except (IOError, ValueError):
+    pass
 json.dump(req, open(out, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)

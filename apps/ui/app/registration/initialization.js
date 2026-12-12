@@ -119,7 +119,9 @@ angular.module('bahmni.registration').factory('initialization',
             // Registration still needs app:registration. Checked once when the app loads; a tile entry is
             // remembered for this browser tab so a page reload inside that flow keeps working.
             var TILE_ROUTES = [
-                {privilege: 'app:homeTriage', routes: [/^#\/patient\/triagePatient/, /^#\/erSearch/, /^#\/crSearch/, /^#\/patient\/newERTriage/, /^#\/patient\/newCRTriage/]},
+                {privilege: 'app:homeTriage', routes: [/^#\/patient\/triagePatient/]},
+                {privilege: 'app:homeTriage:centralTriage', routes: [/^#\/crSearch/, /^#\/patient\/newCRTriage/]},
+                {privilege: 'app:homeTriage:emergencyTriage', routes: [/^#\/erSearch/, /^#\/patient\/newERTriage/]},
                 {privilege: 'app:prescription', routes: [/^#\/prescriptionSearch/]},
                 {privilege: 'app:dispensingRegister', routes: [/^#\/dispensingRegister/]},
                 {privilege: 'app:assignExamRoom', routes: [/^#\/assignExamRoom/]},
