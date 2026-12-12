@@ -12,7 +12,7 @@
         "sections": {
             "admissionDepositBanner": {
                 "type": "custom",
-                "displayOrder": 0,
+                "displayOrder": 4,
                 "config": {
                     "title": "Admission Deposit & Balance",
                     "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
@@ -42,7 +42,7 @@
             },
             "allergies": {
                 "type": "allergies",
-                "displayOrder": 2
+                "displayOrder": 3
             },
             "forms-v2-react": {
                 "type": "formsV2React",
@@ -110,7 +110,7 @@
                 "showCertainty": true,
                 "showOrder": true,
                 "showDetailsButton": true,
-                "displayOrder": 3
+                "displayOrder": 0
             },
             "navigationLinksControl": {
                 "translationKey": "DASHBOARD_TITLE_NAVIGATION_LINKS_CONTROL_KEY",
@@ -166,7 +166,7 @@
             "treatments": {
                 "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
                 "type": "treatment",
-                "displayOrder": 6,
+                "displayOrder": 2,
                 "dashboardConfig": {
                     "showFlowSheet": true,
                     "showListView": true,
@@ -795,7 +795,7 @@
             "conditions": {
                 "translationKey": "CONDITION_LIST_DISPLAY_CONTROL_TITLE",
                 "type": "conditionsList",
-                "displayOrder": 4
+                "displayOrder": 6
             },
             "patientAppointments": {
                 "type": "custom",
