@@ -86,7 +86,18 @@ angular.module('admin')
 
             function errText(e) {
                 var d = e && e.data;
-                if (d && d.error && d.error.message) { return d.error.message.replace(/\[.*$/, ''); }
+                if (d && d.error && d.error.message) {
+                    var m = d.error.message.replace(/\[.*$/, '');
+                    var need = /must have the following privileges in order to assign them:\s*(.*)$/i.exec(m);
+                    if (need) {
+                        var list = need[1].split(/,\s*/).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+                        return 'your own login does not hold ' + list.length + ' of the privileges this role has (' + list.slice(0, 8).join(', ') +
+                            (list.length > 8 ? ', ...' : '') + '). OpenMRS only lets you save a role if you hold all of its privileges. ' +
+                            'If these were granted to you recently, log out and log in again; otherwise ask a System Developer to save this role.';
+                    }
+                    return m;
+                }
+                if (e && e.message) { return e.message; }
                 return (e && e.status ? 'HTTP ' + e.status : 'request failed');
             }
             function flash(type, msg) {
@@ -107,6 +118,19 @@ angular.module('admin')
                     });
                 }
                 return page(0);
+            }
+            // MySQL compares privilege names case-insensitively, JavaScript does not: always use the stored spelling.
+            function canon(n) {
+                return (n && $scope.privLower && $scope.privLower[String(n).toLowerCase()]) || n;
+            }
+            function setPrivs(list) {
+                var privs = {}, lower = {};
+                list.forEach(function (p) {
+                    if (!p.retired) { privs[p.name] = {name: p.name, uuid: p.uuid, description: p.description || ''}; }
+                    if (!lower[p.name.toLowerCase()] || !p.retired) { lower[p.name.toLowerCase()] = p.name; }
+                });
+                $scope.privs = privs;
+                $scope.privLower = lower;
             }
             function getJson(url) {
                 return $http.get(url, {params: {t: Date.now()}}).then(function (r) { return r.data || {}; }, function () { return {}; });
@@ -188,14 +212,12 @@ angular.module('admin')
                     var me = (res[4] && res[4].user) || {};
                     // Only System Developers see or hand out the System Developer role (policy 2026-12-12)
                     $scope.meIsSD = (me.roles || []).some(function (x) { return (x.name || x.display) === 'System Developer'; });
-                    var privs = {};
-                    res[0].forEach(function (p) { if (!p.retired) { privs[p.name] = {name: p.name, uuid: p.uuid, description: p.description || ''}; } });
-                    $scope.privs = privs;
+                    setPrivs(res[0]);
                     $scope.roleUuid = {};
                     res[1].forEach(function (r) { $scope.roleUuid[r.name] = r.uuid; });
                     $scope.roles = res[1].filter(function (r) { return !r.retired && ($scope.meIsSD || r.name !== 'System Developer'); }).map(function (r) {
                         var d = {};
-                        (r.privileges || []).forEach(function (p) { d[p.name] = true; });
+                        (r.privileges || []).forEach(function (p) { d[canon(p.name)] = true; });
                         return {name: r.name, uuid: r.uuid, description: r.description || '', direct: d,
                             inherited: (r.inheritedRoles || []).map(function (x) { return x.name; })};
                     }).sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -289,7 +311,8 @@ angular.module('admin')
             // ---- system privileges an app needs (config/openmrs/apps/admin/appPrivilegeRequirements.json) ----
             $scope.needs = function (a) {
                 var r = $scope.requirements && $scope.requirements[a.privilege];
-                return r && r.privileges ? r.privileges.filter(function (p) { return $scope.privs[p]; }) : [];
+                if (!r || !r.privileges) { return []; }
+                return r.privileges.map(canon).filter(function (p, i, a) { return $scope.privs[p] && a.indexOf(p) === i; });
             };
             $scope.missingNeeds = function (a) {
                 return $scope.needs(a).filter(function (p) { return !$scope.has(p); });
@@ -342,7 +365,7 @@ angular.module('admin')
             // presets / bulk
             function setApps(list) {
                 $scope.apps.forEach(function (a) { delete $scope.draft.privs[a.privilege]; });
-                list.forEach(function (p) { if ($scope.privs[p] || $scope.apps.some(function (a) { return a.privilege === p; })) { $scope.draft.privs[p] = true; } });
+                list.map(canon).forEach(function (p) { if ($scope.privs[p] || $scope.apps.some(function (a) { return a.privilege === p; })) { $scope.draft.privs[p] = true; } });
                 recompute();
             }
             $scope.presets = [
@@ -424,15 +447,18 @@ angular.module('admin')
             };
             $scope.discard = function () { select($scope.selected); };
 
+            // Creates only privileges that do not exist in any spelling, then reloads the list so every
+            // uuid sent to OpenMRS is one it really stored (a uuid it does not know becomes null -> HTTP 500).
             function ensurePrivileges(names) {
-                var missing = names.filter(function (n) { return !$scope.privs[n]; });
+                var missing = names.filter(function (n) { return !$scope.privLower[n.toLowerCase()]; });
+                if (!missing.length) { return $q.when(); }
                 return missing.reduce(function (chain, n) {
                     return chain.then(function () {
-                        return $http.post(REST + '/privilege', {name: n, description: 'Bahmni app access: ' + n}).then(function (r) {
-                            $scope.privs[n] = {name: n, uuid: r.data.uuid, description: r.data.description || ''};
-                        });
+                        return $http.post(REST + '/privilege', {name: n, description: 'Bahmni app access: ' + n});
                     });
-                }, $q.when());
+                }, $q.when()).then(function () {
+                    return getAll('privilege', 'custom:(uuid,name,description,retired)');
+                }).then(setPrivs);
             }
 
             $scope.save = function () {
@@ -449,8 +475,14 @@ angular.module('admin')
                 var roleName = $scope.selected.name;
                 var wanted = Object.keys($scope.draft.privs).filter(function (p) { return $scope.draft.privs[p]; });
                 ensurePrivileges(wanted).then(function () {
+                    var uuids = [], bad = [];
+                    wanted.map(canon).forEach(function (n) {
+                        var p = $scope.privs[n];
+                        if (!p || !p.uuid) { bad.push(n); } else if (uuids.indexOf(p.uuid) < 0) { uuids.push(p.uuid); }
+                    });
+                    if (bad.length) { return $q.reject({message: 'these privileges do not exist or are retired: ' + bad.join(', ') + '. Untick them and save again.'}); }
                     var body = {
-                        privileges: wanted.map(function (n) { return $scope.privs[n].uuid; }),
+                        privileges: uuids,
                         inheritedRoles: $scope.draft.inherited.map(function (n) { return $scope.roleUuid[n]; }).filter(Boolean)
                     };
                     return $http.post(REST + '/role/' + $scope.selected.uuid, body, {headers: {'Content-Type': 'application/json'}});
