@@ -1,167 +1,213 @@
 {
-    "bahmniAdtAdmitContinueVisit":{
+    "bahmniAdtAdmitContinueVisit": {
         "id": "bahmni.adt.admit.continue.visit",
         "extensionPointId": "org.bahmni.adt.admit.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "displayFunction": "getDisplayForContinuingVisit",
-            "action":"admit",
-            "showCondition":"visitExists"
+            "action": "admit",
+            "showCondition": "visitExists"
         },
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtAdmitCancel":{
+    "bahmniAdtAdmitCancel": {
         "id": "bahmni.adt.admit.cancel",
         "extensionPointId": "org.bahmni.adt.admit.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Cancel",
-            "action":"cancel"
+            "action": "cancel"
         },
         "order": 3,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtTransferSave":{
+    "bahmniAdtTransferSave": {
         "id": "bahmni.adt.transfer.save",
         "extensionPointId": "org.bahmni.adt.transfer.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Transfer",
-            "action":"transfer"
+            "action": "transfer"
         },
         "order": 1,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtTransferCancel":{
+    "bahmniAdtTransferCancel": {
         "id": "bahmni.adt.transfer.cancel",
         "extensionPointId": "org.bahmni.adt.transfer.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Cancel",
-            "action":"cancel"
+            "action": "cancel"
         },
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtDischargeSave":{
+    "bahmniAdtDischargeSave": {
         "id": "bahmni.adt.discharge.save",
         "extensionPointId": "org.bahmni.adt.discharge.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Discharge",
-            "action":"discharge"
+            "action": "discharge"
         },
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtDischargeCancel":{
+    "bahmniAdtDischargeCancel": {
         "id": "bahmni.adt.discharge.cancel",
         "extensionPointId": "org.bahmni.adt.discharge.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Cancel",
-            "action":"cancel"
+            "action": "cancel"
         },
         "order": 3,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtReferSave":{
+    "bahmniAdtReferSave": {
         "id": "bahmni.adt.refer.save",
         "extensionPointId": "org.bahmni.adt.refer.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Refer",
-            "action":"refer"
+            "action": "refer"
         },
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtReferCancel":{
+    "bahmniAdtReferCancel": {
         "id": "bahmni.adt.refer.cancel",
         "extensionPointId": "org.bahmni.adt.refer.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Cancel",
-            "action":"cancel"
+            "action": "cancel"
         },
         "order": 3,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtUndoDischarge":{
+    "bahmniAdtUndoDischarge": {
         "id": "bahmni.adt.undo.discharge",
         "extensionPointId": "org.bahmni.adt.undo.discharge.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Undo Discharge",
-            "action":"undoDischarge"
+            "action": "undoDischarge"
         },
         "order": 1,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtUndoDischargeCancel":{
+    "bahmniAdtUndoDischargeCancel": {
         "id": "bahmni.adt.undo.discharge.cancel",
         "extensionPointId": "org.bahmni.adt.undo.discharge.action",
         "type": "config",
-        "extensionParams" : {
+        "extensionParams": {
             "display": "Cancel",
-            "action":"cancel"
+            "action": "cancel"
         },
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtPatientsSearchPatientsToAdmit":{
+    "bahmniAdtPatientsSearchPatientsToAdmit": {
         "id": "bahmni.adt.patients.search.patientsToAdmit",
         "extensionPointId": "org.bahmni.patient.search",
         "type": "config",
         "extensionParams": {
             "searchHandler": "emrapi.sqlSearch.patientsToAdmit",
             "translationKey": "MODULE_LABEL_TO_ADMIT_KEY",
-            "forwardUrl":"#/patient/{{patientUuid}}/visit/{{visitUuid}}/admit"
+            "forwardUrl": "#/patient/{{patientUuid}}/visit/{{visitUuid}}/admit"
         },
         "label": "To Admit",
         "order": 1,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtPatientsSearchPatientsAdmitted":{
+    "bahmniAdtPatientsSearchPatientsAdmitted": {
         "id": "bahmni.adt.patients.search.patientsAdmitted",
         "extensionPointId": "org.bahmni.patient.search",
         "type": "config",
         "extensionParams": {
             "searchHandler": "emrapi.sqlSearch.admittedPatients",
             "translationKey": "MODULE_LABEL_ADMITTED_KEY",
-            "forwardUrl" : "#/patient/{{patientUuid}}/visit/{{visitUuid}}/transfer"
+            "forwardUrl": "#/patient/{{patientUuid}}/visit/{{visitUuid}}/transfer"
         },
         "label": "Admitted",
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtPatientsSearchPatientsToTransfer":{
+    "bahmniAdtPatientsSearchPatientsToTransfer": {
         "id": "bahmni.adt.patients.search.patientsToTransfer",
         "extensionPointId": "org.bahmni.patient.search",
         "type": "config",
         "extensionParams": {
-          "searchHandler": "emrapi.sqlSearch.patientsToTransfer",
-          "translationKey": "MODULE_LABEL_TO_TRANSFER_KEY",
-          "forwardUrl" :  "#/patient/{{patientUuid}}/visit/{{visitUuid}}/transfer"
+            "searchHandler": "emrapi.sqlSearch.patientsToTransfer",
+            "translationKey": "MODULE_LABEL_TO_TRANSFER_KEY",
+            "forwardUrl": "#/patient/{{patientUuid}}/visit/{{visitUuid}}/transfer"
         },
         "label": "To Transfer",
         "order": 3,
         "requiredPrivilege": "app:adt"
-       
-      },   
-    "bahmniAdtPatientsSearchPatientsToAppoint":{
-      "id": "bahmni.adt.patients.search.patientsToAppoint",
-      "extensionPointId": "org.bahmni.patient.search",
-      "type": "config",
-      "extensionParams": {
-        "searchHandler": "emrapi.sqlSearch.patientsToAppoint",
-        "translationKey": "MODULE_LABEL_TO_APPOINT_KEY",
-        "forwardUrl" : "/appointments/#/home/manage/appointments/list/new"
-      },
-      "label": "To Appoint",
-      "order": 3,
-      "requiredPrivilege": "app:adt"
-     
+    },
+    "bahmniAdtPatientsSearchPatientsToAppoint": {
+        "id": "bahmni.adt.patients.search.patientsToAppoint",
+        "extensionPointId": "org.bahmni.patient.search",
+        "type": "config",
+        "extensionParams": {
+            "searchHandler": "emrapi.sqlSearch.patientsToAppoint",
+            "translationKey": "MODULE_LABEL_TO_APPOINT_KEY",
+            "forwardUrl": "/appointments/#/home/manage/appointments/list/new"
+        },
+        "label": "To Appoint",
+        "order": 3,
+        "requiredPrivilege": "app:adt"
+    },
+    "bahmniAdtPatientsWithLabResults": {
+        "id": "bahmni.adt.patients.search.labResults",
+        "extensionPointId": "org.bahmni.patient.search",
+        "type": "config",
+        "extensionParams": {
+            "searchHandler": "emrapi.sqlSearch.ipdPatientsWithLabResults",
+            "translationKey": "Lab Results",
+            "descriptionKey": "Admitted patients in this ward with lab results in the last 48 hours",
+            "view": "tabular",
+            "refreshTime": 60,
+            "forwardUrl": "../clinical/#/default/patient/{{patientUuid}}/dashboard"
+        },
+        "label": "Lab Results",
+        "order": 5,
+        "requiredPrivilege": "app:adt"
+    },
+    "bahmniAdtPatientsWithRadiologyResults": {
+        "id": "bahmni.adt.patients.search.radiologyResults",
+        "extensionPointId": "org.bahmni.patient.search",
+        "type": "config",
+        "extensionParams": {
+            "searchHandler": "emrapi.sqlSearch.ipdPatientsWithRadiologyResults",
+            "translationKey": "Radiology Results",
+            "descriptionKey": "Admitted patients in this ward with radiology results in the last 48 hours",
+            "view": "tabular",
+            "refreshTime": 60,
+            "forwardUrl": "../clinical/#/default/patient/{{patientUuid}}/dashboard"
+        },
+        "label": "Radiology Results",
+        "order": 6,
+        "requiredPrivilege": "app:adt"
+    },
+    "bahmniAdtPatientsWithPathologyResults": {
+        "id": "bahmni.adt.patients.search.pathologyResults",
+        "extensionPointId": "org.bahmni.patient.search",
+        "type": "config",
+        "extensionParams": {
+            "searchHandler": "emrapi.sqlSearch.ipdPatientsWithPathologyResults",
+            "translationKey": "Pathology Results",
+            "descriptionKey": "Admitted patients in this ward with pathology results in the last 48 hours",
+            "view": "tabular",
+            "refreshTime": 60,
+            "forwardUrl": "../clinical/#/default/patient/{{patientUuid}}/dashboard"
+        },
+        "label": "Pathology Results",
+        "order": 7,
+        "requiredPrivilege": "app:adt"
     }
 }
