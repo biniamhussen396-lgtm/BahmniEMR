@@ -22,9 +22,6 @@ angular.module('bahmni.common.domain')
                         encounter.providers.push({"uuid": providerData.uuid});
                     } else if ($rootScope.currentProvider && $rootScope.currentProvider.uuid) {
                         encounter.providers.push({"uuid": $rootScope.currentProvider.uuid});
-                    } else {
-                        // Safe fallback to UNKNOWN provider if none is active
-                        encounter.providers.push({"uuid": "f9badd80-ab76-11e2-9e96-0800200c9a66"});
                     }
                 }
                 return encounter;
@@ -100,12 +97,41 @@ angular.module('bahmni.common.domain')
                 }
             };
 
+            var getLastActiveVisitUuid = function (patientUuid) {
+                var params = {
+                    q: "emrapi.getLastActiveVisitUuid",
+                    patientUuid: patientUuid
+                };
+
+                return $http.get('/openmrs/ws/rest/v1/bahmnicore/sql', {
+                    params: params,
+                    withCredentials: true
+                });
+            };
+
             this.create = function (encounter) {
                 encounter = this.buildEncounter(encounter);
 
-                return $http.post(Bahmni.Common.Constants.bahmniEncounterUrl, encounter, {
-                    withCredentials: true
-                });
+                if (encounter.visitUuid) {
+                    return $http.post(
+                        Bahmni.Common.Constants.bahmniEncounterUrl,
+                        encounter,
+                        { withCredentials: true }
+                    );
+                }
+
+                return getLastActiveVisitUuid(encounter.patientUuid)
+                    .then(function (response) {
+                        if (response.data && response.data.length > 0) {
+                            encounter.visitUuid = response.data[0].uuid;
+                        }
+
+                        return $http.post(
+                            Bahmni.Common.Constants.bahmniEncounterUrl,
+                            encounter,
+                            { withCredentials: true }
+                        );
+                    });
             };
 
             this.delete = function (encounterUuid, reason) {
@@ -136,6 +162,8 @@ angular.module('bahmni.common.domain')
             };
 
             var searchWithoutEncounterDate = function (visitUuid) {
+                console.log(visitUuid, "visitUuid");
+
                 return $http.post(Bahmni.Common.Constants.bahmniEncounterUrl + '/find', {
                     visitUuids: [visitUuid],
                     includeAll: Bahmni.Common.Constants.includeAllObservations
@@ -198,6 +226,7 @@ angular.module('bahmni.common.domain')
 
             this.discharge = function (encounterData) {
                 var encounter = this.buildEncounter(encounterData);
+                console.log(encounter, "discharge encounter");
                 return $http.post(Bahmni.Common.Constants.dischargeUrl, encounter, {
                     withCredentials: true
                 });
