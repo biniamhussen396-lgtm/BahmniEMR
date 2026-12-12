@@ -23,6 +23,12 @@
     .dm-unmapped { margin-top: 14px; }
     .dm-unmapped .label { display: inline-block; margin: 0 4px 4px 0; cursor: pointer; font-size: 12px; padding: 4px 8px; }
 </style>
+<div ng-if="!access.checked" style="padding: 30px; text-align: center; color: #64748b;"><i class="fa fa-spinner fa-spin"></i> Checking access…</div>
+<div ng-if="access.checked && !access.ok" style="max-width: 560px; margin: 40px auto; padding: 22px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 10px; color: #991b1b;">
+  <div style="font-size: 18px; font-weight: 700; margin-bottom: 6px;"><i class="fa fa-lock"></i> Access denied</div>
+  <div style="font-size: 14px;">You need the privilege <code>{{ access.privilege }}</code> to use Dagu Mappings. Ask a system administrator to add it to your role (Admin &rarr; Home Apps &amp; Role Permissions, or OpenMRS &rarr; Manage Roles).</div>
+</div>
+<div ng-if="access.checked && access.ok">
 
 <div class="dm-head">
     <div>
@@ -172,4 +178,5 @@
         <strong>Not mapped yet ({{data.unmappedOpenmrs.length}}):</strong> <span class="text-muted">click one to map it</span><br>
         <span class="label label-warning" ng-repeat="o in data.unmappedOpenmrs | orderBy:'name'" ng-click="mapUnmapped(o)">{{o.name}}</span>
     </div>
+</div>
 </div>

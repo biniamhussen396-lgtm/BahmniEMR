@@ -15,6 +15,12 @@
     .as-ov { border: 1px dashed #cbd5e1; border-radius: 6px; padding: 5px 8px; margin-bottom: 5px; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     @media (max-width: 900px) { .as-hide-sm { display: none; } }
   </style>
+<div ng-if="!access.checked" style="padding: 30px; text-align: center; color: #64748b;"><i class="fa fa-spinner fa-spin"></i> Checking access…</div>
+<div ng-if="access.checked && !access.ok" style="max-width: 560px; margin: 40px auto; padding: 22px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 10px; color: #991b1b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <div style="font-size: 18px; font-weight: 700; margin-bottom: 6px;"><i class="fa fa-lock"></i> Access denied</div>
+  <div style="font-size: 14px;">You need the privilege <code>{{ access.privilege }}</code> to use Admission &amp; Visit Status. Ask a system administrator to add it to your role (Admin &rarr; Home Apps &amp; Role Permissions, or OpenMRS &rarr; Manage Roles).</div>
+</div>
+<div ng-if="access.checked && access.ok">
 
   <!-- Header -->
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
@@ -301,4 +307,5 @@
       <p class="as-muted" style="margin: 8px 0 0;">Visits are also ended by the Auto-Close Visits page (Admin) and when staff start a new visit for an admitted patient. Ask staff to use Transfer, not a new visit, for admitted patients.</p>
     </div>
   </div>
+</div>
 </div>

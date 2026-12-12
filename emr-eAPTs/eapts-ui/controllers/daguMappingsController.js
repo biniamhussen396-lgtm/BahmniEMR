@@ -174,5 +174,20 @@ angular.module('bahmni.emr.eapts')
             return f && !f.saving && f.key && f.target;
         };
 
-        $scope.loadTypes();
+
+        // ---- Access: privilege app:admin:daguMappings (or SuperAdmin / System Developer / Privilege Level: Full) ----
+        $scope.access = {checked: false, ok: false, privilege: 'app:admin:daguMappings'};
+        function checkAccess() {
+            return $http.get('/openmrs/ws/rest/v1/session', {params: {v: 'custom:(authenticated,user:(username,privileges:(name),roles:(name)))'}})
+                .then(function (r) {
+                    var u = (r.data && r.data.user) || {};
+                    var privs = (u.privileges || []).map(function (p) { return p.name || p; });
+                    var roles = (u.roles || []).map(function (x) { return x.name || x; });
+                    var superRole = ['SuperAdmin', 'System Developer', 'Privilege Level: Full'].some(function (x) { return roles.indexOf(x) >= 0; });
+                    $scope.access.ok = !!(r.data && r.data.authenticated) && (superRole || privs.indexOf('app:admin:daguMappings') >= 0 || u.username === 'admin');
+                }, function () { $scope.access.ok = false; })
+                .finally(function () { $scope.access.checked = true; });
+        }
+
+        checkAccess().then(function () { if ($scope.access.ok) $scope.loadTypes(); });
     }]);

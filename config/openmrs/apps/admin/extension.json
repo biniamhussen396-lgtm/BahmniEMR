@@ -294,7 +294,7 @@
     "url": "/eapts/#!/dagu-mappings",
     "icon": "fa-random",
     "order": 25,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:daguMappings"
   },
   "admissionStatus": {
     "id": "bahmni.admin.admissionStatus",
@@ -305,6 +305,6 @@
     "url": "#/admissionStatus",
     "icon": "fa-bed",
     "order": 21,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:admissionStatus"
   }
 }
