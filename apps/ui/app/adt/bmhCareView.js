@@ -3,6 +3,9 @@
  *  1. The "Select a Ward" dropdown lists only the ward the user logged in to (or the ward of the room they
  *     logged in to). A login location that is not a ward (e.g. IPD, Liaison) still sees every ward.
  *  2. Dates written as "12 Dec 2026" also show the Ethiopian date: "12 Dec 2026 (EC 03/04/2019)".
+ *  3. The dropdown opens on the login ward: the Care View restores the last chosen ward from
+ *     localStorage "selected_wards" (and shows "Select a Ward" when that copy no longer matches a list item);
+ *     without a stored choice it selects the first ward of the (filtered) list, i.e. the login ward.
  * The ward list comes from GET /openmrs/ws/rest/v1/admissionLocation (bahmni ipd micro-frontend, axios/XHR).
  */
 (function () {
@@ -82,6 +85,14 @@
         window.fetch = wrapped;
     }
 
+    // ---------- default ward = login ward ----------
+    function resetStoredWard() {
+        if (!/careViewDashboard/.test(window.location.hash || '')) { return; }
+        try { window.localStorage.removeItem('selected_wards'); } catch (e) { /* storage blocked */ }
+    }
+    resetStoredWard();                                  // page opened directly on the Care View
+    window.addEventListener('hashchange', resetStoredWard);   // registered before Angular's router listener
+
     // ---------- Ethiopian date next to "DD MMM YYYY" in the Care View ----------
     var MONTHS = {Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11};
     function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -134,5 +145,5 @@
     }
     start();
 
-    window.bmhCareView = {filterWards: filterWards, ethiopian: ethiopian, addEc: addEc};
+    window.bmhCareView = {filterWards: filterWards, ethiopian: ethiopian, addEc: addEc, resetStoredWard: resetStoredWard};
 })();
