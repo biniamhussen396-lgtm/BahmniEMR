@@ -5083,7 +5083,16 @@ def _query_active_triaged_visits():
         MAX(CASE WHEN cn.name IN ('Central Triage Form', 'Main triage Form') OR LOWER(COALESCE(vt.name,'')) LIKE '%central triage%' OR LOWER(COALESCE(l.name,'')) LIKE '%central triage%' THEN 1 ELSE 0 END) AS is_central,
         MAX(CASE WHEN cn.name IN ('Emergency Department Triage Form', 'ED Triage Form - GYN', 'Pediatrics Triage Form', 'Triage Color Result', 'Triage Score Result', 'Triage Record Vital Sign', 'Triage color', 'Triage category', 'Time seen by triage officer') OR LOWER(COALESCE(vt.name,'')) LIKE '%emergency triage%' OR LOWER(COALESCE(l.name,'')) LIKE '%emergency triage%' THEN 1 ELSE 0 END) AS is_em,
         DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') AS db_now,
-        MAX(CASE WHEN (cn.name = 'Disposition' AND LOWER(COALESCE(ans_cn.name,'')) IN ('emergency keep', 'emergency kept')) OR LOWER(COALESCE(vt.name,'')) LIKE '%emergency keep%' OR LOWER(COALESCE(l.name,'')) LIKE '%emergency keep%' THEN 1 ELSE 0 END) AS is_emergency_keep
+        MAX(CASE WHEN (cn.name = 'Disposition' AND LOWER(COALESCE(ans_cn.name,'')) IN ('emergency keep', 'emergency kept')) OR LOWER(COALESCE(vt.name,'')) LIKE '%emergency keep%' OR LOWER(COALESCE(l.name,'')) LIKE '%emergency keep%' THEN 1 ELSE 0 END) AS is_emergency_keep,
+        GREATEST(
+          (SELECT COUNT(*) FROM encounter ae JOIN encounter_type aet ON aet.encounter_type_id = ae.encounter_type
+             WHERE ae.visit_id = v.visit_id AND ae.voided = 0 AND aet.name = 'ADMISSION'
+               AND NOT EXISTS (SELECT 1 FROM encounter de JOIN encounter_type det ON det.encounter_type_id = de.encounter_type
+                               WHERE de.patient_id = v.patient_id AND de.voided = 0 AND det.name = 'DISCHARGE'
+                                 AND de.encounter_datetime >= ae.encounter_datetime)),
+          (SELECT COUNT(*) FROM bed_patient_assignment_map bpa
+             WHERE bpa.patient_id = v.patient_id AND bpa.date_stopped IS NULL AND bpa.voided = 0)
+        ) AS has_active_admission
     FROM visit v
     JOIN patient p ON v.patient_id = p.patient_id AND p.voided = 0
     LEFT JOIN patient_identifier pi ON p.patient_id = pi.patient_id AND pi.voided = 0 AND pi.preferred = 1
@@ -5116,6 +5125,10 @@ def _query_active_triaged_visits():
         vt_low = parts[4].lower()
         loc_low = parts[5].lower()
         is_admitted = any(k in vt_low or k in loc_low for k in admitted_kw)
+        # 2026-12-12: also treat as admitted when the visit holds an ADMISSION encounter with no later
+        # DISCHARGE, or the patient still has an open bed assignment (admissions recorded in OPD/clinic visit types).
+        if len(parts) > 13 and parts[13].strip() not in ("", "0", "NULL"):
+            is_admitted = True
         c_time = parts[7] if parts[7] and parts[7] != "NULL" else ""
         e_time = parts[8] if parts[8] and parts[8] != "NULL" else ""
         triage_time = e_time or c_time or parts[6]

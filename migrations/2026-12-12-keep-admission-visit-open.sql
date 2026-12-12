@@ -69,21 +69,21 @@ DELIMITER ;
 
 -- Visit used for new orders/consultations (encounterService.js): the patient's open visit,
 -- preferring the open visit that holds the admission.
+-- v2 (2026-12-12 07:36): wrapped in a derived table. bahmnicore/sql returned the newest visit
+-- with the first version (ORDER BY EXISTS ... was not honoured through the API). Also an admission
+-- only counts while no DISCHARGE follows it.
 UPDATE global_property
-   SET property_value = 'SELECT
-    v.uuid
-FROM
-    visit v
-    INNER JOIN person p ON p.person_id = v.patient_id
-WHERE
-    p.uuid = ${patientUuid}
-    AND v.voided = 0
-    AND (v.date_stopped IS NULL OR v.date_stopped > NOW())
-ORDER BY
-    EXISTS (SELECT 1 FROM encounter e INNER JOIN encounter_type et ON et.encounter_type_id = e.encounter_type
-             WHERE e.visit_id = v.visit_id AND e.voided = 0 AND et.name = ''ADMISSION'') DESC,
-    v.date_started DESC, v.visit_id DESC
-LIMIT
-    1;',
-       description = 'Get the patient''s open visit UUID (the admission visit first); none when the patient has no open visit'
+   SET property_value = 'SELECT x.uuid FROM (
+  SELECT v.uuid, v.date_started, v.visit_id,
+    (SELECT COUNT(*) FROM encounter a INNER JOIN encounter_type at ON at.encounter_type_id = a.encounter_type
+      WHERE a.visit_id = v.visit_id AND a.voided = 0 AND at.name = ''ADMISSION''
+        AND NOT EXISTS (SELECT 1 FROM encounter d INNER JOIN encounter_type dt ON dt.encounter_type_id = d.encounter_type
+                        WHERE d.patient_id = v.patient_id AND d.voided = 0 AND dt.name = ''DISCHARGE''
+                          AND d.encounter_datetime >= a.encounter_datetime)) AS active_admission
+  FROM visit v INNER JOIN person p ON p.person_id = v.patient_id
+  WHERE p.uuid = ${patientUuid} AND v.voided = 0 AND (v.date_stopped IS NULL OR v.date_stopped > NOW())
+) x
+ORDER BY (x.active_admission > 0) DESC, x.date_started DESC, x.visit_id DESC
+LIMIT 1',
+       description = 'Get the patient''s open visit UUID (a visit with an active admission first); none when the patient has no open visit'
  WHERE property = 'emrapi.getLastActiveVisitUuid';

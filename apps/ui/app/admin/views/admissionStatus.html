@@ -1,0 +1,233 @@
+<div class="admission-status-page" style="padding: 20px; max-width: 1500px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b;">
+  <style>
+    .as-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .as-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #64748b; background: #f8fafc; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; position: sticky; top: 0; }
+    .as-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .as-table tr:hover td { background: #fafcff; }
+    .as-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 0 4px 4px 0; white-space: nowrap; }
+    .as-btn { border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; border: 1px solid #cbd5e1; background: white; color: #334155; cursor: pointer; white-space: nowrap; }
+    .as-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .as-btn-primary { background: #0f766e; border-color: #0d9488; color: white; }
+    .as-btn-danger { background: white; border-color: #fca5a5; color: #b91c1c; }
+    .as-card { background: white; padding: 14px 16px; border-radius: 10px; border: 1px solid #e2e8f0; cursor: pointer; transition: box-shadow .15s; }
+    .as-card:hover { box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+    .as-muted { color: #64748b; font-size: 12px; }
+    .as-ov { border: 1px dashed #cbd5e1; border-radius: 6px; padding: 5px 8px; margin-bottom: 5px; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    @media (max-width: 900px) { .as-hide-sm { display: none; } }
+  </style>
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #0f766e, #2563eb); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+        <i class="fa fa-bed"></i>
+      </div>
+      <div>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 700;">Admission &amp; Visit Status</h2>
+        <div class="as-muted">Admitted patients must keep an open admission visit until the physician discharges them. Find and fix patients whose visit status is wrong.
+          <span ng-if="loadedAt">Checked: <strong>{{ loadedAt }}</strong></span></div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="as-btn" ng-click="load()" ng-disabled="loading"><i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Refresh</button>
+      <button type="button" class="as-btn" ng-click="exportCsv()" ng-disabled="loading || !rows.length"><i class="fa fa-download"></i> Export CSV</button>
+      <button type="button" class="as-btn as-btn-primary" ng-click="reopenAllCritical()" ng-disabled="loading || !counts.NO_OPEN_VISIT">
+        <i class="fa fa-wrench"></i> Reopen all "no open visit" ({{ counts.NO_OPEN_VISIT || 0 }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Status banner -->
+  <div ng-if="status.message" style="padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600;"
+       ng-style="{'background': status.type==='error' ? '#fef2f2' : '#ecfdf5', 'color': status.type==='error' ? '#b91c1c' : '#047857', 'border': status.type==='error' ? '1px solid #fecaca' : '1px solid #a7f3d0'}">
+    <span><i class="fa" ng-class="status.type==='error' ? 'fa-exclamation-triangle' : 'fa-check-circle'"></i> {{ status.message }}</span>
+    <button type="button" ng-click="clearStatus()" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit;">&times;</button>
+  </div>
+
+  <!-- Safeguard banner -->
+  <div ng-if="health.triggerInstalled !== undefined && (health.triggerInstalled != 1 || health.lookupMode !== 'admission-first')"
+       style="padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 13px;">
+    <i class="fa fa-shield"></i> <strong>Safeguard incomplete.</strong>
+    <span ng-if="health.triggerInstalled != 1">The database guard that keeps admission visits open is not installed. </span>
+    <span ng-if="health.lookupMode !== 'admission-first'">The active-visit lookup is "{{ health.lookupMode }}", not admission-first. </span>
+    See the Safeguards tab.
+  </div>
+
+  <!-- Summary cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px;">
+    <div class="as-card" style="border-left: 4px solid #0284c7;" ng-click="filter.problemsOnly=false; filter.issue=''; setTab('patients')">
+      <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b;">Patients in beds</div>
+      <div style="font-size: 26px; font-weight: 800; margin-top: 2px;">{{ counts.inBed || 0 }}</div>
+      <div class="as-muted">{{ counts.total || 0 }} admitted or in bed</div>
+    </div>
+    <div class="as-card" style="border-left: 4px solid #16a34a;" ng-click="filter.problemsOnly=false; filter.issue=''; setTab('patients')">
+      <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b;">Status correct</div>
+      <div style="font-size: 26px; font-weight: 800; color: #15803d; margin-top: 2px;">{{ counts.healthy || 0 }}</div>
+      <div class="as-muted">{{ counts.problems || 0 }} need attention</div>
+    </div>
+    <div class="as-card" ng-repeat="k in issueKeys" ng-style="{'border-left': '4px solid ' + issueMeta[k].color, 'background': filter.issue===k ? issueMeta[k].bg : 'white'}" ng-click="showIssue(k)" title="{{ issueMeta[k].help }}">
+      <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b;">{{ issueMeta[k].label }}</div>
+      <div style="font-size: 26px; font-weight: 800; margin-top: 2px;" ng-style="{'color': counts[k] ? issueMeta[k].color : '#94a3b8'}">{{ counts[k] || 0 }}</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+    <button type="button" class="as-btn" ng-click="setTab('patients')" ng-style="{'background': activeTab==='patients' ? '#0f172a' : 'white', 'color': activeTab==='patients' ? 'white' : '#475569'}" style="padding: 8px 14px;">
+      <i class="fa fa-users"></i> Patients
+    </button>
+    <button type="button" class="as-btn" ng-click="setTab('closures')" ng-style="{'background': activeTab==='closures' ? '#0f172a' : 'white', 'color': activeTab==='closures' ? 'white' : '#475569'}" style="padding: 8px 14px;">
+      <i class="fa fa-history"></i> Admission visits closed (24 h) ({{ closures.length }})
+    </button>
+    <button type="button" class="as-btn" ng-click="setTab('safeguards')" ng-style="{'background': activeTab==='safeguards' ? '#0f172a' : 'white', 'color': activeTab==='safeguards' ? 'white' : '#475569'}" style="padding: 8px 14px;">
+      <i class="fa fa-shield"></i> Safeguards
+    </button>
+  </div>
+
+  <!-- Patients tab -->
+  <div ng-if="activeTab==='patients'" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <div style="display: flex; gap: 10px; padding: 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; align-items: center;">
+      <input type="text" ng-model="filter.text" placeholder="Search ID, name, bed, visit type" style="flex: 1 1 220px; min-width: 180px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+      <select ng-model="filter.ward" style="padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; min-width: 160px;">
+        <option value="">All wards</option>
+        <option ng-repeat="w in wards" value="{{ w }}">{{ w }}</option>
+      </select>
+      <select ng-model="filter.issue" style="padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; min-width: 180px;">
+        <option value="">Any problem</option>
+        <option ng-repeat="k in issueKeys" value="{{ k }}">{{ issueMeta[k].label }}</option>
+      </select>
+      <label style="font-size: 13px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" ng-model="filter.problemsOnly" style="margin: 0;"> Problems only
+      </label>
+    </div>
+
+    <div ng-if="loading && !rows.length" style="padding: 30px; text-align: center;" class="as-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</div>
+
+    <div style="overflow-x: auto; max-height: 70vh;">
+      <table class="as-table" ng-if="rows.length">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Ward / Bed</th>
+            <th class="as-hide-sm">Admitted</th>
+            <th>Admission visit</th>
+            <th>Other open visits</th>
+            <th>Problems</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="r in rows | filter:rowMatches | orderBy:['worst','ward','room','bed']">
+            <td>
+              <a ng-href="{{ dashboardUrl(r) }}" target="_blank" style="font-weight: 700; color: #0f766e;">{{ r.identifier }}</a>
+              <div>{{ r.name }}</div>
+              <div ng-if="r.dead == 1" class="as-chip" style="background: #fee2e2; color: #7f1d1d;">Deceased</div>
+            </td>
+            <td>
+              <div ng-if="r.inBed"><strong>{{ r.ward }}</strong></div>
+              <div ng-if="r.inBed" class="as-muted">{{ r.room !== r.ward ? r.room + ' · ' : '' }}Bed {{ r.bed }}</div>
+              <div ng-if="r.inBed" class="as-muted">since {{ r.bedSince }}</div>
+              <span ng-if="!r.inBed" class="as-muted">No bed</span>
+            </td>
+            <td class="as-hide-sm">
+              <div>{{ r.admittedAt || '—' }}</div>
+              <div ng-if="r.lastDischarge && r.lastDischarge !== 'NULL'" class="as-muted">last discharge {{ r.lastDischarge }}</div>
+            </td>
+            <td>
+              <div ng-if="r.admVisitUuid">
+                <strong>{{ r.admVisitType }}</strong>
+                <div class="as-muted">started {{ r.admVisitStarted }}</div>
+                <span ng-if="r.admOpen" class="as-chip" style="background: #dcfce7; color: #166534;">Open</span>
+                <span ng-if="!r.admOpen" class="as-chip" style="background: #fee2e2; color: #991b1b;">Closed {{ r.admVisitStopped }}</span>
+                <div ng-if="!r.admOpen && r.admVisitClosedBy && r.admVisitClosedBy !== 'NULL'" class="as-muted">by {{ r.admVisitClosedBy }}</div>
+              </div>
+              <span ng-if="!r.admVisitUuid" class="as-muted">No admission record</span>
+            </td>
+            <td style="min-width: 220px;">
+              <span ng-if="!r.otherOpen.length" class="as-muted">None</span>
+              <div class="as-ov" ng-repeat="v in r.otherOpen">
+                <div>
+                  <strong>{{ v.type }}</strong>
+                  <div class="as-muted">{{ v.started }} · {{ v.encounterCount }} enc.</div>
+                </div>
+                <button type="button" class="as-btn as-btn-danger" ng-if="r.admOpen && v.admissionCount == 0"
+                        ng-click="closeExtraVisit(r, v)" ng-disabled="busy[v.uuid]" title="End this extra visit; the admission visit stays open">
+                  <i class="fa" ng-class="busy[v.uuid] ? 'fa-spinner fa-spin' : 'fa-times'"></i> Close
+                </button>
+              </div>
+            </td>
+            <td style="min-width: 170px;">
+              <span ng-if="!r.issues.length" class="as-chip" style="background: #dcfce7; color: #166534;"><i class="fa fa-check"></i> OK</span>
+              <span ng-repeat="k in r.issues" class="as-chip" title="{{ issueMeta[k].help }}"
+                    ng-style="{'background': issueMeta[k].bg, 'color': issueMeta[k].color, 'border': '1px solid ' + issueMeta[k].color}">{{ issueMeta[k].label }}</span>
+            </td>
+            <td style="text-align: right;">
+              <button type="button" class="as-btn as-btn-primary" ng-if="r.canReopen" ng-click="reopenAdmissionVisit(r)" ng-disabled="busy[r.patientUuid]">
+                <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-undo'"></i> Reopen admission visit
+              </button>
+              <div ng-if="!r.canReopen && r.issues.length" class="as-muted" style="max-width: 220px; margin-left: auto;">{{ issueMeta[r.issues[0]].help }}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div ng-if="!loading && rows.length && !visibleCount()" style="padding: 30px; text-align: center; color: #15803d; font-weight: 600;">
+        <i class="fa fa-check-circle"></i> No patients match. <span ng-if="filter.problemsOnly">Every admitted patient in this view has a correct visit status.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Closures tab -->
+  <div ng-if="activeTab==='closures'" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <div style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0;" class="as-muted">
+      Visits holding an admission that were closed in the last 24 hours. With the safeguard on, a visit only closes here after a discharge was recorded.
+      Rows without a discharge show who closed an admitted patient's visit.
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="as-table">
+        <thead><tr><th>Closed at</th><th>Patient ID</th><th>Visit type</th><th>Closed by</th><th>Discharge in visit</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="c in closures">
+            <td>{{ c.stoppedAt }}</td>
+            <td>{{ c.identifier }}</td>
+            <td>{{ c.visitType }}</td>
+            <td>{{ c.closedBy }}</td>
+            <td>
+              <span ng-if="c.hadDischarge == 1" class="as-chip" style="background: #dcfce7; color: #166534;">Yes</span>
+              <span ng-if="c.hadDischarge != 1" class="as-chip" style="background: #fee2e2; color: #991b1b;">No</span>
+            </td>
+          </tr>
+          <tr ng-if="!closures.length"><td colspan="5" class="as-muted" style="text-align: center; padding: 24px;">No admission visits closed in the last 24 hours.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Safeguards tab -->
+  <div ng-if="activeTab==='safeguards'" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+      <div style="font-weight: 700; margin-bottom: 6px;"><i class="fa fa-database"></i> Database guard</div>
+      <div>
+        <span ng-if="health.triggerInstalled == 1" class="as-chip" style="background: #dcfce7; color: #166534;"><i class="fa fa-check"></i> Installed</span>
+        <span ng-if="health.triggerInstalled != 1" class="as-chip" style="background: #fee2e2; color: #991b1b;"><i class="fa fa-times"></i> Not installed</span>
+        <span class="as-muted" ng-if="health.triggerCreated && health.triggerCreated !== 'NULL'">since {{ health.triggerCreated }}</span>
+      </div>
+      <p class="as-muted" style="margin: 8px 0 0;">Trigger <code>trg_prevent_close_admission_visit</code> refuses to close a visit that holds an admission with no later discharge, whoever closes it (auto-close task, a new visit, or a user). It is installed with database root rights from <code>migrations/2026-12-12-keep-admission-visit-open.sql</code>.</p>
+    </div>
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+      <div style="font-weight: 700; margin-bottom: 6px;"><i class="fa fa-search"></i> Active-visit lookup</div>
+      <div>
+        <span class="as-chip" ng-style="{'background': health.lookupMode==='admission-first' ? '#dcfce7' : '#fff7ed', 'color': health.lookupMode==='admission-first' ? '#166534' : '#9a3412'}">{{ health.lookupMode || 'unknown' }}</span>
+      </div>
+      <p class="as-muted" style="margin: 8px 0 0;">Global property <code>emrapi.getLastActiveVisitUuid</code> picks the visit new orders and notes are saved to. "admission-first" means an open visit with an active admission wins over newer clinic or lab visits.</p>
+    </div>
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+      <div style="font-weight: 700; margin-bottom: 6px;"><i class="fa fa-clock-o"></i> Visit closers</div>
+      <table style="width: 100%; font-size: 13px;">
+        <tr><td class="as-muted">Overlapping visits allowed</td><td style="text-align: right;"><strong>{{ health.allowOverlappingVisits || '—' }}</strong></td></tr>
+        <tr><td class="as-muted">Close Stale Visits task last run</td><td style="text-align: right;"><strong>{{ health.staleTaskLastRun || '—' }}</strong></td></tr>
+        <tr><td class="as-muted">Server time</td><td style="text-align: right;"><strong>{{ health.serverTime || '—' }}</strong></td></tr>
+      </table>
+      <p class="as-muted" style="margin: 8px 0 0;">Visits are also ended by the Auto-Close Visits page (Admin) and when staff start a new visit for an admitted patient. Ask staff to use Transfer, not a new visit, for admitted patients.</p>
+    </div>
+  </div>
+</div>
