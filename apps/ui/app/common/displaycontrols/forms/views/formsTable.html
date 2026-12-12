@@ -30,8 +30,7 @@
                                   ng-dialog-scope="this">
                                     <i class="fa fa-eye"></i>
                                 </span>
-                                <span ng-show="doesUserHaveAccessToTheForm(data ,'edit')"
-                                    ng-if="data.viewOnly == false"
+                                <span ng-if="canEditForm(data)" title="Edit (only you, within 24 hours of creating it)"
                                     class="has-link fl formDataEdit"
                                     ng-dialog="dashboard/views/dashboardSections/editObservationForm.html"
                                     ng-dialog-class="ngdialog-theme-default ng-dialog-all-details-page ng-dialog-edit"

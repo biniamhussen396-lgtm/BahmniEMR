@@ -1,8 +1,8 @@
 'use strict';
 
 angular.module('bahmni.common.displaycontrol.forms')
-    .directive('formsTable', ['conceptSetService', 'spinner', '$q', 'visitFormService', 'appService', '$state', '$rootScope', 'clinicalDashboardConfig',
-        function (conceptSetService, spinner, $q, visitFormService, appService, $state, $rootScope, $clinicalDashboardConfig) {
+    .directive('formsTable', ['conceptSetService', 'spinner', '$q', 'visitFormService', 'appService', '$state', '$rootScope', 'clinicalDashboardConfig', '$http',
+        function (conceptSetService, spinner, $q, visitFormService, appService, $state, $rootScope, $clinicalDashboardConfig, $http) {
             var defaultController = function ($scope) {
                 $scope.shouldPromptBrowserReload = true;
                 $scope.showFormsDate = appService.getAppDescriptor().getConfigValue("showFormsDate");
@@ -145,6 +145,7 @@ angular.module('bahmni.common.displaycontrol.forms')
 
                         // Wait for all promises to be resolved before proceeding
                         $q.all(promises).then(function () {});
+                        markEditableByCreator($scope.formData);
 
 
 
@@ -153,6 +154,36 @@ angular.module('bahmni.common.displaycontrol.forms')
                             $scope.$emit("no-data-present-event");
                         }
                     });
+                };
+
+                // BMH 2026-12-12: a saved form can be edited only by the user who created it, and only within
+                // 24 hours of creating it (the pencil icon is shown only then). Only in the Clinical app, where the
+                // edit dialog exists.
+                var EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+                var markEditableByCreator = function (forms) {
+                    var me = $rootScope.currentUser && $rootScope.currentUser.uuid;
+                    var inClinical = /\/clinical\//.test(window.location.pathname || '');
+                    _.each(forms, function (form) { form.bmhEditable = false; });
+                    if (!me || !inClinical) { return; }
+                    var now = Date.now();
+                    _.each(forms, function (form) {
+                        var when = new Date(form.obsDatetime || form.encounterDateTime || 0).getTime();
+                        // forms recorded long ago cannot have been created in the last 24 hours: skip the lookup
+                        if (!form.uuid || !when || now - when > 7 * EDIT_WINDOW_MS) { return; }
+                        $http.get(Bahmni.Common.Constants.formDataUrl + '/' + form.uuid, {
+                            params: {v: 'custom:(uuid,auditInfo:(creator:(uuid),dateCreated))'},
+                            withCredentials: true
+                        }).then(function (response) {
+                            var audit = response.data && response.data.auditInfo;
+                            var created = audit && audit.dateCreated ? new Date(audit.dateCreated).getTime() : 0;
+                            form.bmhEditable = !!(audit && audit.creator && audit.creator.uuid === me &&
+                                created && Date.now() - created < EDIT_WINDOW_MS);
+                        });
+                    });
+                };
+
+                $scope.canEditForm = function (data) {
+                    return data.bmhEditable === true && data.viewOnly !== true && $scope.doesUserHaveAccessToTheForm(data, 'edit') !== false;
                 };
 
                 $scope.getDisplayName = function (data) {
@@ -239,7 +270,7 @@ angular.module('bahmni.common.displaycontrol.forms')
                     return defaultController($scope);
                 },
                 link: link,
-                templateUrl: "../common/displaycontrols/forms/views/formsTable.html",
+                templateUrl: "../common/displaycontrols/forms/views/formsTable.html?v=bmhedit1",
                 scope: {
                     section: "=",
                     patient: "=",
