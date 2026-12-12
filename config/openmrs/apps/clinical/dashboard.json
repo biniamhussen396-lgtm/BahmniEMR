@@ -115,7 +115,7 @@
             "navigationLinksControl": {
                 "translationKey": "DASHBOARD_TITLE_NAVIGATION_LINKS_CONTROL_KEY",
                 "type": "navigationLinksControl",
-                "displayOrder": 41,
+                "displayOrder": 53,
                 "showLinks": [
                     "home",
                     "visit",
@@ -155,13 +155,13 @@
                 "title": "Laboratory Stock-Out Alerts",
                 "type": "stockOut",
                 "showDetailsButton": false,
-                "displayOrder": 90
+                "displayOrder": 41
             },
             "dtpHistory": {
                 "title": "DTP History",
                 "type": "dtpHistory",
                 "showDetailsButton": false,
-                "displayOrder": 39
+                "displayOrder": 40
             },
             "treatments": {
                 "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
@@ -799,7 +799,7 @@
             },
             "patientAppointments": {
                 "type": "custom",
-                "displayOrder": 40,
+                "displayOrder": 39,
                 "config": {
                     "title": "DASHBOARD_TITLE_APPOINTMENTS_KEY",
                     "template": "<patient-appointments-dashboard section='config' patient='patient'></patient-appointments-dashboard>"
