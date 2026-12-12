@@ -155,7 +155,7 @@ angular.module('admin')
                 }
             }).state('admin.roleAppManager', {
                 url: '/roleAppManager',
-                templateUrl: 'views/roleAppManager.html?v=1.0',
+                templateUrl: 'views/roleAppManager.html?v=2.0',
                 controller: 'RoleAppManagerController',
                 data: {
                     backLinks: [{label: "Home", state: "admin.dashboard", icon: "fa-home"}]

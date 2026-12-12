@@ -1,215 +1,281 @@
-<div class="role-app-manager-wrapper" style="padding: 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f7f6; min-height: 100vh;">
-    <!-- Breadcrumb / Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px;">
-        <div>
-            <a href="#/dashboard" style="text-decoration: none; color: #00796b; font-weight: 600; font-size: 14px;">
-                <i class="fa fa-arrow-left"></i> Back to Admin Dashboard
-            </a>
-            <h2 style="margin: 5px 0 0 0; color: #2d3748; font-size: 22px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa fa-users" style="color: #00796b;"></i> Home Apps & Role Permissions Manager
-            </h2>
-            <p style="margin: 3px 0 0 0; color: #718096; font-size: 13px;">
-                Control exactly which apps appear on the Bahmni Home Dashboard for each user role (e.g., restrict Doctors to Clinical, Appointments & InPatient only).
-            </p>
+<div class="ram" style="padding: 18px; max-width: 1500px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b;">
+  <style>
+    .ram .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .ram .muted { color: #64748b; font-size: 12px; }
+    .ram .btn2 { border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 600; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; white-space: nowrap; }
+    .ram .btn2:disabled { opacity: .5; cursor: not-allowed; }
+    .ram .btn2.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .ram .btn2.danger { color: #b91c1c; border-color: #fca5a5; }
+    .ram .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 0 4px 4px 0; white-space: nowrap; }
+    .ram code { font-size: 11px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #334155; }
+    .ram .role-item { padding: 9px 11px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+    .ram .role-item:hover { background: #f8fafc; }
+    .ram .role-item.active { background: #ecfdf5; border-color: #99f6e4; }
+    .ram .tabs button { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 8px; padding: 7px 13px; font-weight: 600; font-size: 13px; }
+    .ram .tabs button.on { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .ram .switch { position: relative; width: 40px; height: 22px; border-radius: 999px; background: #cbd5e1; border: none; cursor: pointer; flex: none; transition: background .15s; }
+    .ram .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .ram .switch.on { background: #0f766e; }
+    .ram .switch.on::after { left: 21px; }
+    .ram .switch.inh { background: #93c5fd; cursor: default; }
+    .ram .switch.inh::after { left: 21px; }
+    .ram .switch.sm { width: 32px; height: 18px; }
+    .ram .switch.sm::after { width: 12px; height: 12px; }
+    .ram .switch.sm.on::after, .ram .switch.sm.inh::after { left: 17px; }
+    .ram .app { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
+    .ram .app.on { border-color: #5eead4; box-shadow: 0 0 0 1px #99f6e4 inset; }
+    .ram .sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed #e2e8f0; }
+    .ram table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ram table.t th { text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; background: #f8fafc; padding: 8px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
+    .ram table.t td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .ram .grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1000px) { .ram .grid { grid-template-columns: 1fr; } }
+  </style>
+
+  <!-- Header -->
+  <div class="card" style="padding: 16px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div>
+      <a href="#/dashboard" style="color: #0f766e; font-weight: 600; font-size: 13px;"><i class="fa fa-arrow-left"></i> Back to Admin Dashboard</a>
+      <h2 style="margin: 6px 0 2px; font-size: 22px; font-weight: 700;"><i class="fa fa-users" style="color: #0f766e;"></i> Home Apps &amp; Role Permissions</h2>
+      <div class="muted">Choose, per role, which apps appear on the Home dashboard and which actions inside each app the role may use. Read live from the Home and Admin tile settings and the OpenMRS privileges.</div>
+    </div>
+    <button type="button" class="btn2" ng-click="load(selected && selected.name)" ng-disabled="loading || saving"><i class="fa fa-refresh" ng-class="{'fa-spin': loading}"></i> Reload</button>
+  </div>
+
+  <div ng-if="banner" style="padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;"
+       ng-style="{'background': banner.type==='error' ? '#fef2f2' : '#ecfdf5', 'color': banner.type==='error' ? '#b91c1c' : '#047857', 'border': '1px solid ' + (banner.type==='error' ? '#fecaca' : '#a7f3d0')}">
+    <span><i class="fa" ng-class="banner.type==='error' ? 'fa-exclamation-triangle' : 'fa-check-circle'"></i> {{ banner.msg }}</span>
+    <a href="" ng-click="closeBanner()" style="color: inherit;">&times;</a>
+  </div>
+  <div ng-if="error" style="padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 13px;"><i class="fa fa-exclamation-triangle"></i> {{ error }}</div>
+  <div ng-if="loading && !roles.length" class="card muted" style="padding: 30px; text-align: center;"><i class="fa fa-spinner fa-spin"></i> Loading roles, privileges and apps…</div>
+
+  <div class="grid" ng-if="roles.length">
+    <!-- Roles -->
+    <div class="card" style="padding: 12px; position: sticky; top: 70px; max-height: calc(100vh - 90px); display: flex; flex-direction: column;">
+      <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Roles ({{ roles.length }})</div>
+      <input type="text" ng-model="ui.roleSearch" placeholder="Search roles…" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; margin-bottom: 8px;">
+      <div style="overflow-y: auto; flex: 1;">
+        <div class="role-item" ng-repeat="r in roles | filter:roleMatches" ng-class="{active: r === selected}" ng-click="selectRole(r)">
+          <div style="display: flex; justify-content: space-between; gap: 6px; align-items: center;">
+            <strong style="font-size: 13px;">{{ r.name }}</strong>
+            <span ng-if="r.superUser" class="chip" style="background: #fef3c7; color: #92400e; margin: 0;">all</span>
+            <span ng-if="!r.superUser" class="chip" style="background: #f1f5f9; color: #475569; margin: 0;">{{ r.appCount }} apps</span>
+          </div>
+          <div class="muted" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.description || '—' }}</div>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <button ng-click="savePermissions()" ng-disabled="saving || !selectedRole" 
-                    style="background: #00796b; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,121,107,0.3); font-size: 14px;">
-                <i class="fa fa-save" ng-if="!saving"></i>
-                <i class="fa fa-spinner fa-spin" ng-if="saving"></i>
-                {{ saving ? 'Saving Changes...' : 'Save Role Permissions' }}
-            </button>
-        </div>
+      </div>
     </div>
 
-    <!-- Status Alert Banner -->
-    <div ng-if="savedBanner" style="background: #e6fffa; border-left: 4px solid #319795; color: #234e52; padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-weight: 500;"><i class="fa fa-check-circle" style="color: #319795; margin-right: 8px;"></i> {{ savedBanner }}</span>
-        <button ng-click="savedBanner=''" style="background: none; border: none; color: #234e52; cursor: pointer; font-size: 16px;">&times;</button>
-    </div>
-
-    <!-- Main Layout Grid -->
-    <div style="display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start;">
-        
-        <!-- Left: Roles Sidebar -->
-        <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 15px; overflow: hidden;">
-            <div style="margin-bottom: 12px;">
-                <label style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #718096; letter-spacing: 0.5px;">OpenMRS Roles</label>
-                <div style="position: relative; margin-top: 6px;">
-                    <i class="fa fa-search" style="position: absolute; left: 10px; top: 10px; color: #a0aec0;"></i>
-                    <input type="text" ng-model="roleSearch" placeholder="Search roles..." 
-                           style="width: 100%; padding: 8px 10px 8px 32px; border: 1px solid #e2e8f0; border-radius: 6px; box-sizing: border-box; font-size: 13px; outline: none;">
-                </div>
-            </div>
-
-            <div style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
-                <div ng-if="loading" style="padding: 20px; text-align: center; color: #718096;">
-                    <i class="fa fa-spinner fa-spin fa-2x"></i>
-                    <p style="margin-top: 8px; font-size: 13px;">Loading roles...</p>
-                </div>
-
-                <div ng-repeat="r in roles | filter:{role: roleSearch}" 
-                     ng-click="selectRole(r)"
-                     style="padding: 10px 12px; border-radius: 6px; margin-bottom: 5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.15s ease;"
-                     ng-style="selectedRole.role === r.role ? {'background': '#e6f4f2', 'border-left': '4px solid #00796b', 'font-weight': '600'} : {'background': '#f8fafc', 'border-left': '4px solid transparent'}">
-                    <div>
-                        <div style="color: #2d3748; font-size: 14px;">{{ r.role }}</div>
-                        <div style="color: #a0aec0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;" title="{{ r.description }}">
-                            {{ r.description || 'No description' }}
-                        </div>
-                    </div>
-                    <div style="text-align: right;">
-                        <span style="background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 7px; border-radius: 12px; font-weight: 600;">
-                            {{ getEnabledCountForRole(r) }} apps
-                        </span>
-                        <div ng-if="r.hasSuperRole" title="Has super-role (Privilege Level: Full)" style="color: #dd6b20; font-size: 10px; margin-top: 2px;">
-                            <i class="fa fa-shield"></i> Super
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Selected role -->
+    <div ng-if="selected" style="min-width: 0;">
+      <div class="card" style="padding: 14px 16px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="min-width: 0;">
+            <div style="font-size: 20px; font-weight: 700;">{{ selected.name }}</div>
+            <div class="muted">{{ selected.description || 'No description' }}</div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <select ng-model="ui.preset" ng-change="applyPreset(ui.preset); ui.preset = null" ng-options="p as p.name + ' set' for p in presets" style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+              <option value="">Apply a preset…</option>
+            </select>
+            <select ng-model="ui.copyFrom" ng-change="copyFromRole()" style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; max-width: 200px;">
+              <option value="">Copy app access from…</option>
+              <option ng-repeat="r in roles" ng-if="r !== selected" value="{{ r.name }}">{{ r.name }}</option>
+            </select>
+            <button type="button" class="btn2 danger" ng-click="clearApps()"><i class="fa fa-eraser"></i> Clear apps</button>
+          </div>
         </div>
 
-        <!-- Right: App Visibility Panel -->
-        <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 20px;">
-            <div ng-if="!selectedRole" style="text-align: center; padding: 60px 20px; color: #a0aec0;">
-                <i class="fa fa-hand-o-left fa-3x" style="margin-bottom: 12px;"></i>
-                <h3>Select a role on the left to configure Home Dashboard apps.</h3>
-            </div>
-
-            <div ng-if="selectedRole">
-                <!-- Role Header & Quick Presets -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 15px; border-bottom: 1px solid #edf2f7; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
-                    <div>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <h3 style="margin: 0; color: #1a202c; font-size: 20px;">{{ selectedRole.role }}</h3>
-                            <span style="background: #00796b; color: #fff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px;">
-                                Active Role
-                            </span>
-                        </div>
-                        <p style="margin: 5px 0 0 0; color: #718096; font-size: 13px;">
-                            {{ selectedRole.description || 'Configure visible modules on the Bahmni Home Dashboard for this role.' }}
-                        </p>
-                    </div>
-
-                    <!-- Presets -->
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" ng-click="applyDoctorPreset()" 
-                                title="Set strictly Clinical, Appointment Scheduling, and InPatient"
-                                style="background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
-                            <i class="fa fa-stethoscope"></i> Doctor Preset (3 Apps)
-                        </button>
-                        <button type="button" ng-click="applyFrontDeskPreset()" 
-                                style="background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
-                            <i class="fa fa-id-card-o"></i> Front Desk Preset
-                        </button>
-                        <button type="button" ng-click="selectAllApps()" 
-                                style="background: #f7fafc; color: #4a5568; border: 1px solid #e2e8f0; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">
-                            Select All
-                        </button>
-                        <button type="button" ng-click="clearAllApps()" 
-                                style="background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">
-                            Clear All
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Super Role Alert Banner -->
-                <div ng-if="selectedRole.hasSuperRole" 
-                     style="background: #fffaf0; border: 1px solid #feebc8; border-radius: 6px; padding: 12px 15px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 10px; color: #c05621;">
-                        <i class="fa fa-exclamation-triangle fa-lg"></i>
-                        <div>
-                            <strong style="font-size: 13px;">Super-Role Inheritance Detected!</strong>
-                            <div style="font-size: 12px; color: #7b341e;">
-                                This role currently inherits <em>Privilege Level: Full / High</em>, which overrides app restrictions and shows all 12 apps.
-                            </div>
-                        </div>
-                    </div>
-                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #2d3748; cursor: pointer;">
-                        <input type="checkbox" ng-model="detachSuperRole" ng-change="dirty=true" style="width: 16px; height: 16px;">
-                        Detach Super-Role on Save
-                    </label>
-                </div>
-
-                <!-- Category Filter -->
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <div style="display: flex; gap: 6px; align-items: center;">
-                        <span style="font-size: 12px; font-weight: 600; color: #718096;">Filter:</span>
-                        <select ng-model="selectedCategory" style="padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; color: #4a5568;">
-                            <option ng-repeat="cat in categories" value="{{cat}}">{{cat}}</option>
-                        </select>
-                    </div>
-                    <div style="font-size: 13px; color: #718096;">
-                        Showing apps enabled for <strong>{{ selectedRole.role }}</strong>
-                    </div>
-                </div>
-
-                <!-- Apps Grid -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
-                    <div ng-repeat="app in apps | filter:filterApps" 
-                         ng-click="toggleApp(app.id)"
-                         style="border: 2px solid; border-radius: 8px; padding: 15px; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; background: #fff;"
-                         ng-style="isAppEnabled(app.id) ? {'border-color': '#00796b', 'box-shadow': '0 3px 8px rgba(0,121,107,0.12)', 'background': '#fafffe'} : {'border-color': '#e2e8f0', 'opacity': '0.75'}">
-                        
-                        <div>
-                            <!-- Header with icon and switch -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;"
-                                         ng-style="isAppEnabled(app.id) ? {'background': '#e6f4f2', 'color': '#00796b'} : {'background': '#edf2f7', 'color': '#a0aec0'}">
-                                        <i class="fa {{ app.icon }}"></i>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 700; color: #2d3748; font-size: 14px;">{{ app.name }}</div>
-                                        <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600;"
-                                              ng-style="isAppEnabled(app.id) ? {'background': '#e6fffa', 'color': '#234e52'} : {'background': '#edf2f7', 'color': '#718096'}">
-                                            {{ app.category }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Toggle switch UI -->
-                                <div style="width: 44px; height: 24px; border-radius: 12px; position: relative; transition: background 0.2s;"
-                                     ng-style="isAppEnabled(app.id) ? {'background': '#00796b'} : {'background': '#cbd5e0'}">
-                                    <div style="width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"
-                                         ng-style="isAppEnabled(app.id) ? {'transform': 'translateX(22px)'} : {'transform': 'translateX(2px)'}"></div>
-                                </div>
-                            </div>
-
-                            <!-- Description -->
-                            <p style="margin: 0 0 10px 0; color: #718096; font-size: 12px; line-height: 1.4;">
-                                {{ app.description }}
-                            </p>
-                        </div>
-
-                        <!-- Footer with Privilege name -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7; padding-top: 8px; margin-top: 8px;">
-                            <span style="font-family: monospace; font-size: 11px; color: #4a5568; background: #edf2f7; padding: 2px 6px; border-radius: 4px;">
-                                {{ app.privilege }}
-                            </span>
-                            <span style="font-size: 12px; font-weight: 600;" ng-style="isAppEnabled(app.id) ? {'color': '#00796b'} : {'color': '#a0aec0'}">
-                                {{ isAppEnabled(app.id) ? 'ENABLED' : 'HIDDEN' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom Save Action Bar -->
-                <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #edf2f7; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-size: 13px; color: #718096;">
-                        <span ng-if="dirty" style="color: #dd6b20; font-weight: 600;">
-                            <i class="fa fa-info-circle"></i> You have unsaved changes for {{ selectedRole.role }}.
-                        </span>
-                    </div>
-                    <button ng-click="savePermissions()" ng-disabled="saving" 
-                            style="background: #00796b; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,121,107,0.3); font-size: 14px;">
-                        <i class="fa fa-save" ng-if="!saving"></i>
-                        <i class="fa fa-spinner fa-spin" ng-if="saving"></i>
-                        {{ saving ? 'Saving Changes...' : 'Save Role Permissions' }}
-                    </button>
-                </div>
-            </div>
+        <!-- Inherited roles -->
+        <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="muted" style="font-weight: 700;">Inherits from:</span>
+          <span ng-if="!draft.inherited.length" class="muted">no other roles</span>
+          <span class="chip" ng-repeat="n in draft.inherited" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+            {{ n }} <a href="" ng-click="removeInherited(n)" title="Stop inheriting {{ n }}" style="color: #1d4ed8; margin-left: 3px;">&times;</a>
+          </span>
+          <select ng-model="ui.addInherit" ng-change="addInherited()" style="padding: 4px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; max-width: 200px;">
+            <option value="">+ add role…</option>
+            <option ng-repeat="r in inheritOptions()" value="{{ r.name }}">{{ r.name }}</option>
+          </select>
         </div>
+        <div ng-if="superUser" style="margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 13px;">
+          <i class="fa fa-unlock-alt"></i> This role is or inherits <strong>System Developer</strong>, which OpenMRS treats as having every privilege. The switches below cannot limit it. Remove that inheritance to limit the role.
+        </div>
+        <div ng-if="!superUser && wideRoles.length" style="margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 13px;">
+          <i class="fa fa-info-circle"></i> Inherits <strong>{{ wideRoles.join(', ') }}</strong>, which brings many apps. Those show as <span class="chip" style="background: #dbeafe; color: #1e40af;">via role</span> and can only be removed by removing the inherited role above.
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+        <button type="button" ng-class="{on: ui.tab==='apps'}" ng-click="ui.tab='apps'"><i class="fa fa-th-large"></i> Apps &amp; actions</button>
+        <button type="button" ng-class="{on: ui.tab==='admin'}" ng-click="ui.tab='admin'"><i class="fa fa-cogs"></i> Admin pages ({{ adminPages.length }})</button>
+        <button type="button" ng-class="{on: ui.tab==='privs'}" ng-click="ui.tab='privs'"><i class="fa fa-key"></i> All privileges</button>
+        <button type="button" ng-class="{on: ui.tab==='byApp'}" ng-click="ui.tab='byApp'"><i class="fa fa-sitemap"></i> Who has what</button>
+      </div>
+
+      <!-- Apps & actions -->
+      <div ng-if="ui.tab==='apps'">
+        <div class="card" style="padding: 10px; margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <input type="text" ng-model="ui.appSearch" placeholder="Search apps, tiles or actions…" style="flex: 1 1 220px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+          <select ng-model="ui.category" style="padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+            <option value="">All categories</option>
+            <option ng-repeat="c in categories" value="{{ c }}">{{ c }}</option>
+          </select>
+          <span class="muted"><span class="chip" style="background: #ccfbf1; color: #115e59;">on</span> granted to this role
+            <span class="chip" style="background: #dbeafe; color: #1e40af;">via role</span> from an inherited role</span>
+        </div>
+        <div ng-repeat="cat in categories" ng-if="appsIn(cat).length" style="margin-bottom: 14px;">
+          <div style="font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; margin: 4px 0 8px;">{{ cat }}</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px;">
+            <div class="app" ng-repeat="a in appsIn(cat)" ng-class="{on: has(a.privilege)}">
+              <div style="display: flex; gap: 10px; align-items: flex-start;">
+                <div style="width: 34px; height: 34px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #0f766e; flex: none;"><i class="fa {{ a.icon }}"></i></div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-weight: 700;">{{ a.title }}</div>
+                  <code>{{ a.privilege }}</code>
+                  <span ng-if="!a.exists" class="chip" style="background: #fef3c7; color: #92400e;" title="This privilege does not exist yet; it is created when you grant it">new</span>
+                </div>
+                <span ng-if="isInheritedOnly(a.privilege)" class="chip" style="background: #dbeafe; color: #1e40af;" title="Granted by {{ source(a.privilege) }}">via {{ source(a.privilege) }}</span>
+                <button type="button" class="switch" ng-class="{on: draft.privs[a.privilege], inh: !draft.privs[a.privilege] && isInheritedOnly(a.privilege)}"
+                        ng-click="toggleApp(a)" ng-disabled="superUser" title="{{ draft.privs[a.privilege] ? 'Remove' : 'Grant' }} {{ a.privilege }}"></button>
+              </div>
+              <div class="muted" style="margin-top: 6px;">{{ a.description || 'No description' }}</div>
+              <div class="muted" style="margin-top: 4px;" ng-if="a.tiles.length">
+                <i class="fa fa-home"></i> Home tile{{ a.tiles.length > 1 ? 's' : '' }}: <strong>{{ a.tileNames }}</strong>
+                <span ng-if="a.tiles.length > 1" style="color: #b45309;"> — all share this privilege</span>
+              </div>
+              <div class="muted" style="margin-top: 4px;" ng-if="!a.tiles.length"><i class="fa fa-eye-slash"></i> No Home tile uses this privilege (used inside apps or by other tools).</div>
+              <div ng-if="a.subs.length" style="margin-top: 8px;">
+                <a href="" ng-click="toggleExpand(a)" style="font-size: 12px; font-weight: 700; color: #0f766e;">
+                  <i class="fa" ng-class="ui.expanded[a.privilege] || ui.appSearch ? 'fa-caret-down' : 'fa-caret-right'"></i>
+                  Actions inside this app: {{ subCount(a) }} / {{ a.subs.length }} allowed
+                </a>
+                <div ng-if="ui.expanded[a.privilege] || ui.appSearch" style="margin-top: 6px;">
+                  <div style="display: flex; gap: 6px; margin-bottom: 4px;">
+                    <button type="button" class="btn2" ng-click="setAllSubs(a, true)" ng-disabled="superUser">Allow all</button>
+                    <button type="button" class="btn2" ng-click="setAllSubs(a, false)" ng-disabled="superUser">Allow none</button>
+                  </div>
+                  <div class="sub" ng-repeat="s in a.subs">
+                    <div style="min-width: 0;">
+                      <div style="font-size: 13px; font-weight: 600;">{{ s.name }}</div>
+                      <code>{{ s.privilege }}</code>
+                      <div class="muted" ng-if="s.description && s.description !== s.privilege">{{ s.description }}</div>
+                    </div>
+                    <span ng-if="isInheritedOnly(s.privilege)" class="chip" style="background: #dbeafe; color: #1e40af;">via {{ source(s.privilege) }}</span>
+                    <button type="button" class="switch sm" ng-class="{on: draft.privs[s.privilege], inh: !draft.privs[s.privilege] && isInheritedOnly(s.privilege)}"
+                            ng-click="toggle(s.privilege)" ng-disabled="superUser"></button>
+                  </div>
+                  <div ng-if="!has(a.privilege)" class="muted" style="color: #b45309; margin-top: 4px;"><i class="fa fa-info-circle"></i> The app itself is off, so these actions have no effect until it is granted.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin pages -->
+      <div ng-if="ui.tab==='admin'" class="card">
+        <div style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0;" class="muted">
+          Each Admin page needs <code>app:admin</code> (to open the Admin app) plus its own privilege. Pages that only need <code>app:admin</code> are open to everyone who can open Admin; give a page its own <code>app:admin:&lt;page&gt;</code> privilege in the Admin tile settings to limit it.
+          <span ng-if="!has('app:admin')" style="color: #b45309; font-weight: 600;"> This role does not have app:admin, so it cannot open any Admin page.</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="t">
+            <thead><tr><th>Admin page</th><th>Required privilege</th><th>Access for {{ selected.name }}</th><th style="text-align: right;">Grant</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="pg in adminPages">
+                <td><i class="fa {{ pg.icon }}" style="color: #0f766e; width: 18px;"></i> <strong>{{ pg.name }}</strong></td>
+                <td><code>{{ pg.privilege }}</code> <span ng-if="pg.privilege === 'app:admin'" class="muted">(shared)</span></td>
+                <td>
+                  <span ng-if="adminPageAllowed(pg)" class="chip" style="background: #dcfce7; color: #166534;"><i class="fa fa-check"></i> Can open</span>
+                  <span ng-if="!adminPageAllowed(pg)" class="chip" style="background: #f1f5f9; color: #64748b;">No access</span>
+                  <span ng-if="isInheritedOnly(pg.privilege)" class="chip" style="background: #dbeafe; color: #1e40af;">via {{ source(pg.privilege) }}</span>
+                </td>
+                <td style="text-align: right;">
+                  <button type="button" class="switch sm" ng-class="{on: draft.privs[pg.privilege], inh: !draft.privs[pg.privilege] && isInheritedOnly(pg.privilege)}"
+                          ng-click="toggle(pg.privilege)" ng-disabled="superUser" title="{{ pg.privilege }}"></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All privileges -->
+      <div ng-if="ui.tab==='privs'" class="card">
+        <div style="padding: 10px; border-bottom: 1px solid #e2e8f0; display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" ng-model="ui.privSearch" placeholder="Search privileges (e.g. Edit Visits, app:orders)…" style="flex: 1 1 220px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+          <select ng-model="ui.privFilter" style="padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+            <option value="all">All privileges</option>
+            <option value="granted">Granted to this role</option>
+            <option value="notGranted">Not granted</option>
+            <option value="app">App access (app:*)</option>
+            <option value="api">System actions (Get/Add/Edit…)</option>
+          </select>
+        </div>
+        <div class="muted" style="padding: 8px 12px;">System actions such as <code>Edit Visits</code> or <code>Add Orders</code> limit what the role can change inside the apps it opens.</div>
+        <div style="max-height: 62vh; overflow-y: auto;">
+          <table class="t">
+            <thead><tr><th>Privilege</th><th>Description</th><th>Source</th><th style="text-align: right;">Grant</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="p in privList() | limitTo: 400">
+                <td><code>{{ p.name }}</code></td>
+                <td class="muted">{{ p.description }}</td>
+                <td>
+                  <span ng-if="draft.privs[p.name]" class="chip" style="background: #ccfbf1; color: #115e59;">direct</span>
+                  <span ng-if="isInheritedOnly(p.name)" class="chip" style="background: #dbeafe; color: #1e40af;">via {{ source(p.name) }}</span>
+                </td>
+                <td style="text-align: right;">
+                  <button type="button" class="switch sm" ng-class="{on: draft.privs[p.name], inh: !draft.privs[p.name] && isInheritedOnly(p.name)}"
+                          ng-click="toggle(p.name)" ng-disabled="superUser"></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Who has what -->
+      <div ng-if="ui.tab==='byApp'" class="card">
+        <div style="padding: 10px; border-bottom: 1px solid #e2e8f0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <input type="text" ng-model="ui.byAppSearch" placeholder="Search apps or actions…" style="flex: 1 1 220px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+          <span class="muted">Every app and action, its privilege, and the roles that have it (System Developer roles have everything and are not listed).</span>
+        </div>
+        <div style="max-height: 66vh; overflow-y: auto;">
+          <table class="t">
+            <thead><tr><th>App / action</th><th>Privilege</th><th>Roles with access</th></tr></thead>
+            <tbody>
+              <tr ng-repeat="x in byAppRows | filter:byAppMatches" ng-style="{'background': x.level === 0 ? '#fcfcfd' : 'white'}">
+                <td ng-style="{'padding-left': x.level ? '26px' : '8px'}">
+                  <strong ng-if="!x.level">{{ x.name }}</strong><span ng-if="x.level">↳ {{ x.name }}</span>
+                  <div ng-if="x.tiles" class="muted">Home: {{ x.tiles }}</div>
+                </td>
+                <td><code>{{ x.privilege }}</code></td>
+                <td>
+                  <span ng-repeat="rn in holders[x.privilege]" class="chip" style="background: #f1f5f9; color: #334155; cursor: pointer;" ng-click="selectRole(roleByName[rn])">{{ rn }}</span>
+                  <span ng-if="!holders[x.privilege].length" class="muted">nobody</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- Unsaved changes bar -->
+  <div ng-if="selected && changes().total" style="position: sticky; bottom: 0; margin-top: 14px; background: #0f172a; color: #fff; border-radius: 10px; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 -4px 16px rgba(15,23,42,.18);">
+    <div style="font-size: 13px;">
+      <strong>{{ changes().total }} unsaved change(s)</strong> for {{ selected.name }}:
+      <span ng-if="changes().added.length" style="color: #5eead4;">+{{ changes().added.length }} granted</span>
+      <span ng-if="changes().removed.length" style="color: #fca5a5;"> −{{ changes().removed.length }} removed</span>
+      <span ng-if="changes().inhAdded.length || changes().inhRemoved.length" style="color: #93c5fd;"> · inherited roles changed</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn2" ng-click="discard()" ng-disabled="saving">Discard</button>
+      <button type="button" class="btn2 primary" ng-click="save()" ng-disabled="saving"><i class="fa" ng-class="saving ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save role</button>
+    </div>
+  </div>
 </div>
