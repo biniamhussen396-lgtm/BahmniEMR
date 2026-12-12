@@ -1,5 +1,6 @@
 -- 2026-12-12  SQL used by Bahmni Admin > Admission & Visit Status (admin/controllers/admissionStatusController.js).
 -- Read through /openmrs/ws/rest/v1/bahmnicore/sql?q=<property>. Safe to re-run.
+-- Ward = the top-most location tagged 'Admission Location' (same list as Bed Management).
 
 INSERT INTO global_property (property, property_value, description, uuid)
 VALUES ('admissionStatus.inpatients', 'WITH
@@ -14,13 +15,23 @@ VALUES ('admissionStatus.inpatients', 'WITH
   FROM encounter e INNER JOIN encounter_type et ON et.encounter_type_id = e.encounter_type
   WHERE e.voided = 0 AND et.name = ''DISCHARGE'' GROUP BY e.patient_id),
  beds AS (
-  SELECT b.patient_id, b.date_started bed_since, bd.bed_number, loc.name room, COALESCE(par.name, loc.name) ward,
+  SELECT b.patient_id, b.date_started bed_since, bd.bed_number, loc.name room,
+         -- Ward = the highest location tagged ''Admission Location'' (what Bed Management lists as wards);
+         -- rooms are tagged too, so take the top-most tagged one among bed location, parent, grandparent.
+         CASE WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = gpar.location_id AND t.name = ''Admission Location'') THEN gpar.name
+              WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = par.location_id AND t.name = ''Admission Location'') THEN par.name
+              WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = loc.location_id AND t.name = ''Admission Location'') THEN loc.name
+              ELSE COALESCE(par.name, loc.name) END ward,
          ROW_NUMBER() OVER (PARTITION BY b.patient_id ORDER BY b.date_started DESC) rn
   FROM bed_patient_assignment_map b
   INNER JOIN bed bd ON bd.bed_id = b.bed_id
   LEFT JOIN bed_location_map blm ON blm.bed_id = b.bed_id
   LEFT JOIN location loc ON loc.location_id = blm.location_id
   LEFT JOIN location par ON par.location_id = loc.parent_location
+  LEFT JOIN location gpar ON gpar.location_id = par.parent_location
   WHERE b.date_stopped IS NULL AND b.voided = 0),
  pop AS (
   SELECT patient_id FROM beds WHERE rn = 1
