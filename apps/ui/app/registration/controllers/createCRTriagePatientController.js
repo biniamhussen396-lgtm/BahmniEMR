@@ -241,9 +241,11 @@ var createPatient = function (jumpAccepted) {
                 }
 
                 var allVisitTypes = ($scope.visitControl && $scope.visitControl.visitTypes) || [];
-                var selectedVisitType = _.find(allVisitTypes, function (visitType) {
-                    return visitType && visitType.name && visitType.name.toLowerCase() === "central triage";
-                }) || allVisitTypes[0];
+                var selectedVisitType = $rootScope.regEncounterConfiguration.getCentralTriageVisitType(allVisitTypes, loginLocationUuid);
+                if (!selectedVisitType) {
+                    messagingService.showMessage('error', 'No "Central Triage" visit type is set up for this location. Ask the administrator.');
+                    return $q.when({});
+                }
                 if (selectedVisitType && $scope.visitControl && typeof $scope.visitControl.startVisit === 'function') {
                     $scope.visitControl.startVisit(selectedVisitType);
                 }

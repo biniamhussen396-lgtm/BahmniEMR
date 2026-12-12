@@ -24,6 +24,22 @@ Bahmni.Registration.RegistrationEncounterConfig = (function () {
             });
             return visitType;
         },
+        // BMH 2026-12-12: visit type for the Central Triage flow. Never "the first visit type in the list":
+        // that list is ordered by the server config, and its first entry ("Substance Rehab ward") was being
+        // given to every central-triage patient. Order: a visit type named "Central Triage..." (the hospital
+        // uses "Central Triage 11"), then the visit type mapped to the login location. null if neither exists.
+        getCentralTriageVisitType: function (visitTypes, loginLocationUuid) {
+            var list = visitTypes || this.getVisitTypesAsArray();
+            var byName = _.find(list, function (vt) {
+                return vt && vt.name && /^central triage\b/i.test(vt.name.trim());
+            });
+            if (byName) {
+                return byName;
+            }
+            var mappedName = null;
+            try { mappedName = loginLocationUuid ? this.getDefaultVisitType(loginLocationUuid) : null; } catch (e) { mappedName = null; }
+            return (mappedName && _.find(list, function (vt) { return vt && vt.name === mappedName; })) || null;
+        },
         getLocationUuidForVisitType: function (visitTypeUuid, visitTypeName) {
             if (!this.loginLocationToVisitTypeMap || !this.loginLocationToVisitTypeMap.results) {
                 return null;
