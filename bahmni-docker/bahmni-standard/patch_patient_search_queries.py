@@ -10,6 +10,21 @@ Patch OpenMRS global properties for patient search queries:
 import subprocess
 import sys
 
+# BMH 2026-12-12: patients who are admitted and in a bed are shown only in the InPatient app, never in the
+# Clinical app queues. Keep this when (re)writing any emrapi.sqlSearch.* query (scratch/admapp/ipd-gp.js does the same).
+BMH_BED_MARK = "/* bmh: admitted patients with a bed are shown only in the InPatient app */"
+def bmh_hide_bedded(sql):
+    import re as _re
+    if BMH_BED_MARK in sql or not _re.search(r"\bfrom\s+visit\s+v\b", sql, _re.I):
+        return sql
+    clause = ("\n  AND NOT EXISTS (" + BMH_BED_MARK + " SELECT 1 FROM bed_patient_assignment_map bmh_bed"
+              " WHERE bmh_bed.patient_id = v.patient_id AND bmh_bed.date_stopped IS NULL AND bmh_bed.voided = 0)")
+    s = _re.sub(r"[\s;]+$", "", sql)
+    m = _re.search(r"\s(group\s+by|order\s+by)\s[^()]*$", s, _re.I)
+    s = (s[:m.start()] + clause + "\n" + s[m.start() + 1:]) if m else s + clause
+    return s + ";"
+
+
 OPENMRS_DB = "bahmni-standard-openmrsdb-1"
 MYSQL_USER = "root"
 MYSQL_PASS = "adminAdmin!123"
@@ -169,7 +184,7 @@ where v.date_stopped is null AND v.voided = 0;"""
     for prop_name, prop_val in queries:
         sql = f"""
         INSERT INTO global_property (property, property_value, uuid)
-        VALUES ('{prop_name}', '{prop_val.replace("'", "''")}', UUID())
+        VALUES ('{prop_name}', '{bmh_hide_bedded(prop_val).replace("'", "''")}', UUID())
         ON DUPLICATE KEY UPDATE property_value = VALUES(property_value);
         """
         run_mysql(sql)
