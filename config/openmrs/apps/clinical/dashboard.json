@@ -42,7 +42,7 @@
             },
             "allergies": {
                 "type": "allergies",
-                "displayOrder": 1
+                "displayOrder": 2
             },
             "forms-v2-react": {
                 "type": "formsV2React",
@@ -700,7 +700,7 @@
             "visits": {
                 "translationKey": "DASHBOARD_TITLE_VISITS_KEY",
                 "type": "visits",
-                "displayOrder": 2,
+                "displayOrder": 1,
                 "dashboardConfig": {
                     "title": null,
                     "maximumNoOfVisits": 8,
