@@ -33,7 +33,7 @@ angular.module('bahmni.admin')
                 EXTRA_OPEN_VISITS: {label: 'Extra open visits', severity: 3, color: '#1d4ed8', bg: '#eff6ff',
                     help: 'Other visits are open beside the admission visit. New notes/orders can land in the wrong visit. Close the extra visit if it is no longer needed.'},
                 NOT_IN_BED: {label: 'Admitted, no bed', severity: 4, color: '#475569', bg: '#f1f5f9',
-                    help: 'Admitted and not discharged, but no bed is assigned. Either assign a bed or record the discharge.'}
+                    help: 'Admitted and not discharged, but no bed is assigned. Use "Assign bed" if the patient is on a ward; if the patient has left, the physician records the discharge from IPD.'}
             };
             $scope.issueMeta = ISSUE_META;
             $scope.issueKeys = Object.keys(ISSUE_META);
@@ -51,6 +51,9 @@ angular.module('bahmni.admin')
             $scope.loadedAt = '';
             $scope.visitTypes = [];
             $scope.fix = {};   // per-patient "fix ward visit" panel state
+            $scope.bedFix = {}; // per-patient "assign bed" panel state
+            $scope.availableBeds = [];
+            $scope.bedWards = [];
 
             function norm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 
@@ -127,6 +130,7 @@ angular.module('bahmni.admin')
                 r.issues = issues;
                 r.worst = issues.length ? ISSUE_META[issues[0]].severity : 99;
                 // Only offer reopen for patients still in a bed; an old admission with no bed needs a discharge, not a reopened visit.
+                r.canAssignBed = !inBed && active && !!r.admEncounterUuid && !flag(r.dead);
                 r.canReopen = inBed && !!r.admVisitUuid && !admOpen && active && !flag(r.dead);
                 return r;
             }
@@ -307,6 +311,68 @@ angular.module('bahmni.admin')
                         return $scope.load();
                     }, function (err) {
                         setStatus('error', 'Fix failed for ' + r.identifier + ': ' + errText(err));
+                    }).finally(function () { delete $scope.busy[r.patientUuid]; });
+            };
+
+            // ---- Assign bed (patients admitted without a bed) ----
+            function loadAvailableBeds() {
+                return runSql('admissionStatus.availableBeds').then(function (beds) {
+                    $scope.availableBeds = beds || [];
+                    var w = {};
+                    $scope.availableBeds.forEach(function (b) { w[b.ward] = (w[b.ward] || 0) + 1; });
+                    $scope.bedWards = Object.keys(w).sort().map(function (k) { return {name: k, free: w[k]}; });
+                });
+            }
+
+            $scope.bedsInWard = function (ward) {
+                return $scope.availableBeds.filter(function (b) { return b.ward === ward; });
+            };
+
+            $scope.openAssignBed = function (r) {
+                $scope.bedFix[r.patientUuid] = {open: true, loading: true, ward: '', bedId: '', reopen: !r.admOpen};
+                loadAvailableBeds().then(function () {
+                    var f = $scope.bedFix[r.patientUuid];
+                    if (!f) { return; }
+                    var guess = $scope.bedWards.filter(function (w) { return norm(w.name) === norm(r.admVisitType); })[0];
+                    f.ward = guess ? guess.name : '';
+                }, function (err) {
+                    setStatus('error', 'Could not load free beds: ' + errText(err));
+                }).finally(function () {
+                    if ($scope.bedFix[r.patientUuid]) { $scope.bedFix[r.patientUuid].loading = false; }
+                });
+            };
+            $scope.cancelAssignBed = function (r) { delete $scope.bedFix[r.patientUuid]; };
+            $scope.onBedWardChange = function (r) { $scope.bedFix[r.patientUuid].bedId = ''; };
+
+            $scope.applyAssignBed = function (r) {
+                var f = $scope.bedFix[r.patientUuid];
+                var bed = f && $scope.availableBeds.filter(function (b) { return String(b.bedId) === String(f.bedId); })[0];
+                if (!bed) { setStatus('error', 'Choose a free bed first.'); return; }
+                var msg = 'Assign ' + r.identifier + ' ' + (r.name || '') + ' to\n' +
+                    bed.ward + (bed.room !== bed.ward ? ' / ' + bed.room : '') + ' - Bed ' + bed.bed + '?\n\n' +
+                    'The bed is linked to the admission of ' + r.admittedAt + '.';
+                if (f.reopen && !r.admOpen) { msg += '\nThe admission visit (' + r.admVisitType + ') will also be reopened.'; }
+                if (!$window.confirm(msg)) { return; }
+                $scope.busy[r.patientUuid] = true;
+                $http.post(REST + '/beds/' + bed.bedId, {patientUuid: r.patientUuid, encounterUuid: r.admEncounterUuid},
+                    {headers: {'Content-Type': 'application/json'}})
+                    .then(function () {
+                        if (f.reopen && !r.admOpen && r.admVisitUuid) {
+                            return updateVisit(r.admVisitUuid, null).then(null, function (err) {
+                                setStatus('error', 'Bed assigned, but reopening the visit failed: ' + errText(err));
+                                return 'partial';
+                            });
+                        }
+                    })
+                    .then(function (res) {
+                        delete $scope.bedFix[r.patientUuid];
+                        if (res !== 'partial') {
+                            setStatus('success', r.identifier + ' assigned to ' + bed.ward + ' bed ' + bed.bed +
+                                (f.reopen && !r.admOpen ? ' and admission visit reopened.' : '.'));
+                        }
+                        return $scope.load();
+                    }, function (err) {
+                        setStatus('error', 'Bed assignment failed for ' + r.identifier + ': ' + errText(err));
                     }).finally(function () { delete $scope.busy[r.patientUuid]; });
             };
 

@@ -46,6 +46,7 @@ SELECT
   p.dead AS dead,
   bd.ward AS ward, bd.room AS room, bd.bed_number AS bed, DATE_FORMAT(bd.bed_since, ''%Y-%m-%d %H:%i'') AS bedSince,
   DATE_FORMAT(la.encounter_datetime, ''%Y-%m-%d %H:%i'') AS admittedAt,
+  (SELECT ae.uuid FROM encounter ae WHERE ae.encounter_id = la.encounter_id) AS admEncounterUuid,
   DATE_FORMAT(d.last_discharge, ''%Y-%m-%d %H:%i'') AS lastDischarge,
   CASE WHEN la.patient_id IS NOT NULL AND (d.last_discharge IS NULL OR d.last_discharge < la.encounter_datetime) THEN 1 ELSE 0 END AS activeAdmission,
   av.uuid AS admVisitUuid, avt.name AS admVisitType,
@@ -96,4 +97,24 @@ WHERE v.voided = 0 AND v.date_stopped IS NOT NULL AND v.date_changed > NOW() - I
   AND EXISTS (SELECT 1 FROM encounter e INNER JOIN encounter_type et ON et.encounter_type_id = e.encounter_type WHERE e.visit_id = v.visit_id AND e.voided = 0 AND et.name = ''ADMISSION'')
 ORDER BY v.date_stopped DESC LIMIT 200',
         'Admin > Admission & Visit Status: visits holding an admission closed in the last 24 hours', UUID())
+ON DUPLICATE KEY UPDATE property_value = VALUES(property_value), description = VALUES(description);
+
+INSERT INTO global_property (property, property_value, description, uuid)
+VALUES ('admissionStatus.availableBeds', 'SELECT b.bed_id AS bedId, b.uuid AS bedUuid, b.bed_number AS bed, loc.name AS room, loc.uuid AS roomUuid,
+         CASE WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = gpar.location_id AND t.name = ''Admission Location'') THEN gpar.name
+              WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = par.location_id AND t.name = ''Admission Location'') THEN par.name
+              WHEN EXISTS (SELECT 1 FROM location_tag_map m INNER JOIN location_tag t ON t.location_tag_id = m.location_tag_id
+                           WHERE m.location_id = loc.location_id AND t.name = ''Admission Location'') THEN loc.name
+              ELSE COALESCE(par.name, loc.name) END ward
+FROM bed b
+INNER JOIN bed_location_map blm ON blm.bed_id = b.bed_id
+INNER JOIN location loc ON loc.location_id = blm.location_id AND loc.retired = 0
+LEFT JOIN location par ON par.location_id = loc.parent_location
+LEFT JOIN location gpar ON gpar.location_id = par.parent_location
+WHERE b.voided = 0 AND b.status = ''AVAILABLE''
+  AND NOT EXISTS (SELECT 1 FROM bed_patient_assignment_map x WHERE x.bed_id = b.bed_id AND x.date_stopped IS NULL AND x.voided = 0)
+ORDER BY ward, room, LENGTH(b.bed_number), b.bed_number',
+        'Admin > Admission & Visit Status: free beds with ward and room, for assigning a bed', UUID())
 ON DUPLICATE KEY UPDATE property_value = VALUES(property_value), description = VALUES(description);

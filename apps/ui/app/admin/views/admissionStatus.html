@@ -187,6 +187,33 @@
                     </button>
                   </div>
                 </div>
+                <button type="button" class="as-btn as-btn-primary" ng-if="r.canAssignBed && !bedFix[r.patientUuid]" ng-click="openAssignBed(r)" ng-disabled="busy[r.patientUuid]">
+                  <i class="fa fa-bed"></i> Assign bed<span ng-if="!r.admOpen"> &amp; reopen</span>
+                </button>
+                <div ng-if="bedFix[r.patientUuid]" style="border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 8px; padding: 8px; text-align: left; width: 270px;">
+                  <div style="font-size: 12px; font-weight: 700; color: #115e59; margin-bottom: 4px;">Assign a free bed</div>
+                  <div ng-if="bedFix[r.patientUuid].loading" class="as-muted"><i class="fa fa-spinner fa-spin"></i> Loading free beds…</div>
+                  <div ng-if="!bedFix[r.patientUuid].loading">
+                    <select ng-model="bedFix[r.patientUuid].ward" ng-change="onBedWardChange(r)" style="width: 100%; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; margin-bottom: 5px;">
+                      <option value="">— ward —</option>
+                      <option ng-repeat="w in bedWards" value="{{ w.name }}">{{ w.name }} ({{ w.free }} free)</option>
+                    </select>
+                    <select ng-model="bedFix[r.patientUuid].bedId" ng-disabled="!bedFix[r.patientUuid].ward" style="width: 100%; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+                      <option value="">— bed —</option>
+                      <option ng-repeat="b in bedsInWard(bedFix[r.patientUuid].ward)" value="{{ b.bedId }}">{{ b.room !== b.ward ? b.room + ' · ' : '' }}Bed {{ b.bed }}</option>
+                    </select>
+                    <div ng-if="!bedWards.length" class="as-muted" style="margin-top: 4px; color: #b45309;">No free beds found.</div>
+                    <label ng-if="!r.admOpen" style="font-size: 12px; font-weight: 600; margin: 6px 0 0; display: flex; gap: 6px; align-items: center;">
+                      <input type="checkbox" ng-model="bedFix[r.patientUuid].reopen" style="margin: 0;"> Also reopen admission visit
+                    </label>
+                  </div>
+                  <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px;">
+                    <button type="button" class="as-btn" ng-click="cancelAssignBed(r)">Cancel</button>
+                    <button type="button" class="as-btn as-btn-primary" ng-click="applyAssignBed(r)" ng-disabled="busy[r.patientUuid] || !bedFix[r.patientUuid].bedId">
+                      <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-check'"></i> Assign
+                    </button>
+                  </div>
+                </div>
                 <div ng-if="!r.canReopen && !r.wardMismatch && r.issues.length" class="as-muted" style="max-width: 220px;">{{ issueMeta[r.issues[0]].help }}</div>
               </div>
             </td>

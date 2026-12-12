@@ -218,7 +218,7 @@ angular.module('admin')
                 }
             }).state('admin.admissionStatus', {
                 url: '/admissionStatus',
-                templateUrl: 'views/admissionStatus.html?v=1.2',
+                templateUrl: 'views/admissionStatus.html?v=1.3',
                 controller: 'AdmissionStatusController',
                 data: {
                     backLinks: [{label: "Home", state: "admin.dashboard", icon: "fa-home"}]
