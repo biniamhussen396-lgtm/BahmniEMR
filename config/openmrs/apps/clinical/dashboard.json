@@ -42,7 +42,7 @@
             },
             "allergies": {
                 "type": "allergies",
-                "displayOrder": 3
+                "displayOrder": 5
             },
             "forms-v2-react": {
                 "type": "formsV2React",
@@ -58,7 +58,7 @@
                 "translationKey": "DASHBOARD_TITLE_EMERGENCY_DEPARTMENT_TRIAGE_FORM_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 7,
+                "displayOrder": 9,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Triage Record Vital Sign",
@@ -86,7 +86,7 @@
                 "translationKey": "DASHBOARD_TITLE_CENTRAL_TRIAGE_FORM_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 8,
+                "displayOrder": 10,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Central Triage Form"
@@ -142,7 +142,7 @@
                 "showDetailsButton": true,
                 "type": "disposition",
                 "numberOfVisits": 1,
-                "displayOrder": 18
+                "displayOrder": 3
             },
             "referralHistory": {
                 "translationKey": "DASHBOARD_TITLE_REFERRAL_HISTORY_KEY",
@@ -209,7 +209,7 @@
                 "translationKey": "DASHBOARD_TITLE_RECEIVED_PACS_IMAGES_KEY",
                 "title": "Received PACS Images",
                 "type": "custom",
-                "displayOrder": 12,
+                "displayOrder": 14,
                 "config": {
                     "title": "Received PACS Images",
                     "template": "<received-pacs-images patient='patient' config='config'></received-pacs-images>"
@@ -219,7 +219,7 @@
                 "orderType": "Radiology Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_RADIOLOGY_KEY",
-                "displayOrder": 11,
+                "displayOrder": 13,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -251,7 +251,7 @@
                 "type": "ordersControl",
                 "orderType": "Lab Order",
                 "showDetailsButton": true,
-                "displayOrder": 10,
+                "displayOrder": 12,
                 "dashboardConfig": {
                     "conceptNames": []
                 },
@@ -263,7 +263,7 @@
             "bacteriologyResults": {
                 "translationKey": "DASHBOARD_TITLE_BACTERIOLOGY_RESULTS_KEY",
                 "type": "bacteriologyResultsControl",
-                "displayOrder": 14,
+                "displayOrder": 16,
                 "scope": "All",
                 "orderType": "",
                 "dashboardConfig": {
@@ -275,7 +275,7 @@
             "labResults": {
                 "translationKey": "DASHBOARD_TITLE_LAB_RESULTS_KEY",
                 "type": "labOrders",
-                "displayOrder": 9,
+                "displayOrder": 11,
                 "dashboardConfig": {
                     "title": null,
                     "numberOfVisits": 6,
@@ -294,7 +294,7 @@
                 "orderType": "Pathology Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_PATHOLOGY_DIAGNOSTIC_REPORT_KEY",
-                "displayOrder": 13,
+                "displayOrder": 15,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -338,7 +338,7 @@
                 "orderType": "Ophtha Order",
                 "type": "ordersControl",
                 "translationKey": "Ophthalmic Findings",
-                "displayOrder": 15,
+                "displayOrder": 17,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [],
@@ -355,7 +355,7 @@
                 "orderType": "Procedure Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_PROCEDURE_NOTES_KEY",
-                "displayOrder": 16,
+                "displayOrder": 18,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -402,7 +402,7 @@
                 "translationKey": "DASHBOARD_TITLE_VITALS_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 5,
+                "displayOrder": 7,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -789,13 +789,13 @@
             "admissionDetails": {
                 "translationKey": "DASHBOARD_TITLE_ADMISSION_DETAILS_KEY",
                 "type": "admissionDetails",
-                "displayOrder": 17,
+                "displayOrder": 6,
                 "showDetailsButton": true
             },
             "conditions": {
                 "translationKey": "CONDITION_LIST_DISPLAY_CONTROL_TITLE",
                 "type": "conditionsList",
-                "displayOrder": 6
+                "displayOrder": 8
             },
             "patientAppointments": {
                 "type": "custom",
