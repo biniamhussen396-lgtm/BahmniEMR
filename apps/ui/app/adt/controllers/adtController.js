@@ -350,8 +350,22 @@ angular.module('bahmni.adt')
                 ngDialog.close();
             };
 
+            // BMH 2026-12-12: transfer / discharge / refer must go into the patient's admission visit. Without a
+            // visitUuid the server picks the active visit of the LOGIN location's visit location; from Liaison or
+            // another ward that is a different visit, so a new visit was opened for the DISCHARGE and the admission
+            // visit stayed "Admitted" (patient listed as admitted with no bed).
+            var attachToCurrentVisit = function (encounterData) {
+                var vs = $scope.visitSummary;
+                var open = vs && vs.uuid && !vs.stopDateTime && (vs.dateCompleted === null || vs.dateCompleted === undefined);
+                if (open) {
+                    encounterData.visitUuid = vs.uuid;
+                    encounterData.visitTypeUuid = encounterData.visitTypeUuid || getVisitTypeUuid(vs.visitType) || undefined;
+                }
+                return encounterData;
+            };
+
             $scope.transfer = function () {
-                var encounterData = getEncounterData($scope.encounterConfig.getTransferEncounterTypeUuid(), getCurrentVisitTypeUuid());
+                var encounterData = attachToCurrentVisit(getEncounterData($scope.encounterConfig.getTransferEncounterTypeUuid(), getCurrentVisitTypeUuid()));
                 return encounterService.create(encounterData).then(function (response) {
                     logEncounter(response.data.patientUuid, response.data.encounterUuid, response.data.encounterType);
                     forwardUrl(response.data, "onTransferForwardTo");
@@ -359,14 +373,14 @@ angular.module('bahmni.adt')
             };
 
             $scope.discharge = function () {
-                var encounterData = getEncounterData($scope.encounterConfig.getDischargeEncounterTypeUuid());
+                var encounterData = attachToCurrentVisit(getEncounterData($scope.encounterConfig.getDischargeEncounterTypeUuid()));
                 return spinner.forPromise(encounterService.discharge(encounterData).then(function (response) {
                     logEncounter(response.data.patientUuid, response.data.encounterUuid, response.data.encounterType);
                     forwardUrl(response.data, "onDischargeForwardTo");
                 }));
             };
             $scope.refer = function () {
-                var encounterData = getEncounterData($scope.encounterConfig.getReferEncounterTypeUuid());
+                var encounterData = attachToCurrentVisit(getEncounterData($scope.encounterConfig.getReferEncounterTypeUuid()));
                 return spinner.forPromise(encounterService.discharge(encounterData).then(function (response) {
                     logEncounter(response.data.patientUuid, response.data.encounterUuid, response.data.encounterType);
                     forwardUrl(response.data, "onReferForwardTo");
