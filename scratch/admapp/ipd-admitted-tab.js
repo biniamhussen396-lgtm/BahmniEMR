@@ -1,4 +1,5 @@
-// InPatient app "Admitted" tab: only patients admitted to the selected (login) ward.
+// InPatient app "Admitted" tab: only patients admitted to the selected (login) ward. A patient without a bed who was
+// discharged after the admission (discharge saved in another visit) is not listed.
 // A patient belongs to the ward of their current bed; an admitted patient without a bed yet belongs to the ward of
 // their visit location. A ward includes its rooms (up to 3 levels below). Liaison logins that are not wards keep seeing all admitted patients.
 require('dotenv').config({ path: '/app/.env' })
@@ -28,6 +29,12 @@ left join location wl1 on wl1.location_id = wl.parent_location
 left join location wl2 on wl2.location_id = wl1.parent_location
 left join location wl3 on wl3.location_id = wl2.parent_location
 where v.date_stopped is null and v.voided = 0
+  and (bpam.bed_patient_assignment_map_id is not null or not exists (
+        select 1 from encounter d join encounter_type dt on dt.encounter_type_id = d.encounter_type and dt.name = 'DISCHARGE'
+        where d.patient_id = v.patient_id and d.voided = 0
+          and d.encounter_datetime >= (select max(a.encounter_datetime) from encounter a
+                join encounter_type at2 on at2.encounter_type_id = a.encounter_type and at2.name = 'ADMISSION'
+                where a.visit_id = v.visit_id and a.voided = 0)))
   and (sel.location_id in (wl.location_id, wl1.location_id, wl2.location_id, wl3.location_id)
        or exists (select 1 from location_tag_map ltm join location_tag lt on lt.location_tag_id = ltm.location_tag_id
                   where ltm.location_id = sel.location_id and lt.name = 'Liaison Schedule Location' and lt.retired = 0)
