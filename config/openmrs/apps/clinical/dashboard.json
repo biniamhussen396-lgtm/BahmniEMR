@@ -12,7 +12,7 @@
         "sections": {
             "admissionDepositBanner": {
                 "type": "custom",
-                "displayOrder": -1,
+                "displayOrder": 0,
                 "config": {
                     "title": "Admission Deposit & Balance",
                     "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
@@ -29,7 +29,7 @@
             "patientInformation": {
                 "translationKey": "DASHBOARD_TITLE_PATIENT_INFORMATION_KEY",
                 "type": "patientInformation",
-                "displayOrder": 0,
+                "displayOrder": -1,
                 "ageLimit": 100,
                 "patientAttributes": [],
                 "additionalPatientIdentifiers": [],
