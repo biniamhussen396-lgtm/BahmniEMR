@@ -147,6 +147,14 @@
                 <span ng-if="a.tiles.length > 1" style="color: #b45309;"> — all share this privilege</span>
               </div>
               <div class="muted" style="margin-top: 4px;" ng-if="!a.tiles.length"><i class="fa fa-eye-slash"></i> No Home tile uses this privilege (used inside apps or by other tools).</div>
+              <div ng-if="needs(a).length" style="margin-top: 6px; font-size: 12px;">
+                <span ng-if="!missingNeeds(a).length" style="color: #15803d;"><i class="fa fa-check-circle"></i> Has the {{ needs(a).length }} system privileges this app needs</span>
+                <span ng-if="missingNeeds(a).length" style="color: #b45309;" title="{{ missingNeeds(a).join(', ') }}">
+                  <i class="fa fa-exclamation-triangle"></i> Missing {{ missingNeeds(a).length }} of {{ needs(a).length }} system privileges this app needs
+                  <span ng-if="!has(a.privilege)">(only matters if the app is on)</span>
+                </span>
+                <button type="button" class="btn2" ng-if="missingNeeds(a).length" ng-click="addNeeds(a)" ng-disabled="superUser" style="margin-left: 6px; padding: 2px 8px;">Add missing</button>
+              </div>
               <div ng-if="a.subs.length" style="margin-top: 8px;">
                 <a href="" ng-click="toggleExpand(a)" style="font-size: 12px; font-weight: 700; color: #0f766e;">
                   <i class="fa" ng-class="ui.expanded[a.privilege] || ui.appSearch ? 'fa-caret-down' : 'fa-caret-right'"></i>

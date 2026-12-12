@@ -181,8 +181,10 @@ angular.module('admin')
                     getAll('role', 'custom:(uuid,name,description,retired,privileges:(name),inheritedRoles:(name))'),
                     getJson(CONFIG + '/home/extension.json'),
                     getJson(CONFIG + '/admin/extension.json'),
-                    $http.get(REST + '/session').then(function (r) { return r.data || {}; }, function () { return {}; })
+                    $http.get(REST + '/session').then(function (r) { return r.data || {}; }, function () { return {}; }),
+                    getJson(CONFIG + '/admin/appPrivilegeRequirements.json')
                 ]).then(function (res) {
+                    $scope.requirements = res[5] || {};
                     var me = (res[4] && res[4].user) || {};
                     // Only System Developers see or hand out the System Developer role (policy 2026-12-12)
                     $scope.meIsSD = (me.roles || []).some(function (x) { return (x.name || x.display) === 'System Developer'; });
@@ -284,9 +286,26 @@ angular.module('admin')
                 if (on) { $scope.draft.privs[p] = true; } else { delete $scope.draft.privs[p]; }
                 recompute();
             };
+            // ---- system privileges an app needs (config/openmrs/apps/admin/appPrivilegeRequirements.json) ----
+            $scope.needs = function (a) {
+                var r = $scope.requirements && $scope.requirements[a.privilege];
+                return r && r.privileges ? r.privileges.filter(function (p) { return $scope.privs[p]; }) : [];
+            };
+            $scope.missingNeeds = function (a) {
+                return $scope.needs(a).filter(function (p) { return !$scope.has(p); });
+            };
+            $scope.addNeeds = function (a, quiet) {
+                var miss = $scope.missingNeeds(a);
+                if (!miss.length) { return; }
+                if (!quiet && !$window.confirm(a.title + ' needs these system privileges, which ' + $scope.selected.name +
+                        ' does not have yet:\n\n' + miss.join(', ') + '\n\nAdd them? (Nothing is saved until you click Save.)')) { return; }
+                miss.forEach(function (p) { $scope.draft.privs[p] = true; });
+                recompute();
+            };
             $scope.toggleApp = function (a) {
                 var on = !$scope.draft.privs[a.privilege];
                 $scope.toggle(a.privilege, on);
+                if (on && $scope.missingNeeds(a).length) { $scope.addNeeds(a); }
                 if (!on && a.subs.length) {
                     var anySub = a.subs.some(function (s) { return $scope.draft.privs[s.privilege]; });
                     if (anySub && $window.confirm('Also remove the ' + a.subs.length + ' sub-action privilege(s) of ' + a.title + ' from this role?')) {

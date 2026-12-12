@@ -114,7 +114,38 @@ angular.module('bahmni.registration').factory('initialization',
                 }
             };
 
+            // BMH 2026-12-12: tiles that live inside Registration have their own privilege. A user may open
+            // the Registration app through such a tile without holding app:registration; the rest of
+            // Registration still needs app:registration. Checked once when the app loads; a tile entry is
+            // remembered for this browser tab so a page reload inside that flow keeps working.
+            var TILE_ROUTES = [
+                {privilege: 'app:homeTriage', routes: [/^#\/patient\/triagePatient/, /^#\/erSearch/, /^#\/crSearch/, /^#\/patient\/newERTriage/, /^#\/patient\/newCRTriage/]},
+                {privilege: 'app:prescription', routes: [/^#\/prescriptionSearch/]},
+                {privilege: 'app:dispensingRegister', routes: [/^#\/dispensingRegister/]},
+                {privilege: 'app:assignExamRoom', routes: [/^#\/assignExamRoom/]},
+                {privilege: 'app:medicoLegal', routes: [/^#\/medicoLegal/]}
+            ];
+            var userHas = function (name) {
+                return _.some(($rootScope.currentUser && $rootScope.currentUser.privileges) || [], {name: name});
+            };
             var checkPrivilege = function () {
+                if (userHas('app:registration')) {
+                    return $q.when(true);
+                }
+                var hash = window.location.hash || '';
+                var tile = _.find(TILE_ROUTES, function (t) {
+                    return userHas(t.privilege) && _.some(t.routes, function (r) { return r.test(hash); });
+                });
+                var KEY = 'bmh.registrationTileEntry';
+                if (tile) {
+                    try { window.sessionStorage.setItem(KEY, tile.privilege); } catch (e) { /* storage blocked */ }
+                    return $q.when(true);
+                }
+                var remembered = null;
+                try { remembered = window.sessionStorage.getItem(KEY); } catch (e) { remembered = null; }
+                if (remembered && userHas(remembered) && /^#\/patient\//.test(hash)) {
+                    return $q.when(true);
+                }
                 return appService.checkPrivilege("app:registration");
             };
 
