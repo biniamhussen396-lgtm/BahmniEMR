@@ -136,32 +136,6 @@
         "order": 2,
         "requiredPrivilege": "app:adt"
     },
-    "bahmniAdtPatientsSearchPatientsToTransfer": {
-        "id": "bahmni.adt.patients.search.patientsToTransfer",
-        "extensionPointId": "org.bahmni.patient.search",
-        "type": "config",
-        "extensionParams": {
-            "searchHandler": "emrapi.sqlSearch.patientsToTransfer",
-            "translationKey": "MODULE_LABEL_TO_TRANSFER_KEY",
-            "forwardUrl": "#/patient/{{patientUuid}}/visit/{{visitUuid}}/transfer"
-        },
-        "label": "To Transfer",
-        "order": 3,
-        "requiredPrivilege": "app:adt"
-    },
-    "bahmniAdtPatientsSearchPatientsToAppoint": {
-        "id": "bahmni.adt.patients.search.patientsToAppoint",
-        "extensionPointId": "org.bahmni.patient.search",
-        "type": "config",
-        "extensionParams": {
-            "searchHandler": "emrapi.sqlSearch.patientsToAppoint",
-            "translationKey": "MODULE_LABEL_TO_APPOINT_KEY",
-            "forwardUrl": "/appointments/#/home/manage/appointments/list/new"
-        },
-        "label": "To Appoint",
-        "order": 3,
-        "requiredPrivilege": "app:adt"
-    },
     "bahmniAdtPatientsWithLabResults": {
         "id": "bahmni.adt.patients.search.labResults",
         "extensionPointId": "org.bahmni.patient.search",
