@@ -161,11 +161,34 @@
               <span ng-repeat="k in r.issues" class="as-chip" title="{{ issueMeta[k].help }}"
                     ng-style="{'background': issueMeta[k].bg, 'color': issueMeta[k].color, 'border': '1px solid ' + issueMeta[k].color}">{{ issueMeta[k].label }}</span>
             </td>
-            <td style="text-align: right;">
-              <button type="button" class="as-btn as-btn-primary" ng-if="r.canReopen" ng-click="reopenAdmissionVisit(r)" ng-disabled="busy[r.patientUuid]">
-                <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-undo'"></i> Reopen admission visit
-              </button>
-              <div ng-if="!r.canReopen && r.issues.length" class="as-muted" style="max-width: 220px; margin-left: auto;">{{ issueMeta[r.issues[0]].help }}</div>
+            <td style="text-align: right; min-width: 230px;">
+              <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
+                <button type="button" class="as-btn" ng-if="r.wardMismatch && !fix[r.patientUuid]" ng-click="openFix(r)" ng-disabled="busy[r.patientUuid] || !visitTypes.length"
+                        style="border-color: #c4b5fd; color: #6d28d9;" title="Change the admission visit type to the ward the patient is in">
+                  <i class="fa fa-exchange"></i> Fix ward visit<span ng-if="!r.admOpen"> &amp; reopen</span>
+                </button>
+                <button type="button" class="as-btn as-btn-primary" ng-if="r.canReopen && !fix[r.patientUuid]" ng-click="reopenAdmissionVisit(r)" ng-disabled="busy[r.patientUuid]">
+                  <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-undo'"></i> {{ r.wardMismatch ? 'Reopen as is' : 'Reopen admission visit' }}
+                </button>
+                <div ng-if="fix[r.patientUuid]" style="border: 1px solid #c4b5fd; background: #f5f3ff; border-radius: 8px; padding: 8px; text-align: left; width: 260px;">
+                  <div style="font-size: 12px; font-weight: 700; color: #5b21b6; margin-bottom: 4px;">Change admission visit type</div>
+                  <div class="as-muted" style="margin-bottom: 4px;">{{ r.admVisitType }} <i class="fa fa-long-arrow-right"></i></div>
+                  <select ng-model="fix[r.patientUuid].visitTypeUuid" style="width: 100%; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+                    <option value="">— choose visit type —</option>
+                    <option ng-repeat="vt in visitTypes" value="{{ vt.uuid }}">{{ vt.name }}</option>
+                  </select>
+                  <div ng-if="!fix[r.patientUuid].visitTypeUuid" class="as-muted" style="margin-top: 4px; color: #b45309;">No visit type named "{{ r.ward }}" found; pick one.</div>
+                  <div ng-if="sameWardOpen(r, fix[r.patientUuid].visitTypeUuid).length" class="as-muted" style="margin-top: 4px; color: #b45309;">
+                    Another open visit of this type exists; close it afterwards.</div>
+                  <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px;">
+                    <button type="button" class="as-btn" ng-click="cancelFix(r)">Cancel</button>
+                    <button type="button" class="as-btn as-btn-primary" ng-click="applyFix(r)" ng-disabled="busy[r.patientUuid] || !fix[r.patientUuid].visitTypeUuid">
+                      <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-check'"></i> Apply<span ng-if="!r.admOpen"> &amp; reopen</span>
+                    </button>
+                  </div>
+                </div>
+                <div ng-if="!r.canReopen && !r.wardMismatch && r.issues.length" class="as-muted" style="max-width: 220px;">{{ issueMeta[r.issues[0]].help }}</div>
+              </div>
             </td>
           </tr>
         </tbody>

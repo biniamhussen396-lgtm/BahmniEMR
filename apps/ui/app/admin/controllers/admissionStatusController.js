@@ -28,6 +28,8 @@ angular.module('bahmni.admin')
                     help: 'A discharge was recorded after the last admission but the bed was not released. Release the bed in bed management.'},
                 NO_ADMISSION: {label: 'In bed without admission record', severity: 2, color: '#a16207', bg: '#fefce8',
                     help: 'Bed is assigned but no ADMISSION encounter exists. Record the admission (Admit) from the IPD/ADT screen.'},
+                WARD_MISMATCH: {label: 'Visit type ≠ ward', severity: 3, color: '#7c3aed', bg: '#f5f3ff',
+                    help: 'The admission visit type is not the ward the patient is in (e.g. admitted from an OPD visit). Use "Fix ward visit" to change the visit type to the ward.'},
                 EXTRA_OPEN_VISITS: {label: 'Extra open visits', severity: 3, color: '#1d4ed8', bg: '#eff6ff',
                     help: 'Other visits are open beside the admission visit. New notes/orders can land in the wrong visit. Close the extra visit if it is no longer needed.'},
                 NOT_IN_BED: {label: 'Admitted, no bed', severity: 4, color: '#475569', bg: '#f1f5f9',
@@ -47,6 +49,30 @@ angular.module('bahmni.admin')
             $scope.activeTab = 'patients';
             $scope.status = {message: '', type: 'info'};
             $scope.loadedAt = '';
+            $scope.visitTypes = [];
+            $scope.fix = {};   // per-patient "fix ward visit" panel state
+
+            function norm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+            // Best visit type for a ward: exact name, then one name containing the other.
+            function bestVisitType(ward) {
+                var w = norm(ward);
+                if (!w) { return null; }
+                var vts = $scope.visitTypes;
+                var exact = vts.filter(function (v) { return norm(v.name) === w; })[0];
+                if (exact) { return exact; }
+                var part = vts.filter(function (v) { var n = norm(v.name); return n && (n.indexOf(w) >= 0 || w.indexOf(n) >= 0); });
+                part.sort(function (a, b) { return Math.abs(a.name.length - ward.length) - Math.abs(b.name.length - ward.length); });
+                return part[0] || null;
+            }
+
+            function loadVisitTypes() {
+                return $http.get(REST + '/visittype', {params: {v: 'custom:(uuid,name,retired)', limit: 500}})
+                    .then(function (r) {
+                        $scope.visitTypes = ((r.data && r.data.results) || []).filter(function (v) { return !v.retired; })
+                            .sort(function (a, b) { return a.name.localeCompare(b.name); });
+                    }, function () { $scope.visitTypes = []; });
+            }
 
             function setStatus(type, message) {
                 $scope.status = {type: type, message: message};
@@ -91,6 +117,8 @@ angular.module('bahmni.admin')
                 if (active && r.admVisitUuid && !admOpen && anyOpen) { issues.push('ADM_VISIT_CLOSED'); }
                 if (inBed && !val(r.admittedAt)) { issues.push('NO_ADMISSION'); }
                 if (inBed && val(r.admittedAt) && !active) { issues.push('DISCHARGED_IN_BED'); }
+                r.wardMismatch = inBed && active && !!r.admVisitUuid && !!val(r.ward) && norm(r.admVisitType) !== norm(r.ward);
+                if (r.wardMismatch) { issues.push('WARD_MISMATCH'); }
                 if (admOpen && r.otherOpen.length > 0) { issues.push('EXTRA_OPEN_VISITS'); }
                 if (!inBed && active) { issues.push('NOT_IN_BED'); }
                 issues.sort(function (a, b) { return ISSUE_META[a].severity - ISSUE_META[b].severity; });
@@ -119,6 +147,7 @@ angular.module('bahmni.admin')
                 $scope.loading = true;
                 return $q.all([
                     runSql('admissionStatus.inpatients'),
+                    $scope.visitTypes.length ? $q.when() : loadVisitTypes(),
                     runSql('admissionStatus.health').catch(function () { return []; }),
                     runSql('admissionStatus.recentClosures').catch(function () { return []; })
                 ]).then(function (res) {
@@ -129,8 +158,8 @@ angular.module('bahmni.admin')
                         return classify(r);
                     });
                     $scope.wards = Object.keys(wards).sort();
-                    $scope.health = (res[1] || [])[0] || {};
-                    $scope.closures = res[2] || [];
+                    $scope.health = (res[2] || [])[0] || {};
+                    $scope.closures = res[3] || [];
                     $scope.loadedAt = new Date().toLocaleString();
                     recount();
                 }).catch(function (err) {
@@ -238,6 +267,47 @@ angular.module('bahmni.admin')
                 }, function (err) {
                     setStatus('error', 'Close failed for ' + r.identifier + ': ' + errText(err));
                 }).finally(function () { delete $scope.busy[v.uuid]; });
+            };
+
+            $scope.openFix = function (r) {
+                var vt = bestVisitType(r.ward);
+                $scope.fix[r.patientUuid] = {open: true, visitTypeUuid: vt ? vt.uuid : ''};
+            };
+            $scope.cancelFix = function (r) { delete $scope.fix[r.patientUuid]; };
+
+            // Same-ward visits that stay open beside the admission visit (shown as a warning before fixing).
+            $scope.sameWardOpen = function (r, vtUuid) {
+                var vt = $scope.visitTypes.filter(function (v) { return v.uuid === vtUuid; })[0];
+                if (!vt) { return []; }
+                return r.otherOpen.filter(function (v) { return norm(v.type) === norm(vt.name); });
+            };
+
+            $scope.applyFix = function (r) {
+                var f = $scope.fix[r.patientUuid];
+                var vt = f && $scope.visitTypes.filter(function (v) { return v.uuid === f.visitTypeUuid; })[0];
+                if (!vt) { setStatus('error', 'Choose the ward visit type first.'); return; }
+                var msg = 'Change the admission visit of ' + r.identifier + ' ' + (r.name || '') + '\n' +
+                    'from "' + r.admVisitType + '" to "' + vt.name + '"' +
+                    (r.admOpen ? '' : ' and reopen it (it was closed ' + r.admVisitStopped + ')') + '?\n\n' +
+                    'Encounters, orders and the admission stay in this visit.';
+                var dup = $scope.sameWardOpen(r, vt.uuid);
+                if (dup.length) {
+                    msg += '\n\nNote: another open ' + vt.name + ' visit exists (started ' + dup[0].started + ', ' +
+                        dup[0].encounterCount + ' enc.). After this fix you can close it from "Other open visits".';
+                }
+                if (!$window.confirm(msg)) { return; }
+                var body = {visitType: vt.uuid};
+                if (!r.admOpen) { body.stopDatetime = null; }
+                $scope.busy[r.patientUuid] = true;
+                $http.post(REST + '/visit/' + r.admVisitUuid, body, {headers: {'Content-Type': 'application/json'}})
+                    .then(function () {
+                        delete $scope.fix[r.patientUuid];
+                        setStatus('success', 'Admission visit of ' + r.identifier + ' is now "' + vt.name + '"' +
+                            (r.admOpen ? '' : ' and open') + '.');
+                        return $scope.load();
+                    }, function (err) {
+                        setStatus('error', 'Fix failed for ' + r.identifier + ': ' + errText(err));
+                    }).finally(function () { delete $scope.busy[r.patientUuid]; });
             };
 
             $scope.exportCsv = function () {
