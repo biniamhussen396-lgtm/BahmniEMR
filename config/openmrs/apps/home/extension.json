@@ -8,7 +8,7 @@
     "url": "../registration/index.html#/patient/triagePatient",
     "icon": "fa-ambulance",
     "order": 2,
-    "requiredPrivilege": "app:registration"
+    "requiredPrivilege": "app:homeTriage"
   },
   "registration": {
     "id": "bahmni.registration",
@@ -59,7 +59,7 @@
     "url": "../bedmanagement/#/home",
     "icon": "fa-bed",
     "order": 5,
-    "requiredPrivilege": "app:registration"
+    "requiredPrivilege": "app:homeBedManagement"
   },
   "register": {
     "id": "bahmni.register",
@@ -191,7 +191,7 @@
     "url": "/atomfeed-console",
     "icon": "fa fa-terminal",
     "order": 13,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:atomfeed-console"
   },
   "appointmentScheduling": {
     "id": "bahmni.appointment.scheduling",
@@ -241,6 +241,6 @@
     "url": "/eapts/#/dashboard",
     "icon": "fa-exchange",
     "order": 11,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:eapts"
   }
 }

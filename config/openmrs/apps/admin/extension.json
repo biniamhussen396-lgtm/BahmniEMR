@@ -8,7 +8,7 @@
     "url": "#/csv",
     "icon": "fa-upload",
     "order": 1,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:csvUpload"
   },
   "csvExport": {
     "id": "bahmni.admin.csvExport",
@@ -19,7 +19,7 @@
     "url": "#/csvExport",
     "icon": "fa-download",
     "order": 1,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:csvExport"
   },
   "auditLog": {
     "id": "bahmni.admin.auditLog",
@@ -30,7 +30,7 @@
     "url": "#/auditLog",
     "icon": "fa-eye",
     "order": 1,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:auditLog"
   },
   "orderSet": {
     "id": "bahmni.admin.orderSet",
@@ -41,7 +41,7 @@
     "url": "#/ordersetdashboard",
     "icon": "fa-upload",
     "order": 1,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:orderSet"
   },
   "beds": {
     "id": "bahmni.admin.adt",
@@ -52,7 +52,7 @@
     "url": "/openmrs/owa/bedmanagement/admissionLocations.html",
     "icon": "icon-bahmni-inpatient",
     "order": 5,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:beds"
   },
   "backupRestore": {
     "id": "bahmni.admin.backupRestore",
@@ -63,7 +63,7 @@
     "url": "#/backupRestore",
     "icon": "fa-database",
     "order": 6,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:backupRestore"
   },
   "branding": {
     "id": "bahmni.admin.branding",
@@ -74,7 +74,7 @@
     "url": "#/branding",
     "icon": "fa-paint-brush",
     "order": 7,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:branding"
   },
   "paymentConfig": {
     "id": "bahmni.admin.paymentConfig",
@@ -85,7 +85,7 @@
     "url": "#/paymentAddressManager",
     "icon": "fa-credit-card",
     "order": 8,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:paymentConfig"
   },
   "erTriageConfig": {
     "id": "bahmni.admin.erTriageConfig",
@@ -96,7 +96,7 @@
     "url": "#/erTriageConfig",
     "icon": "fa-ambulance",
     "order": 9,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:erTriageConfig"
   },
   "locationVisitMapping": {
     "id": "bahmni.admin.locationVisitMapping",
@@ -107,7 +107,7 @@
     "url": "#/locationVisitMapping",
     "icon": "fa-map-marker",
     "order": 10,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:locationVisitMapping"
   },
   "dashboardConfig": {
     "id": "bahmni.admin.dashboardConfig",
@@ -118,7 +118,7 @@
     "url": "#/dashboardConfig",
     "icon": "fa-th-large",
     "order": 11,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:dashboardConfig"
   },
   "obsFormManager": {
     "id": "bahmni.admin.obsFormManager",
@@ -129,7 +129,7 @@
     "url": "#/obsFormManager",
     "icon": "fa-list-alt",
     "order": 12,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:obsFormManager"
   },
   "drugManagement": {
     "id": "bahmni.admin.drugManagement",
@@ -140,7 +140,7 @@
     "url": "#/drugManagement",
     "icon": "fa-medkit",
     "order": 13,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:drugManagement"
   },
   "diagnosisManagement": {
     "id": "bahmni.admin.diagnosisManagement",
@@ -151,7 +151,7 @@
     "url": "#/diagnosisManagement",
     "icon": "fa-stethoscope",
     "order": 14,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:diagnosisManagement"
   },
   "mainDiagnosisConfig": {
     "id": "bahmni.admin.mainDiagnosisConfig",
@@ -162,7 +162,7 @@
     "url": "#/mainDiagnosisConfig",
     "icon": "fa-star",
     "order": 15,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:mainDiagnosisConfig"
   },
   "medicationConfig": {
     "id": "bahmni.admin.medicationConfig",
@@ -173,7 +173,7 @@
     "url": "#/medicationConfig",
     "icon": "fa-pills",
     "order": 16,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:medicationConfig"
   },
   "roleAppManager": {
     "id": "bahmni.admin.roleAppManager",
@@ -184,7 +184,7 @@
     "url": "#/roleAppManager",
     "icon": "fa-users",
     "order": 16,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:roleAppManager"
   },
   "orderablesManager": {
     "id": "bahmni.admin.orderablesManager",
@@ -195,7 +195,7 @@
     "url": "#/orderablesManager",
     "icon": "fa-list-alt",
     "order": 4,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:orderablesManager"
   },
   "reportManager": {
     "id": "bahmni.admin.reportManager",
@@ -206,7 +206,7 @@
     "url": "#/reportManager",
     "icon": "fa-bar-chart",
     "order": 17,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:reportManager"
   },
   "labSyncManager": {
     "id": "bahmni.admin.labSyncManager",
@@ -217,7 +217,7 @@
     "url": "#/labSyncManager",
     "icon": "fa-flask",
     "order": 18,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:labSyncManager"
   },
   "odooSyncManager": {
     "id": "bahmni.admin.odooSyncManager",
@@ -228,7 +228,7 @@
     "url": "#/odooSyncManager",
     "icon": "fa-shopping-cart",
     "order": 19,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:odooSyncManager"
   },
   "autoCloseVisits": {
     "id": "bahmni.admin.autoCloseVisits",
@@ -239,7 +239,7 @@
     "url": "#/autoCloseVisits",
     "icon": "fa-clock-o",
     "order": 20,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:autoCloseVisits"
   },
   "analyzerManager": {
     "id": "bahmni.admin.analyzerManager",
@@ -283,7 +283,7 @@
     "url": "#/daguManager",
     "icon": "fa-cubes",
     "order": 24,
-    "requiredPrivilege": "app:admin"
+    "requiredPrivilege": "app:admin:daguManager"
   },
   "daguMappings": {
     "id": "bahmni.admin.daguMappings",

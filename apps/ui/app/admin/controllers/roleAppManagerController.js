@@ -37,7 +37,10 @@ angular.module('admin')
                 'app:adt': ['InPatient', 'Admission, transfer and discharge (ADT)'],
                 'app:bedManagement': ['InPatient', 'Bed allocation and ward layout'],
                 'app:InPatient': ['InPatient', 'InPatient dashboard'],
-                'app:registration': ['Front Desk', 'Patient registration, search, triage and bed management tiles'],
+                'app:registration': ['Front Desk', 'Patient registration and search'],
+                'app:homeTriage': ['Emergency', 'Triage tile on Home (triage patient in Registration)'],
+                'app:homeBedManagement': ['InPatient', 'Bed Management tile on Home (bed allocation and ward layout)'],
+                'app:eapts': ['Pharmacy', 'EMR eAPTs: Dagu pharmacy integration dashboard'],
                 'app:register': ['Front Desk', 'Registers and log books'],
                 'app:appointments': ['Patient Scheduling', 'Appointments calendar, slots and provider schedules'],
                 'app:liaison': ['Patient Scheduling', 'Liaison department appointments'],
@@ -61,7 +64,7 @@ angular.module('admin')
                 'app:clinicalReference': ['Specialized', 'Clinical reference'],
                 'app:reports': ['Analytics', 'Reports'],
                 'app:hmis': ['Analytics', 'HMIS reports'],
-                'app:admin': ['Administration', 'Bahmni Admin app (and the tiles that use app:admin)'],
+                'app:admin': ['Administration', 'Opens the Bahmni Admin app; each Admin page also needs its own app:admin:<page> privilege'],
                 'app:implementer-interface': ['Administration', 'Form builder / implementer interface'],
                 'app:atomfeed-console': ['Administration', 'Atomfeed console']
             };
