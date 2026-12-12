@@ -177,12 +177,18 @@ angular.module('admin')
                     getAll('privilege', 'custom:(uuid,name,description,retired)'),
                     getAll('role', 'custom:(uuid,name,description,retired,privileges:(name),inheritedRoles:(name))'),
                     getJson(CONFIG + '/home/extension.json'),
-                    getJson(CONFIG + '/admin/extension.json')
+                    getJson(CONFIG + '/admin/extension.json'),
+                    $http.get(REST + '/session').then(function (r) { return r.data || {}; }, function () { return {}; })
                 ]).then(function (res) {
+                    var me = (res[4] && res[4].user) || {};
+                    // Only System Developers see or hand out the System Developer role (policy 2026-12-12)
+                    $scope.meIsSD = (me.roles || []).some(function (x) { return (x.name || x.display) === 'System Developer'; });
                     var privs = {};
                     res[0].forEach(function (p) { if (!p.retired) { privs[p.name] = {name: p.name, uuid: p.uuid, description: p.description || ''}; } });
                     $scope.privs = privs;
-                    $scope.roles = res[1].filter(function (r) { return !r.retired; }).map(function (r) {
+                    $scope.roleUuid = {};
+                    res[1].forEach(function (r) { $scope.roleUuid[r.name] = r.uuid; });
+                    $scope.roles = res[1].filter(function (r) { return !r.retired && ($scope.meIsSD || r.name !== 'System Developer'); }).map(function (r) {
                         var d = {};
                         (r.privileges || []).forEach(function (p) { d[p.name] = true; });
                         return {name: r.name, uuid: r.uuid, description: r.description || '', direct: d,
@@ -306,7 +312,9 @@ angular.module('admin')
             };
             $scope.inheritOptions = function () {
                 if (!$scope.selected) { return []; }
-                return $scope.roles.filter(function (r) { return r.name !== $scope.selected.name && $scope.draft.inherited.indexOf(r.name) < 0; });
+                return $scope.roles.filter(function (r) {
+                    return r.name !== $scope.selected.name && $scope.draft.inherited.indexOf(r.name) < 0 && ($scope.meIsSD || r.name !== 'System Developer');
+                });
             };
 
             // presets / bulk
@@ -421,7 +429,7 @@ angular.module('admin')
                 ensurePrivileges(wanted).then(function () {
                     var body = {
                         privileges: wanted.map(function (n) { return $scope.privs[n].uuid; }),
-                        inheritedRoles: $scope.draft.inherited.map(function (n) { return $scope.roleByName[n].uuid; })
+                        inheritedRoles: $scope.draft.inherited.map(function (n) { return $scope.roleUuid[n]; }).filter(Boolean)
                     };
                     return $http.post(REST + '/role/' + $scope.selected.uuid, body, {headers: {'Content-Type': 'application/json'}});
                 }).then(function () {
