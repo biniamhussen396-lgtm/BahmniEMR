@@ -3,7 +3,8 @@
  * (bahmni-proxy.conf, mod_substitute). Policy (2026-12-12):
  *   - Only users with the "System Developer" or "SuperAdmin" role may use the legacy OpenMRS pages.
  *   - "SuperAdmin" (without System Developer) sees only the "Users" and "Bed Management" sections of
- *     Administration; "Manage Privileges" is System Developer only. Other legacy pages send them back.
+ *     Administration and the "Dictionary" (concept dictionary) menu; "Manage Privileges" is System Developer
+ *     only. Other legacy pages send them back.
  *   - Users without System Developer never see the "System Developer" role option.
  * This file hides and redirects in the browser. The hard limits are OpenMRS privileges
  * (View Administration Functions, Manage Privileges, Assign System Developer Role), set by
@@ -18,6 +19,7 @@
         /^\/openmrs\/?$/, /^\/openmrs\/index\.htm/, /^\/openmrs\/login/, /^\/openmrs\/logout/, /^\/openmrs\/options\.form/,
         /^\/openmrs\/admin\/?(index\.htm)?$/,
         /^\/openmrs\/admin\/users\/(?!privilege)/,
+        /^\/openmrs\/dictionary\//,
         /bedmanagement/i
     ];
     var PUBLIC = [/^\/openmrs\/login/, /^\/openmrs\/logout/, /^\/openmrs\/initialsetup/, /^\/openmrs\/forgotPassword/];
@@ -64,10 +66,10 @@
             window.location.replace('/openmrs/admin/index.htm?bmhDenied=' + encodeURIComponent(path));
             return false;
         }
-        // Top menu: keep Home and Administration only
+        // Top menu: keep Home, Dictionary and Administration only
         each('#banner a, #navList a, .navList a, .nav a, #gutter a', function (a) {
             var t = (a.textContent || '').trim();
-            if (/Find\/Create Patient|Dictionary|Cohort Builder|Reporting/i.test(t)) { hide(closestRow(a) || a); }
+            if (/Find\/Create Patient|Cohort Builder|Reporting/i.test(t)) { hide(closestRow(a) || a); }
         });
         // Administration index: keep the Users and Bed Management sections
         if (/^\/openmrs\/admin\/?(index\.htm)?$/.test(path)) {
@@ -81,7 +83,7 @@
             if (denied) {
                 var msg = document.createElement('div');
                 msg.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #f5c6cb;background:#f8d7da;color:#721c24;border-radius:6px;font-weight:bold';
-                msg.textContent = 'That page (' + decodeURIComponent(denied[1]) + ') is for System Developers only. SuperAdmin can use Users and Bed Management here.';
+                msg.textContent = 'That page (' + decodeURIComponent(denied[1]) + ') is for System Developers only. SuperAdmin can use Users, Bed Management and the Dictionary.';
                 var c = document.getElementById('content') || document.body;
                 c.insertBefore(msg, c.firstChild);
             }
