@@ -42,7 +42,7 @@
             },
             "allergies": {
                 "type": "allergies",
-                "displayOrder": 5
+                "displayOrder": 6
             },
             "forms-v2-react": {
                 "type": "formsV2React",
@@ -142,7 +142,7 @@
                 "showDetailsButton": true,
                 "type": "disposition",
                 "numberOfVisits": 1,
-                "displayOrder": 3
+                "displayOrder": 5
             },
             "referralHistory": {
                 "translationKey": "DASHBOARD_TITLE_REFERRAL_HISTORY_KEY",
@@ -789,7 +789,7 @@
             "admissionDetails": {
                 "translationKey": "DASHBOARD_TITLE_ADMISSION_DETAILS_KEY",
                 "type": "admissionDetails",
-                "displayOrder": 6,
+                "displayOrder": 3,
                 "showDetailsButton": true
             },
             "conditions": {
