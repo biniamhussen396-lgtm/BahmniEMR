@@ -20,7 +20,7 @@
             },
             "dischargeSummaries": {
                 "type": "custom",
-                "displayOrder": 16,
+                "displayOrder": 26,
                 "config": {
                     "title": "Discharge Summaries",
                     "template": "<discharge-summary-list patient='patient' config='config'></discharge-summary-list>"
@@ -42,11 +42,11 @@
             },
             "allergies": {
                 "type": "allergies",
-                "displayOrder": 2
+                "displayOrder": 1
             },
             "forms-v2-react": {
                 "type": "formsV2React",
-                "displayOrder": 17,
+                "displayOrder": 29,
                 "dashboardConfig": {
                     "title": null,
                     "maximumNoOfVisits": 10,
@@ -58,7 +58,7 @@
                 "translationKey": "DASHBOARD_TITLE_EMERGENCY_DEPARTMENT_TRIAGE_FORM_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 10,
+                "displayOrder": 5,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Triage Record Vital Sign",
@@ -86,7 +86,7 @@
                 "translationKey": "DASHBOARD_TITLE_CENTRAL_TRIAGE_FORM_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 11,
+                "displayOrder": 6,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Central Triage Form"
@@ -110,12 +110,12 @@
                 "showCertainty": true,
                 "showOrder": true,
                 "showDetailsButton": true,
-                "displayOrder": 1
+                "displayOrder": 2
             },
             "navigationLinksControl": {
                 "translationKey": "DASHBOARD_TITLE_NAVIGATION_LINKS_CONTROL_KEY",
                 "type": "navigationLinksControl",
-                "displayOrder": 2,
+                "displayOrder": 41,
                 "showLinks": [
                     "home",
                     "visit",
@@ -134,38 +134,39 @@
                         "Tuberculosis Followup Template"
                     ],
                     "numberOfVisits": 2
-                }
+                },
+                "displayOrder": 37
             },
             "disposition": {
                 "translationKey": "DASHBOARD_TITLE_DISPOSITION_KEY",
                 "showDetailsButton": true,
                 "type": "disposition",
                 "numberOfVisits": 1,
-                "displayOrder": 7
+                "displayOrder": 18
             },
             "referralHistory": {
                 "translationKey": "DASHBOARD_TITLE_REFERRAL_HISTORY_KEY",
                 "type": "referralHistory",
                 "showDetailsButton": true,
                 "numberOfVisits": 5,
-                "displayOrder": 8
+                "displayOrder": 25
             },
             "stockOut": {
                 "title": "Laboratory Stock-Out Alerts",
                 "type": "stockOut",
                 "showDetailsButton": false,
-                "displayOrder": 9
+                "displayOrder": 90
             },
             "dtpHistory": {
                 "title": "DTP History",
                 "type": "dtpHistory",
                 "showDetailsButton": false,
-                "displayOrder": 10
+                "displayOrder": 39
             },
             "treatments": {
                 "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
                 "type": "treatment",
-                "displayOrder": 4,
+                "displayOrder": 15,
                 "dashboardConfig": {
                     "showFlowSheet": true,
                     "showListView": true,
@@ -188,7 +189,7 @@
             },
             "patientCertificates": {
                 "type": "custom",
-                "displayOrder": 5,
+                "displayOrder": 28,
                 "config": {
                     "title": "Patient Certificates",
                     "template": "<patient-certificates section='config' patient='patient'></patient-certificates>"
@@ -198,7 +199,7 @@
                 "translationKey": "DASHBOARD_TITLE_PATIENT_FILES_KEY",
                 "title": "Patient Files",
                 "type": "custom",
-                "displayOrder": 6,
+                "displayOrder": 27,
                 "config": {
                     "title": "Patient Files",
                     "template": "<bm-documents patient='patient' config='config' encounter-type=\"'Patient Document'\"></bm-documents>"
@@ -208,7 +209,7 @@
                 "translationKey": "DASHBOARD_TITLE_RECEIVED_PACS_IMAGES_KEY",
                 "title": "Received PACS Images",
                 "type": "custom",
-                "displayOrder": 7,
+                "displayOrder": 10,
                 "config": {
                     "title": "Received PACS Images",
                     "template": "<received-pacs-images patient='patient' config='config'></received-pacs-images>"
@@ -218,7 +219,7 @@
                 "orderType": "Radiology Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_RADIOLOGY_KEY",
-                "displayOrder": 8,
+                "displayOrder": 9,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -262,7 +263,7 @@
             "bacteriologyResults": {
                 "translationKey": "DASHBOARD_TITLE_BACTERIOLOGY_RESULTS_KEY",
                 "type": "bacteriologyResultsControl",
-                "displayOrder": 20,
+                "displayOrder": 12,
                 "scope": "All",
                 "orderType": "",
                 "dashboardConfig": {
@@ -274,7 +275,7 @@
             "labResults": {
                 "translationKey": "DASHBOARD_TITLE_LAB_RESULTS_KEY",
                 "type": "labOrders",
-                "displayOrder": 6,
+                "displayOrder": 7,
                 "dashboardConfig": {
                     "title": null,
                     "numberOfVisits": 6,
@@ -293,7 +294,7 @@
                 "orderType": "Pathology Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_PATHOLOGY_DIAGNOSTIC_REPORT_KEY",
-                "displayOrder": 7,
+                "displayOrder": 11,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -337,7 +338,7 @@
                 "orderType": "Ophtha Order",
                 "type": "ordersControl",
                 "translationKey": "Ophthalmic Findings",
-                "displayOrder": 7,
+                "displayOrder": 13,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [],
@@ -354,7 +355,7 @@
                 "orderType": "Procedure Order",
                 "type": "ordersControl",
                 "translationKey": "DASHBOARD_TITLE_PROCEDURE_NOTES_KEY",
-                "displayOrder": 7,
+                "displayOrder": 14,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -374,13 +375,13 @@
             "programs": {
                 "translationKey": "DASHBOARD_TITLE_PROGRAMS_KEY",
                 "type": "programs",
-                "displayOrder": 10
+                "displayOrder": 38
             },
             "historyAndExaminations": {
                 "translationKey": "DASHBOARD_TITLE_HISTORY_AND_EXAMINATIONS_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 14,
+                "displayOrder": 23,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -401,7 +402,7 @@
                 "translationKey": "DASHBOARD_TITLE_VITALS_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 12,
+                "displayOrder": 3,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -430,7 +431,7 @@
             "ipdVitalSignFlowsheet": {
                 "title": "IPD Vital Sign and Pain Tracker Format",
                 "type": "flowSheet",
-                "displayOrder": 13,
+                "displayOrder": 19,
                 "dashboardConfig": {
                     "groupBy": "encounters",
                     "numberOfVisits": "5",
@@ -503,7 +504,7 @@
             "orderSheetFlowsheet": {
                 "title": "Order Sheet",
                 "type": "flowSheet",
-                "displayOrder": 14,
+                "displayOrder": 21,
                 "dashboardConfig": {
                     "groupBy": "encounters",
                     "numberOfVisits": "5",
@@ -546,7 +547,7 @@
             "marFlowsheet": {
                 "title": "Medication Administration Record",
                 "type": "flowSheet",
-                "displayOrder": 15,
+                "displayOrder": 20,
                 "dashboardConfig": {
                     "groupBy": "encounters",
                     "numberOfVisits": "5",
@@ -586,7 +587,7 @@
                 "translationKey": "DASHBOARD_TITLE_NUTRITIONAL_VALUES_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 11,
+                "displayOrder": 24,
                 "dashboardConfig": {
                     "conceptNames": [
                         "HEIGHT",
@@ -616,7 +617,7 @@
                 "translationKey": "DASHBOARD_TITLE_SECOND_VITALS_KEY",
                 "type": "second vitals",
                 "isObservation": true,
-                "displayOrder": 13,
+                "displayOrder": 22,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -637,7 +638,7 @@
                 "translationKey": "DASHBOARD_TITLE_GYNAECOLOGY_KEY",
                 "type": "gynaecology",
                 "isObservation": true,
-                "displayOrder": 15,
+                "displayOrder": 31,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Gynaecology"
@@ -658,7 +659,7 @@
                 "translationKey": "DASHBOARD_TITLE_OBSTETRICS_KEY",
                 "type": "obstetrics",
                 "isObservation": true,
-                "displayOrder": 16,
+                "displayOrder": 32,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -679,7 +680,7 @@
                 "translationKey": "ANC",
                 "type": "ANC",
                 "isObservation": true,
-                "displayOrder": 16,
+                "displayOrder": 33,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -699,7 +700,7 @@
             "visits": {
                 "translationKey": "DASHBOARD_TITLE_VISITS_KEY",
                 "type": "visits",
-                "displayOrder": 3,
+                "displayOrder": 16,
                 "dashboardConfig": {
                     "title": null,
                     "maximumNoOfVisits": 8,
@@ -710,7 +711,7 @@
                 "title": "Diabetes",
                 "templateName": "Diabetes Templates",
                 "type": "diseaseTemplate",
-                "displayOrder": 18,
+                "displayOrder": 36,
                 "dashboardConfig": {
                     "showOnly": []
                 },
@@ -747,7 +748,7 @@
                 "translationKey": "Ot Followup Form",
                 "type": "otFollowupForm",
                 "isObservation": true,
-                "displayOrder": 24,
+                "displayOrder": 42,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -768,7 +769,7 @@
                 "translationKey": "Fingerprint/Signature",
                 "type": "fingerprint",
                 "isObservation": true,
-                "displayOrder": 24,
+                "displayOrder": 43,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -788,17 +789,17 @@
             "admissionDetails": {
                 "translationKey": "DASHBOARD_TITLE_ADMISSION_DETAILS_KEY",
                 "type": "admissionDetails",
-                "displayOrder": 19,
+                "displayOrder": 17,
                 "showDetailsButton": true
             },
             "conditions": {
                 "translationKey": "CONDITION_LIST_DISPLAY_CONTROL_TITLE",
                 "type": "conditionsList",
-                "displayOrder": 20
+                "displayOrder": 4
             },
             "patientAppointments": {
                 "type": "custom",
-                "displayOrder": 22,
+                "displayOrder": 40,
                 "config": {
                     "title": "DASHBOARD_TITLE_APPOINTMENTS_KEY",
                     "template": "<patient-appointments-dashboard section='config' patient='patient'></patient-appointments-dashboard>"
@@ -806,7 +807,7 @@
             },
             "whoTraumaForm": {
                 "type": "custom",
-                "displayOrder": 25,
+                "displayOrder": 44,
                 "config": {
                     "title": "WHO Emergency Unit Form - Trauma",
                     "template": "<who-trauma-form section='config' patient='patient'></who-trauma-form>"
@@ -814,7 +815,7 @@
             },
             "whoLabourCareGuide": {
                 "type": "custom",
-                "displayOrder": 17,
+                "displayOrder": 34,
                 "config": {
                     "title": "WHO Labour Care Guide",
                     "template": "<who-labour-care-guide section='config' patient='patient'></who-labour-care-guide>"
@@ -824,7 +825,7 @@
                 "title": "WHO Labour Care Guide Observations",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 18,
+                "displayOrder": 35,
                 "dashboardConfig": {
                     "showDetailsButton": true,
                     "conceptNames": [
@@ -859,7 +860,7 @@
             },
             "formsDisplay": {
                 "type": "forms",
-                "displayOrder": 100,
+                "displayOrder": 30,
                 "showDetailsButton": true,
                 "dashboardConfig": {
                     "title": null,
@@ -871,7 +872,7 @@
             },
             "ethiopianOtpCard": {
                 "type": "custom",
-                "displayOrder": 26,
+                "displayOrder": 45,
                 "config": {
                     "title": "Ethiopian OTP Follow-Up Card",
                     "template": "<ethiopian-otp-card section='config' patient='patient'></ethiopian-otp-card>"
@@ -879,7 +880,7 @@
             },
             "fmohDmHypertensionFollowUp": {
                 "type": "custom",
-                "displayOrder": 27,
+                "displayOrder": 46,
                 "config": {
                     "title": "FMOH Ethiopia DM & Hypertension Follow-Up",
                     "template": "<fmoh-dm-hypertension-follow-up section='config' patient='patient'></fmoh-dm-hypertension-follow-up>"
@@ -887,7 +888,7 @@
             },
             "ophthalmicEyeExam": {
                 "type": "custom",
-                "displayOrder": 28,
+                "displayOrder": 47,
                 "config": {
                     "title": "Ophthalmic Eye Examination Record",
                     "template": "<ophthalmic-eye-exam section='config' patient='patient'></ophthalmic-eye-exam>"
@@ -895,7 +896,7 @@
             },
             "nationalPerioperativeForms": {
                 "type": "custom",
-                "displayOrder": 29,
+                "displayOrder": 48,
                 "config": {
                     "title": "National Perioperative Clinical Forms",
                     "template": "<national-perioperative-forms section='config' patient='patient'></national-perioperative-forms>"
@@ -903,7 +904,7 @@
             },
             "safeChildbirthChecklist": {
                 "type": "custom",
-                "displayOrder": 30,
+                "displayOrder": 49,
                 "config": {
                     "title": "Safe Childbirth Checklist (Ethiopian)",
                     "template": "<safe-childbirth-checklist section='config' patient='patient'></safe-childbirth-checklist>"
@@ -911,7 +912,7 @@
             },
             "stabilisationCentreMultiChart": {
                 "type": "custom",
-                "displayOrder": 31,
+                "displayOrder": 50,
                 "config": {
                     "title": "Stabilisation Centre (SC) Multi-Chart",
                     "template": "<stabilisation-centre-multi-chart section='config' patient='patient'></stabilisation-centre-multi-chart>"
@@ -919,7 +920,7 @@
             },
             "whoPphObservationChart": {
                 "type": "custom",
-                "displayOrder": 32,
+                "displayOrder": 51,
                 "config": {
                     "title": "WHO Postpartum Hemorrhage (PPH) Observation Chart",
                     "template": "<who-pph-observation-chart section='config' patient='patient'></who-pph-observation-chart>"
@@ -927,7 +928,7 @@
             },
             "mentalHealthHx": {
                 "type": "custom",
-                "displayOrder": 33,
+                "displayOrder": 52,
                 "config": {
                     "title": "Psychiatric Intake & Mental Health History",
                     "template": "<mental-health-hx section='config' patient='patient'></mental-health-hx>"

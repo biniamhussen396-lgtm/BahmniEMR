@@ -1,0 +1,40 @@
+/* BMH 2026-12-12: patient dashboard - every half-page section has a fixed maximum height and scrolls inside
+   itself, with its title kept visible, so one long section (e.g. stock-out catalogue, lab results) no longer
+   pushes the rest of the dashboard off the screen. Printing is not limited. */
+.patient-dashboard .halfpage-container section.dashboard-section,
+.patient-dashboard .three-fourth-page section.dashboard-section {
+    max-height: 430px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #8fb3b0 #eef3f2;
+}
+.patient-dashboard .halfpage-container section.dashboard-section::-webkit-scrollbar,
+.patient-dashboard .three-fourth-page section.dashboard-section::-webkit-scrollbar { width: 8px; height: 8px; }
+.patient-dashboard .halfpage-container section.dashboard-section::-webkit-scrollbar-thumb,
+.patient-dashboard .three-fourth-page section.dashboard-section::-webkit-scrollbar-thumb { background: #8fb3b0; border-radius: 4px; }
+.patient-dashboard .halfpage-container section.dashboard-section::-webkit-scrollbar-track,
+.patient-dashboard .three-fourth-page section.dashboard-section::-webkit-scrollbar-track { background: #eef3f2; }
+
+/* keep the section title visible while its content scrolls */
+.patient-dashboard .halfpage-container section.dashboard-section h2.section-title,
+.patient-dashboard .three-fourth-page section.dashboard-section h2.section-title {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+/* the patient banner and the deposit banner are short and must never scroll */
+.patient-dashboard section#patient-information.dashboard-section,
+.patient-dashboard section.dashboard-section[id^="patient-information"] {
+    max-height: none;
+    overflow: visible;
+}
+
+@media print {
+    .patient-dashboard .halfpage-container section.dashboard-section,
+    .patient-dashboard .three-fourth-page section.dashboard-section {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+}
