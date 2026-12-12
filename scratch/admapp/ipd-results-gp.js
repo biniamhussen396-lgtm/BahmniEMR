@@ -12,6 +12,18 @@ const KINDS = {
   'emrapi.sqlSearch.ipdPatientsWithRadiologyResults': ['Radiology Order', '', 'Radiology results of admitted patients in this ward'],
   'emrapi.sqlSearch.ipdPatientsWithPathologyResults': ['Lab Order', `AND o.concept_id IN ${pathologySet}`, 'Pathology / histopathology results of admitted patients in this ward']
 }
+// Gregorian + Ethiopian date in local time (UTC+3), same as scratch/admapp/ipd-ecdates.js
+function ecDate(d) {
+  const t = `(to_days(${d}) - 2796)`
+  const r = `mod(${t}, 1461)`
+  const n = `(mod(${r}, 365) + 365 * floor(${r} / 1460))`
+  const y = `(4 * floor(${t} / 1461) + floor(${r} / 365) - floor(${r} / 1460))`
+  return `concat(lpad(mod(${n}, 30) + 1, 2, '0'), '/', lpad(floor(${n} / 30) + 1, 2, '0'), '/', ${y})`
+}
+function both(x) {
+  const local = `convert_tz(${x}, '+00:00', '+03:00')`
+  return `concat(date_format(${local}, '%d %b %Y %h:%i %p'), ' | EC ', ${ecDate(`date(${local})`)})`
+}
 const sql = (orderType, extra) => `select /* bmh 2026-12-12: InPatient result notifications. Patients in a bed of the login ward (or a room under it) whose ${orderType} results reached the EMR in the last ${HOURS} hours. Times shown in EAT (UTC+3). */
   concat_ws(' ', nullif(trim(pn.given_name), ''), nullif(trim(pn.middle_name), ''), nullif(trim(pn.family_name), '')) as name,
   pi.identifier as identifier,
@@ -21,7 +33,7 @@ const sql = (orderType, extra) => `select /* bmh 2026-12-12: InPatient result no
   b.bed_number as Bed,
   bl.name as Room,
   res.n as Results,
-  date_format(convert_tz(res.last_at, '+00:00', '+03:00'), '%d %b %Y %h:%i %p') as LastResult
+  ${both('res.last_at')} as LastResult
 from bed_patient_assignment_map bpam
 join bed b on b.bed_id = bpam.bed_id
 join bed_location_map blm on blm.bed_id = b.bed_id
