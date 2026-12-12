@@ -86,7 +86,7 @@
                 "translationKey": "DASHBOARD_TITLE_CENTRAL_TRIAGE_FORM_KEY",
                 "type": "vitals",
                 "isObservation": true,
-                "displayOrder": 10,
+                "displayOrder": 11,
                 "dashboardConfig": {
                     "conceptNames": [
                         "Central Triage Form"
@@ -795,7 +795,7 @@
             "conditions": {
                 "translationKey": "CONDITION_LIST_DISPLAY_CONTROL_TITLE",
                 "type": "conditionsList",
-                "displayOrder": 11
+                "displayOrder": 10
             },
             "patientAppointments": {
                 "type": "custom",
