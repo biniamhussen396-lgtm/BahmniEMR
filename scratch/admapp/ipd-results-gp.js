@@ -13,7 +13,7 @@ const KINDS = {
   'emrapi.sqlSearch.ipdPatientsWithPathologyResults': ['Lab Order', `AND o.concept_id IN ${pathologySet}`, 'Pathology / histopathology results of admitted patients in this ward']
 }
 const sql = (orderType, extra) => `select /* bmh 2026-12-12: InPatient result notifications. Patients in a bed of the login ward (or a room under it) whose ${orderType} results reached the EMR in the last ${HOURS} hours. Times shown in EAT (UTC+3). */
-  concat(pn.given_name, ' ', ifnull(pn.family_name, '')) as name,
+  concat_ws(' ', nullif(trim(pn.given_name), ''), nullif(trim(pn.middle_name), ''), nullif(trim(pn.family_name), '')) as name,
   pi.identifier as identifier,
   concat('', p.uuid) as uuid,
   concat('', v.uuid) as activeVisitUuid,
