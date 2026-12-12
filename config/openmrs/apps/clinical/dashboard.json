@@ -275,7 +275,7 @@
             "labResults": {
                 "translationKey": "DASHBOARD_TITLE_LAB_RESULTS_KEY",
                 "type": "labOrders",
-                "displayOrder": 11,
+                "displayOrder": 8,
                 "dashboardConfig": {
                     "title": null,
                     "numberOfVisits": 6,
@@ -795,7 +795,7 @@
             "conditions": {
                 "translationKey": "CONDITION_LIST_DISPLAY_CONTROL_TITLE",
                 "type": "conditionsList",
-                "displayOrder": 8
+                "displayOrder": 11
             },
             "patientAppointments": {
                 "type": "custom",
