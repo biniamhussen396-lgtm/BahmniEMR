@@ -12,7 +12,7 @@
         "sections": {
             "admissionDepositBanner": {
                 "type": "custom",
-                "displayOrder": 4,
+                "displayOrder": 0,
                 "config": {
                     "title": "Admission Deposit & Balance",
                     "template": "<admission-deposit-banner patient='patient' config='config'></admission-deposit-banner>"
@@ -110,7 +110,7 @@
                 "showCertainty": true,
                 "showOrder": true,
                 "showDetailsButton": true,
-                "displayOrder": 0
+                "displayOrder": 2
             },
             "navigationLinksControl": {
                 "translationKey": "DASHBOARD_TITLE_NAVIGATION_LINKS_CONTROL_KEY",
@@ -166,7 +166,7 @@
             "treatments": {
                 "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
                 "type": "treatment",
-                "displayOrder": 2,
+                "displayOrder": 4,
                 "dashboardConfig": {
                     "showFlowSheet": true,
                     "showListView": true,
