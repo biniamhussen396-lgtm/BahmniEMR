@@ -47,6 +47,10 @@ SELECT
   bd.ward AS ward, bd.room AS room, bd.bed_number AS bed, DATE_FORMAT(bd.bed_since, ''%Y-%m-%d %H:%i'') AS bedSince,
   DATE_FORMAT(la.encounter_datetime, ''%Y-%m-%d %H:%i'') AS admittedAt,
   (SELECT ae.uuid FROM encounter ae WHERE ae.encounter_id = la.encounter_id) AS admEncounterUuid,
+  (SELECT l.uuid FROM encounter ae INNER JOIN location l ON l.location_id = ae.location_id WHERE ae.encounter_id = la.encounter_id) AS admLocationUuid,
+  -- Time used if an admin closes an admission for a patient who has left: just before the visit ended
+  -- (or now, for an open visit), never before the admission itself.
+  DATE_FORMAT(GREATEST(COALESCE(av.date_stopped, NOW()) - INTERVAL 1 SECOND, la.encounter_datetime), ''%Y-%m-%dT%H:%i:%s.000'') AS dischargeAt,
   DATE_FORMAT(d.last_discharge, ''%Y-%m-%d %H:%i'') AS lastDischarge,
   CASE WHEN la.patient_id IS NOT NULL AND (d.last_discharge IS NULL OR d.last_discharge < la.encounter_datetime) THEN 1 ELSE 0 END AS activeAdmission,
   av.uuid AS admVisitUuid, avt.name AS admVisitType,

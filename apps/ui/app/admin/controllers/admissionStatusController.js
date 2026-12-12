@@ -33,7 +33,7 @@ angular.module('bahmni.admin')
                 EXTRA_OPEN_VISITS: {label: 'Extra open visits', severity: 3, color: '#1d4ed8', bg: '#eff6ff',
                     help: 'Other visits are open beside the admission visit. New notes/orders can land in the wrong visit. Close the extra visit if it is no longer needed.'},
                 NOT_IN_BED: {label: 'Admitted, no bed', severity: 4, color: '#475569', bg: '#f1f5f9',
-                    help: 'Admitted and not discharged, but no bed is assigned. Use "Assign bed" if the patient is on a ward; if the patient has left, the physician records the discharge from IPD.'}
+                    help: 'Admitted and not discharged, but no bed is assigned. Use "Assign bed" if the patient is still on a ward, or "Close admission" if the patient has left the hospital.'}
             };
             $scope.issueMeta = ISSUE_META;
             $scope.issueKeys = Object.keys(ISSUE_META);
@@ -53,6 +53,8 @@ angular.module('bahmni.admin')
             $scope.fix = {};   // per-patient "fix ward visit" panel state
             $scope.bedFix = {}; // per-patient "assign bed" panel state
             $scope.availableBeds = [];
+            $scope.closeAdm = {}; // per-patient "close admission" panel state
+            var dischargeTypeUuid = null;
             $scope.bedWards = [];
 
             function norm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
@@ -130,6 +132,7 @@ angular.module('bahmni.admin')
                 r.issues = issues;
                 r.worst = issues.length ? ISSUE_META[issues[0]].severity : 99;
                 // Only offer reopen for patients still in a bed; an old admission with no bed needs a discharge, not a reopened visit.
+                r.canCloseAdmission = !inBed && active && !!r.admVisitUuid && !!r.dischargeAt;
                 r.canAssignBed = !inBed && active && !!r.admEncounterUuid && !flag(r.dead);
                 r.canReopen = inBed && !!r.admVisitUuid && !admOpen && active && !flag(r.dead);
                 return r;
@@ -329,6 +332,7 @@ angular.module('bahmni.admin')
             };
 
             $scope.openAssignBed = function (r) {
+                delete $scope.closeAdm[r.patientUuid];
                 $scope.bedFix[r.patientUuid] = {open: true, loading: true, ward: '', bedId: '', reopen: !r.admOpen};
                 loadAvailableBeds().then(function () {
                     var f = $scope.bedFix[r.patientUuid];
@@ -374,6 +378,57 @@ angular.module('bahmni.admin')
                     }, function (err) {
                         setStatus('error', 'Bed assignment failed for ' + r.identifier + ': ' + errText(err));
                     }).finally(function () { delete $scope.busy[r.patientUuid]; });
+            };
+
+            // ---- Close admission for a patient who has left (records the missing DISCHARGE) ----
+            function getDischargeType() {
+                if (dischargeTypeUuid) { return $q.when(dischargeTypeUuid); }
+                return $http.get(REST + '/encountertype', {params: {q: 'DISCHARGE', v: 'custom:(uuid,name)'}}).then(function (res) {
+                    var t = ((res.data && res.data.results) || []).filter(function (x) { return x.name === 'DISCHARGE'; })[0];
+                    if (!t) { return $q.reject({data: {error: {message: 'Encounter type DISCHARGE not found'}}}); }
+                    dischargeTypeUuid = t.uuid;
+                    return t.uuid;
+                });
+            }
+
+            $scope.openCloseAdmission = function (r) {
+                delete $scope.bedFix[r.patientUuid];
+                $scope.closeAdm[r.patientUuid] = {open: true, closeVisit: r.admOpen, confirmLeft: false};
+            };
+            $scope.cancelCloseAdmission = function (r) { delete $scope.closeAdm[r.patientUuid]; };
+            $scope.niceTime = function (iso) { return iso ? String(iso).replace('T', ' ').substring(0, 16) : ''; };
+
+            $scope.applyCloseAdmission = function (r) {
+                var f = $scope.closeAdm[r.patientUuid];
+                if (!f || !f.confirmLeft) { return; }
+                var when = $scope.niceTime(r.dischargeAt);
+                var msg = 'Close the admission of ' + r.identifier + ' ' + (r.name || '') + '?\n\n' +
+                    '- A DISCHARGE is recorded in the ' + r.admVisitType + ' visit at ' + when + '.\n' +
+                    (r.admOpen && f.closeVisit ? '- The ' + r.admVisitType + ' visit is closed.\n' : '') +
+                    '- No bed is released (none assigned) and nothing is deleted.\n\n' +
+                    'Only do this if the patient has left the hospital. It is recorded under your login.';
+                if (!$window.confirm(msg)) { return; }
+                $scope.busy[r.patientUuid] = true;
+                getDischargeType().then(function (typeUuid) {
+                    var enc = {patient: r.patientUuid, encounterType: typeUuid, visit: r.admVisitUuid, encounterDatetime: r.dischargeAt};
+                    if (r.admLocationUuid) { enc.location = r.admLocationUuid; }
+                    return $http.post(REST + '/encounter', enc, {headers: {'Content-Type': 'application/json'}});
+                }).then(function () {
+                    if (r.admOpen && f.closeVisit) {
+                        return updateVisit(r.admVisitUuid, nowIso()).then(null, function (err) {
+                            setStatus('error', 'Discharge recorded, but closing the visit failed: ' + errText(err));
+                            return 'partial';
+                        });
+                    }
+                }).then(function (res) {
+                    delete $scope.closeAdm[r.patientUuid];
+                    if (res !== 'partial') {
+                        setStatus('success', 'Admission closed for ' + r.identifier + ' (discharge recorded at ' + when + ').');
+                    }
+                    return $scope.load();
+                }, function (err) {
+                    setStatus('error', 'Could not close the admission for ' + r.identifier + ': ' + errText(err));
+                }).finally(function () { delete $scope.busy[r.patientUuid]; });
             };
 
             $scope.exportCsv = function () {

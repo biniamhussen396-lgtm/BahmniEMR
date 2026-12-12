@@ -187,9 +187,30 @@
                     </button>
                   </div>
                 </div>
-                <button type="button" class="as-btn as-btn-primary" ng-if="r.canAssignBed && !bedFix[r.patientUuid]" ng-click="openAssignBed(r)" ng-disabled="busy[r.patientUuid]">
+                <button type="button" class="as-btn as-btn-primary" ng-if="r.canAssignBed && !bedFix[r.patientUuid] && !closeAdm[r.patientUuid]" ng-click="openAssignBed(r)" ng-disabled="busy[r.patientUuid]">
                   <i class="fa fa-bed"></i> Assign bed<span ng-if="!r.admOpen"> &amp; reopen</span>
                 </button>
+                <button type="button" class="as-btn as-btn-danger" ng-if="r.canCloseAdmission && !closeAdm[r.patientUuid] && !bedFix[r.patientUuid]" ng-click="openCloseAdmission(r)" ng-disabled="busy[r.patientUuid]"
+                        title="Patient has left the hospital: record the missing discharge and close the visit">
+                  <i class="fa fa-sign-out"></i> Close admission (patient left)
+                </button>
+                <div ng-if="closeAdm[r.patientUuid]" style="border: 1px solid #fca5a5; background: #fef2f2; border-radius: 8px; padding: 8px; text-align: left; width: 280px;">
+                  <div style="font-size: 12px; font-weight: 700; color: #991b1b; margin-bottom: 4px;">Close admission — patient has left</div>
+                  <div class="as-muted">A discharge is recorded in <strong>{{ r.admVisitType }}</strong> at <strong>{{ niceTime(r.dischargeAt) }}</strong>{{ r.admOpen ? ' (now)' : ' (just before the visit ended)' }}. Nothing is deleted.</div>
+                  <label ng-if="r.admOpen" style="font-size: 12px; font-weight: 600; margin: 6px 0 0; display: flex; gap: 6px; align-items: center;">
+                    <input type="checkbox" ng-model="closeAdm[r.patientUuid].closeVisit" style="margin: 0;"> Also close the {{ r.admVisitType }} visit
+                  </label>
+                  <label style="font-size: 12px; font-weight: 600; margin: 6px 0 0; display: flex; gap: 6px; align-items: flex-start; color: #991b1b;">
+                    <input type="checkbox" ng-model="closeAdm[r.patientUuid].confirmLeft" style="margin: 2px 0 0;"> I confirmed the patient is no longer in the hospital
+                  </label>
+                  <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px;">
+                    <button type="button" class="as-btn" ng-click="cancelCloseAdmission(r)">Cancel</button>
+                    <button type="button" class="as-btn" ng-click="applyCloseAdmission(r)" ng-disabled="busy[r.patientUuid] || !closeAdm[r.patientUuid].confirmLeft"
+                            style="background: #b91c1c; border-color: #b91c1c; color: white;">
+                      <i class="fa" ng-class="busy[r.patientUuid] ? 'fa-spinner fa-spin' : 'fa-check'"></i> Close admission
+                    </button>
+                  </div>
+                </div>
                 <div ng-if="bedFix[r.patientUuid]" style="border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 8px; padding: 8px; text-align: left; width: 270px;">
                   <div style="font-size: 12px; font-weight: 700; color: #115e59; margin-bottom: 4px;">Assign a free bed</div>
                   <div ng-if="bedFix[r.patientUuid].loading" class="as-muted"><i class="fa fa-spinner fa-spin"></i> Loading free beds…</div>
