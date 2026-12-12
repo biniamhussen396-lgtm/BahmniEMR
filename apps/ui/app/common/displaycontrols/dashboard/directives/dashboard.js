@@ -108,15 +108,22 @@ angular.module('bahmni.common.displaycontrol.dashboard')
                 return hasThreeFourthSection;
             };
 
+            // BMH 2026-12-12: a section may name its column in dashboard.json ("column": "left" | "right").
+            // Without it the old rule applies (alternate left/right), which shifts every later section to the
+            // other side whenever a section before it is left out (e.g. a disease template without data).
             $scope.filterOdd = function (index) {
-                return function () {
-                    return index++ % 2 === 0;
+                return function (section) {
+                    var i = index++;
+                    if (section && (section.column === 'left' || section.column === 'right')) { return section.column === 'left'; }
+                    return i % 2 === 0;
                 };
             };
 
             $scope.filterEven = function (index) {
-                return function () {
-                    return index++ % 2 === 1;
+                return function (section) {
+                    var i = index++;
+                    if (section && (section.column === 'left' || section.column === 'right')) { return section.column === 'right'; }
+                    return i % 2 === 1;
                 };
             };
             var unbindWatch = $scope.$watch('config', init);
